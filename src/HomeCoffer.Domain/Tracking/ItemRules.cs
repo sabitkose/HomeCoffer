@@ -24,7 +24,7 @@ public static class ItemRules
         return groups.Where(g => Fits(kind, currency, g));
     }
 
-    /// <summary>True when a group with the same parent and kind already has this name (ignoring case and spaces).</summary>
+    /// <summary>True when a group with the same parent and kind already has this name (ignoring case and surrounding spaces).</summary>
     public static bool IsGroupNameTaken(string name, ItemKind kind, GroupId? parent, IEnumerable<Group> groups)
     {
         ArgumentNullException.ThrowIfNull(name);

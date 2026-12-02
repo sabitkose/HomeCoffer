@@ -1,3 +1,4 @@
+using HomeCoffer.Domain.Periods;
 using HomeCoffer.App.ViewModels;
 using HomeCoffer.Domain.Scheduling;
 using HomeCoffer.Domain.Tracking;
@@ -75,5 +76,37 @@ public sealed class PaymentTrackingEditorTests : EditorFixture
         Screen.Editor!.DeleteCommand.Execute(null);
         Screen.Editor!.ConfirmDeleteCommand.Execute(null);
         Assert.DoesNotContain(Screen.Rows.OfType<LineRowViewModel>(), l => l.Label == "Gym");
+    }
+
+    [Fact]
+    public void A_dialog_is_open_while_the_editor_or_the_details_are_shown()
+    {
+        Assert.False(Screen.IsDialogOpen);
+
+        Screen.AddItem(ItemKind.Expense);
+        Assert.True(Screen.IsDialogOpen);
+        Screen.CloseEditor();
+        Assert.False(Screen.IsDialogOpen);
+
+        Screen.OpenDetails(Rent.Id, new BudgetMonth(2026, 1));
+        Assert.True(Screen.IsDialogOpen);
+        Screen.CloseDetails();
+        Assert.False(Screen.IsDialogOpen);
+    }
+
+    [Fact]
+    public void Changing_the_year_clears_the_notice()
+    {
+        var editor = NewEditor(ItemKind.Expense);
+        editor.Name = "Car insurance";
+        editor.AmountText = "14000";
+        editor.SelectedFrequency = editor.FrequencyOptions.Single(o => o.Frequency == Frequency.Yearly);
+        editor.StartYear = 2027;
+        editor.SaveCommand.Execute(null);
+        Assert.NotNull(Screen.Notice);
+
+        Screen.SelectedYear = Screen.Years[0];
+
+        Assert.Null(Screen.Notice);
     }
 }

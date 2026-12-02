@@ -58,6 +58,16 @@ public sealed class ItemEditingStorageTests : IDisposable
     }
 
     [Fact]
+    public void Saving_an_unchanged_item_does_not_write_to_the_log()
+    {
+        var logBefore = Log(_database).Count;
+
+        _store.UpdateItem(_store.LoadItem(_rent.Id));
+
+        Assert.Equal(logBefore, Log(_database).Count);
+    }
+
+    [Fact]
     public void A_new_plan_leaves_realized_cells_with_their_frozen_plan()
     {
         _store.AddEntry(_rent.Id, M(2026, 1), TL(15000), D(2026, 1, 5));

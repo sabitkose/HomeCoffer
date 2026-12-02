@@ -369,7 +369,7 @@ public sealed partial class ItemEditorViewModel : ObservableObject
         }
         catch (InvalidOperationException)
         {
-            SaveError = Strings.Editor_SaveFailed;
+            SaveError = Strings.Editor_DeleteFailed;
         }
     }
 
@@ -381,6 +381,7 @@ public sealed partial class ItemEditorViewModel : ObservableObject
             return;
         }
 
+        SaveError = null;
         var frequency = SelectedFrequency.Frequency;
         var oneTime = frequency == Frequency.OneTime;
         var dayBased = frequency is Frequency.Weekly or Frequency.Biweekly;

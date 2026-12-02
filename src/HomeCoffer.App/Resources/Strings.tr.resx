@@ -117,4 +117,6 @@
   <data name="Editor_EndBeforeStart" xml:space="preserve"><value>Bitiş, başlangıçtan önce olamaz.</value></data>
   <data name="Editor_EndCountPositive" xml:space="preserve"><value>En az 1 girin.</value></data>
   <data name="Editor_SaveFailed" xml:space="preserve"><value>Kaydedilemedi. Pencereyi kapatıp yeniden deneyin.</value></data>
+  <data name="Editor_DeleteFailed" xml:space="preserve"><value>Silinemedi. Pencereyi kapatıp yeniden deneyin.</value></data>
+  <data name="Editor_Keep" xml:space="preserve"><value>Vazgeç</value></data>
 </root>

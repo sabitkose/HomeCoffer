@@ -157,6 +157,11 @@ public sealed partial class BudgetStore
     {
         ArgumentNullException.ThrowIfNull(item);
         var current = LoadItem(item.Id);
+        if (item == current)
+        {
+            return; // nothing changed: keep the change log free of no-op entries
+        }
+
         if (ItemRules.KindAndCurrencyLocked(HasRealizedCells(item.Id))
             && (item.Kind != current.Kind || item.Currency != current.Currency))
         {

@@ -58,7 +58,18 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
 
     public ObservableCollection<TotalRowViewModel> Totals { get; } = [];
 
-    partial void OnSelectedYearChanged(BudgetYear value) => Rebuild();
+    /// <summary>A dialog (cell details or item) is open; the grid behind it is out of reach.</summary>
+    public bool IsDialogOpen => Editor is not null || Details is not null;
+
+    partial void OnEditorChanged(ItemEditorViewModel? value) => OnPropertyChanged(nameof(IsDialogOpen));
+
+    partial void OnDetailsChanged(CellDetailsViewModel? value) => OnPropertyChanged(nameof(IsDialogOpen));
+
+    partial void OnSelectedYearChanged(BudgetYear value)
+    {
+        Notice = null;
+        Rebuild();
+    }
 
     partial void OnShowAllChanged(bool value)
     {

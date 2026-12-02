@@ -49,7 +49,7 @@ public static class CurrencyCatalog
         }
     }
 
-    /// <summary>The option whose display text is <paramref name="text"/>, or whose code it is (case and spaces ignored).</summary>
+    /// <summary>The option whose display text is <paramref name="text"/>, or whose code it is (ignoring case and surrounding spaces).</summary>
     public static CurrencyOption? Find(IEnumerable<CurrencyOption> options, string? text)
     {
         ArgumentNullException.ThrowIfNull(options);
