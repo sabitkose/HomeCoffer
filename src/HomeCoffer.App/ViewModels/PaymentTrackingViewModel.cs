@@ -44,6 +44,13 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
     [ObservableProperty]
     public partial CellDetailsViewModel? Details { get; set; }
 
+    [ObservableProperty]
+    public partial ItemEditorViewModel? Editor { get; set; }
+
+    /// <summary>A one-line message above the grid (for example: the saved item is hidden this year).</summary>
+    [ObservableProperty]
+    public partial string? Notice { get; set; }
+
     public ObservableCollection<string> MonthHeaders { get; } = [];
 
     /// <summary>Section headings and item/group lines, in display order.</summary>
@@ -51,9 +58,24 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
 
     public ObservableCollection<TotalRowViewModel> Totals { get; } = [];
 
-    partial void OnSelectedYearChanged(BudgetYear value) => Rebuild();
+    /// <summary>A dialog (cell details or item) is open; the grid behind it is out of reach.</summary>
+    public bool IsDialogOpen => Editor is not null || Details is not null;
 
-    partial void OnShowAllChanged(bool value) => Rebuild();
+    partial void OnEditorChanged(ItemEditorViewModel? value) => OnPropertyChanged(nameof(IsDialogOpen));
+
+    partial void OnDetailsChanged(CellDetailsViewModel? value) => OnPropertyChanged(nameof(IsDialogOpen));
+
+    partial void OnSelectedYearChanged(BudgetYear value)
+    {
+        Notice = null;
+        Rebuild();
+    }
+
+    partial void OnShowAllChanged(bool value)
+    {
+        Notice = null;
+        Rebuild();
+    }
 
     internal void Rebuild()
     {
@@ -67,8 +89,8 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
         }
 
         Rows.Clear();
-        AddSection(Strings.Section_Income, _grid.IncomeRows, months);
-        AddSection(Strings.Section_Expense, _grid.ExpenseRows, months);
+        AddSection(Strings.Section_Income, ItemKind.Income, _grid.IncomeRows, months);
+        AddSection(Strings.Section_Expense, ItemKind.Expense, _grid.ExpenseRows, months);
 
         Totals.Clear();
         foreach (var currency in _grid.AnnualTotals.Currencies)
@@ -77,9 +99,9 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
         }
     }
 
-    private void AddSection(string title, IReadOnlyList<GridRow> rows, IReadOnlyList<BudgetMonth> months)
+    private void AddSection(string title, ItemKind kind, IReadOnlyList<GridRow> rows, IReadOnlyList<BudgetMonth> months)
     {
-        Rows.Add(new SectionRowViewModel(title));
+        Rows.Add(new SectionRowViewModel(title, DisplayText.Format(Strings.Section_AddItemTo, title), new RelayCommand(() => AddItem(kind))));
         foreach (var row in rows)
         {
             AddRow(row, months);
@@ -148,9 +170,50 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
         Rebuild();
     }
 
+    internal void AddItem(ItemKind kind)
+    {
+        Notice = null;
+        Editor = ItemEditorViewModel.ForNew(_store, this, kind);
+    }
+
+    internal void EditItem(ItemId item)
+    {
+        Notice = null;
+        Editor = ItemEditorViewModel.ForExisting(_store, this, item);
+    }
+
+    internal void CloseEditor() => Editor = null;
+
+    /// <summary>After a save: close the dialog, redraw, and say so if the item has nothing to show this year.</summary>
+    internal void ItemSaved(ItemId item)
+    {
+        Editor = null;
+        Rebuild();
+        Notice = !ShowAll && !Contains(_grid!.IncomeRows, item) && !Contains(_grid.ExpenseRows, item)
+            ? Strings.Notice_HiddenAfterSave
+            : null;
+    }
+
+    internal void ItemDeleted()
+    {
+        Editor = null;
+        Rebuild();
+    }
+
+    [RelayCommand]
+    private void DismissNotice() => Notice = null;
+
+    private static bool Contains(IEnumerable<GridRow> rows, ItemId item) =>
+        rows.Any(row => row switch
+        {
+            ItemRow line => line.Item.Id == item,
+            GroupRow group => Contains(group.Children, item),
+            _ => false,
+        });
+
     [RelayCommand]
     private void Close() => CloseDetails();
 }
 
-/// <summary>A section heading such as INCOME.</summary>
-public sealed record SectionRowViewModel(string Title);
+/// <summary>A section heading such as INCOME, with its "+ Add item" command.</summary>
+public sealed record SectionRowViewModel(string Title, string AddLabel, IRelayCommand AddCommand);

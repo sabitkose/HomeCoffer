@@ -27,4 +27,7 @@
       <PublicClass>true</PublicClass>
     </EmbeddedResource>
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="HomeCoffer.App.Tests" />
+  </ItemGroup>
 </Project>

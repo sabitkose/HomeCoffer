@@ -21,6 +21,17 @@
   </UserControl.Resources>
 
   <UserControl.Styles>
+    <!-- Item dialog fields -->
+    <Style Selector="TextBlock.fieldLabel">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="#374151" />
+    </Style>
+    <Style Selector="TextBlock.fieldError">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="#B91C1C" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
     <Style Selector="Path.icon">
       <Setter Property="Stretch" Value="Uniform" />
       <Setter Property="StrokeThickness" Value="3" />
@@ -82,7 +93,7 @@
   </UserControl.Styles>
 
   <Panel>
-    <DockPanel Margin="24" LastChildFill="True">
+    <DockPanel Margin="24" LastChildFill="True" IsEnabled="{Binding !IsDialogOpen}">
       <!-- Header -->
       <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
         <StackPanel Spacing="4">
@@ -105,6 +116,15 @@
 
       <Border DockPanel.Dock="Top" Background="#EFF6FF" BorderBrush="#93C5FD" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,10">
         <TextBlock Text="{x:Static res:Strings.PaymentTracking_DemoBanner}" Foreground="#1E3A8A" FontSize="13" />
+      </Border>
+
+      <Border DockPanel.Dock="Top" Background="#F0FDF4" BorderBrush="#86EFAC" BorderThickness="1" CornerRadius="8" Padding="12,4,4,4"
+              Margin="0,0,0,10" IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{Binding Notice}" Foreground="#14532D" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Content="✕" Width="36" Height="36" Background="Transparent" Command="{Binding DismissNoticeCommand}"
+                  AutomationProperties.Name="{x:Static res:Strings.Modal_Close}" />
+        </Grid>
       </Border>
 
       <!-- Legend: every status has an icon, not only a colour. -->
@@ -180,8 +200,16 @@
             <ItemsControl ItemsSource="{Binding Rows}">
               <ItemsControl.DataTemplates>
                 <DataTemplate DataType="vm:SectionRowViewModel">
-                  <Border Background="#EEF2F7" BorderBrush="#D8DEE7" BorderThickness="0,1" Padding="16,10">
-                    <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="Bold" LetterSpacing="1" Foreground="#1E3A5F" />
+                  <Border Background="#EEF2F7" BorderBrush="#D8DEE7" BorderThickness="0,1" Padding="16,6">
+                    <StackPanel Orientation="Horizontal" Spacing="16">
+                      <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="Bold" LetterSpacing="1" Foreground="#1E3A5F"
+                                 VerticalAlignment="Center" />
+                      <Button Content="{x:Static res:Strings.Section_AddItem}" Command="{Binding AddCommand}"
+                              AutomationProperties.Name="{Binding AddLabel}"
+                              Height="32" Padding="12,0" FontSize="13" FontWeight="SemiBold" Foreground="#1E3A5F"
+                              Background="White" BorderBrush="#C3CCD9" BorderThickness="1" CornerRadius="6"
+                              VerticalContentAlignment="Center" />
+                    </StackPanel>
                   </Border>
                 </DataTemplate>
 
@@ -201,11 +229,18 @@
                                     IsVisible="{Binding IsCollapsed}" />
                             </Panel>
                           </Button>
-                          <StackPanel Spacing="2" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Label}" FontWeight="Medium" Foreground="#111827" TextTrimming="CharacterEllipsis"
-                                       Classes.groupLabel="{Binding IsGroup}" />
+                          <StackPanel Spacing="2" VerticalAlignment="Center" IsVisible="{Binding IsGroup}">
+                            <TextBlock Text="{Binding Label}" FontWeight="Medium" Foreground="#111827" TextTrimming="CharacterEllipsis" />
                             <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="#4B5563" TextTrimming="CharacterEllipsis" />
                           </StackPanel>
+                          <Button IsVisible="{Binding IsItem}" Command="{Binding EditCommand}"
+                                  AutomationProperties.Name="{Binding EditLabel}" ToolTip.Tip="{Binding EditLabel}"
+                                  Background="Transparent" Padding="4,2" MaxWidth="230" HorizontalContentAlignment="Left">
+                            <StackPanel Spacing="2">
+                              <TextBlock Text="{Binding Label}" FontWeight="Medium" Foreground="#111827" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="#4B5563" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                          </Button>
                         </StackPanel>
                       </Border>
 
@@ -297,85 +332,236 @@
     </DockPanel>
 
     <!-- Cell details panel (modal) -->
-    <Border Background="#73111827" IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNotNull}}">
-      <Border Background="White" CornerRadius="14" MaxWidth="560" Margin="16" Padding="20" VerticalAlignment="Center"
-              BoxShadow="0 20 50 0 #40000000" DataContext="{Binding Details}" x:DataType="vm:CellDetailsViewModel">
-        <ScrollViewer MaxHeight="760">
-          <StackPanel Spacing="14">
-            <Grid ColumnDefinitions="*,Auto">
-              <StackPanel Spacing="6">
-                <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold" Foreground="#111827" TextWrapping="Wrap" />
-                <Border Background="#F3F4F6" CornerRadius="999" Padding="10,3" HorizontalAlignment="Left">
-                  <TextBlock Text="{Binding StatusText}" FontSize="12" FontWeight="SemiBold" />
-                </Border>
-              </StackPanel>
-              <Button Grid.Column="1" Content="✕" Width="44" Height="44" Background="Transparent" VerticalAlignment="Top"
-                      Command="{Binding $parent[UserControl].((vm:PaymentTrackingViewModel)DataContext).CloseCommand}"
-                      AutomationProperties.Name="{x:Static res:Strings.Modal_Close}" HotKey="Escape" />
-            </Grid>
+    <ContentControl Content="{Binding Details}">
+      <ContentControl.ContentTemplate>
+        <DataTemplate x:DataType="vm:CellDetailsViewModel">
+          <Border Background="#73111827">
+            <Border Background="White" CornerRadius="14" MaxWidth="560" Margin="16" Padding="20" VerticalAlignment="Center"
+                    BoxShadow="0 20 50 0 #40000000">
+              <ScrollViewer MaxHeight="760">
+                <StackPanel Spacing="14">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="6">
+                      <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold" Foreground="#111827" TextWrapping="Wrap" />
+                      <Border Background="#F3F4F6" CornerRadius="999" Padding="10,3" HorizontalAlignment="Left">
+                        <TextBlock Text="{Binding StatusText}" FontSize="12" FontWeight="SemiBold" />
+                      </Border>
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="✕" Width="44" Height="44" Background="Transparent" VerticalAlignment="Top"
+                            Command="{Binding $parent[UserControl].((vm:PaymentTrackingViewModel)DataContext).CloseCommand}"
+                            AutomationProperties.Name="{x:Static res:Strings.Modal_Close}" HotKey="Escape" />
+                  </Grid>
 
-            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
-              <StackPanel Spacing="2">
-                <TextBlock Text="{x:Static res:Strings.Modal_Frequency}" FontSize="12" Foreground="#4B5563" />
-                <TextBlock Text="{Binding FrequencyText}" FontWeight="Medium" />
-              </StackPanel>
-              <StackPanel Grid.Column="1" Spacing="2">
-                <TextBlock Text="{x:Static res:Strings.Modal_Due}" FontSize="12" Foreground="#4B5563" />
-                <TextBlock Text="{Binding DueText}" FontWeight="Medium" />
-              </StackPanel>
-              <StackPanel Grid.Row="1" Spacing="2">
-                <TextBlock Text="{x:Static res:Strings.Modal_Planned}" FontSize="12" Foreground="#4B5563" />
-                <TextBlock Text="{Binding PlannedText}" FontWeight="SemiBold" />
-              </StackPanel>
-              <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2">
-                <TextBlock Text="{x:Static res:Strings.Modal_Actual}" FontSize="12" Foreground="#4B5563" />
-                <TextBlock Text="{Binding ActualText}" FontWeight="SemiBold" />
-              </StackPanel>
-            </Grid>
+                  <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                    <StackPanel Spacing="2">
+                      <TextBlock Text="{x:Static res:Strings.Modal_Frequency}" FontSize="12" Foreground="#4B5563" />
+                      <TextBlock Text="{Binding FrequencyText}" FontWeight="Medium" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="2">
+                      <TextBlock Text="{x:Static res:Strings.Modal_Due}" FontSize="12" Foreground="#4B5563" />
+                      <TextBlock Text="{Binding DueText}" FontWeight="Medium" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Spacing="2">
+                      <TextBlock Text="{x:Static res:Strings.Modal_Planned}" FontSize="12" Foreground="#4B5563" />
+                      <TextBlock Text="{Binding PlannedText}" FontWeight="SemiBold" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2">
+                      <TextBlock Text="{x:Static res:Strings.Modal_Actual}" FontSize="12" Foreground="#4B5563" />
+                      <TextBlock Text="{Binding ActualText}" FontWeight="SemiBold" />
+                    </StackPanel>
+                  </Grid>
 
-            <Border Background="#FFF7ED" BorderBrush="#FDBA74" BorderThickness="1" CornerRadius="8" Padding="12"
-                    IsVisible="{Binding DeviationText, Converter={x:Static ObjectConverters.IsNotNull}}">
-              <TextBlock Text="{Binding DeviationText}" Foreground="#7C2D12" FontSize="13" TextWrapping="Wrap" />
+                  <Border Background="#FFF7ED" BorderBrush="#FDBA74" BorderThickness="1" CornerRadius="8" Padding="12"
+                          IsVisible="{Binding DeviationText, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <TextBlock Text="{Binding DeviationText}" Foreground="#7C2D12" FontSize="13" TextWrapping="Wrap" />
+                  </Border>
+                  <Border Background="#FEF2F2" BorderBrush="#FCA5A5" BorderThickness="1" CornerRadius="8" Padding="12"
+                          IsVisible="{Binding OverdueText, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <TextBlock Text="{Binding OverdueText}" Foreground="#7F1D1D" FontSize="13" TextWrapping="Wrap" />
+                  </Border>
+                  <Border Background="#EFF6FF" BorderBrush="#93C5FD" BorderThickness="1" CornerRadius="8" Padding="12"
+                          IsVisible="{Binding PotentialText, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <TextBlock Text="{Binding PotentialText}" Foreground="#1E3A8A" FontSize="13" TextWrapping="Wrap" />
+                  </Border>
+
+                  <StackPanel Spacing="4" IsVisible="{Binding Entries.Count}">
+                    <TextBlock Text="{x:Static res:Strings.Modal_SubEntries}" FontSize="12" Foreground="#4B5563" />
+                    <ItemsControl ItemsSource="{Binding Entries}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                          <TextBlock Text="{Binding}" FontSize="13" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+
+                  <Button Content="{x:Static res:Strings.Modal_Realize}" Command="{Binding RealizeAsPlannedCommand}"
+                          IsVisible="{Binding CanRealizeAsPlanned}" Background="#15803D" Foreground="White" FontWeight="SemiBold"
+                          HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="44" />
+
+                  <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="8">
+                    <TextBox Text="{Binding AmountInput}" PlaceholderText="{x:Static res:Strings.Modal_Amount}"
+                             AutomationProperties.Name="{x:Static res:Strings.Modal_Amount}" />
+                    <CalendarDatePicker Grid.Column="1" SelectedDate="{Binding EntryDate}" HorizontalAlignment="Stretch"
+                                        AutomationProperties.Name="{x:Static res:Strings.Modal_Date}" />
+                    <Button Grid.Column="2" Content="{x:Static res:Strings.Modal_AddEntry}" Command="{Binding AddEntryCommand}" />
+                  </Grid>
+                  <TextBlock Text="{Binding Error}" Foreground="#B91C1C" FontSize="13"
+                             IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                  <Button Content="{x:Static res:Strings.Modal_Undo}" Command="{Binding UndoCommand}" IsVisible="{Binding CanUndo}"
+                          HorizontalAlignment="Left" />
+                </StackPanel>
+              </ScrollViewer>
             </Border>
-            <Border Background="#FEF2F2" BorderBrush="#FCA5A5" BorderThickness="1" CornerRadius="8" Padding="12"
-                    IsVisible="{Binding OverdueText, Converter={x:Static ObjectConverters.IsNotNull}}">
-              <TextBlock Text="{Binding OverdueText}" Foreground="#7F1D1D" FontSize="13" TextWrapping="Wrap" />
+          </Border>
+        </DataTemplate>
+      </ContentControl.ContentTemplate>
+    </ContentControl>
+
+    <!-- Item dialog (modal) -->
+    <ContentControl Content="{Binding Editor}">
+      <ContentControl.ContentTemplate>
+        <DataTemplate x:DataType="vm:ItemEditorViewModel">
+          <Border Background="#73111827">
+            <Border Background="White" CornerRadius="14" MaxWidth="640" Margin="16" Padding="20" VerticalAlignment="Center"
+                    BoxShadow="0 20 50 0 #40000000">
+              <ScrollViewer MaxHeight="820">
+                <StackPanel Spacing="14">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold" Foreground="#111827" TextWrapping="Wrap"
+                               VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Content="✕" Width="44" Height="44" Background="Transparent" Command="{Binding CancelCommand}"
+                            AutomationProperties.Name="{x:Static res:Strings.Modal_Close}" HotKey="Escape" />
+                  </Grid>
+
+                  <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                    <!-- Name -->
+                    <StackPanel Grid.ColumnSpan="2" Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Editor_Name}" />
+                      <TextBox Text="{Binding Name}" AutomationProperties.Name="{x:Static res:Strings.Editor_Name}"
+               AttachedToVisualTree="OnEditorNameAttached" />
+                      <TextBlock Classes="fieldError" Text="{Binding NameError}"
+                                 IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+
+                    <!-- Kind and currency -->
+                    <StackPanel Grid.Row="1" Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Editor_Kind}" />
+                      <ComboBox ItemsSource="{Binding KindOptions}" SelectedItem="{Binding SelectedKind}" IsEnabled="{Binding !IsLocked}"
+                                HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.Editor_Kind}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Editor_Currency}" />
+                      <AutoCompleteBox ItemsSource="{Binding CurrencyChoices}" Text="{Binding CurrencyText}" FilterMode="Contains"
+                                       MinimumPrefixLength="1" IsEnabled="{Binding !IsLocked}"
+                                       AutomationProperties.Name="{x:Static res:Strings.Editor_Currency}" />
+                      <TextBlock Classes="fieldError" Text="{Binding CurrencyError}"
+                                 IsVisible="{Binding CurrencyError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                    <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{x:Static res:Strings.Editor_LockedHint}" IsVisible="{Binding IsLocked}"
+                               FontSize="12" Foreground="#4B5563" TextWrapping="Wrap" />
+
+                    <!-- Group -->
+                    <StackPanel Grid.Row="3" Grid.ColumnSpan="2" Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Editor_Group}" />
+                      <ComboBox ItemsSource="{Binding GroupOptions}" SelectedItem="{Binding SelectedGroup}" HorizontalAlignment="Stretch"
+                                AutomationProperties.Name="{x:Static res:Strings.Editor_Group}" />
+                      <Grid ColumnDefinitions="*,*" ColumnSpacing="12" IsVisible="{Binding ShowsNewGroup}">
+                        <TextBox Text="{Binding NewGroupName}" PlaceholderText="{x:Static res:Strings.Editor_NewGroupName}"
+                                 AutomationProperties.Name="{x:Static res:Strings.Editor_NewGroupName}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding ParentOptions}" SelectedItem="{Binding SelectedParent}"
+                                  HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.Editor_ParentGroup}" />
+                      </Grid>
+                      <TextBlock Classes="fieldError" Text="{Binding GroupError}"
+                                 IsVisible="{Binding GroupError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+
+                    <!-- Frequency and amount -->
+                    <StackPanel Grid.Row="4" Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Editor_Frequency}" />
+                      <ComboBox ItemsSource="{Binding FrequencyOptions}" SelectedItem="{Binding SelectedFrequency}" HorizontalAlignment="Stretch"
+                                AutomationProperties.Name="{x:Static res:Strings.Editor_Frequency}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="4" Grid.Column="1" Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Editor_Planned}" />
+                      <TextBox Text="{Binding AmountText}" PlaceholderText="{x:Static res:Strings.Editor_Optional}"
+                               AutomationProperties.Name="{x:Static res:Strings.Editor_Planned}" />
+                      <TextBlock Classes="fieldError" Text="{Binding AmountError}"
+                                 IsVisible="{Binding AmountError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+
+                    <!-- Start and due -->
+                    <StackPanel Grid.Row="5" Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Editor_Start}" />
+                      <Grid ColumnDefinitions="*,110" ColumnSpacing="8" IsVisible="{Binding ShowsStartMonth}">
+                        <ComboBox ItemsSource="{Binding MonthOptions}" SelectedItem="{Binding SelectedStartMonth}" HorizontalAlignment="Stretch"
+                                  AutomationProperties.Name="{x:Static res:Strings.Editor_StartMonth}" />
+                        <NumericUpDown Grid.Column="1" Value="{Binding StartYear}" Minimum="1900" Maximum="2999" Increment="1" FormatString="0"
+                                       AutomationProperties.Name="{x:Static res:Strings.Editor_StartYear}" />
+                      </Grid>
+                      <CalendarDatePicker SelectedDate="{Binding StartDate}" IsVisible="{Binding ShowsStartDate}" HorizontalAlignment="Stretch"
+                                          AutomationProperties.Name="{x:Static res:Strings.Editor_Start}" />
+                      <TextBlock Classes="fieldError" Text="{Binding StartError}"
+                                 IsVisible="{Binding StartError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="5" Grid.Column="1" Spacing="4" IsVisible="{Binding ShowsDue}">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Editor_Due}" />
+                      <ComboBox ItemsSource="{Binding DueOptions}" SelectedItem="{Binding SelectedDue}" HorizontalAlignment="Stretch"
+                                AutomationProperties.Name="{x:Static res:Strings.Editor_Due}" />
+                      <TextBox Text="{Binding DueDayText}" IsVisible="{Binding ShowsDueDay}" PlaceholderText="{x:Static res:Strings.Editor_DueDay}"
+                               AutomationProperties.Name="{x:Static res:Strings.Editor_DueDay}" />
+                      <CalendarDatePicker SelectedDate="{Binding DueDate}" IsVisible="{Binding ShowsDueDate}" HorizontalAlignment="Stretch"
+                                          AutomationProperties.Name="{x:Static res:Strings.Editor_Due}" />
+                      <TextBlock Classes="fieldError" Text="{Binding DueError}"
+                                 IsVisible="{Binding DueError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+
+                    <!-- End -->
+                    <StackPanel Grid.Row="6" Spacing="4" IsVisible="{Binding ShowsEnd}">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Editor_End}" />
+                      <ComboBox ItemsSource="{Binding EndOptions}" SelectedItem="{Binding SelectedEnd}" HorizontalAlignment="Stretch"
+                                AutomationProperties.Name="{x:Static res:Strings.Editor_End}" />
+                      <TextBlock Classes="fieldError" Text="{Binding EndError}"
+                                 IsVisible="{Binding EndError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="6" Grid.Column="1" Spacing="4" VerticalAlignment="Bottom">
+                      <CalendarDatePicker SelectedDate="{Binding EndDate}" IsVisible="{Binding ShowsEndDate}" HorizontalAlignment="Stretch"
+                                          AutomationProperties.Name="{x:Static res:Strings.End_OnDate}" />
+                      <TextBox Text="{Binding EndCountText}" IsVisible="{Binding ShowsEndCount}" PlaceholderText="{x:Static res:Strings.Editor_EndCount}"
+                               AutomationProperties.Name="{x:Static res:Strings.Editor_EndCount}" />
+                    </StackPanel>
+                  </Grid>
+
+                  <TextBlock Classes="fieldError" Text="{Binding SaveError}"
+                             IsVisible="{Binding SaveError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                  <!-- Delete / end, cancel, save -->
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <StackPanel VerticalAlignment="Center">
+                      <Button Content="{x:Static res:Strings.Editor_Delete}" Command="{Binding DeleteCommand}" IsVisible="{Binding ShowsDeleteButton}"
+                              Foreground="#B91C1C" Background="Transparent" BorderBrush="#FCA5A5" BorderThickness="1" />
+                      <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding ConfirmingDelete}">
+                        <TextBlock Text="{x:Static res:Strings.Editor_DeleteConfirm}" VerticalAlignment="Center" FontSize="13" TextWrapping="Wrap" />
+                        <Button Content="{x:Static res:Strings.Editor_DeleteConfirmButton}" Command="{Binding ConfirmDeleteCommand}"
+                                Background="#B91C1C" Foreground="White" />
+                        <Button Content="{x:Static res:Strings.Editor_Keep}" Command="{Binding CancelDeleteCommand}" />
+                      </StackPanel>
+                      <TextBlock Text="{x:Static res:Strings.Editor_DeleteBlocked}" IsVisible="{Binding ShowsDeleteBlocked}"
+                                 FontSize="12" Foreground="#4B5563" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+                      <Button Content="{x:Static res:Strings.Editor_Cancel}" Command="{Binding CancelCommand}" />
+                      <Button Content="{x:Static res:Strings.Editor_Save}" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}"
+                              Background="#1E3A5F" Foreground="White" FontWeight="SemiBold" IsDefault="True" />
+                    </StackPanel>
+                  </Grid>
+                </StackPanel>
+              </ScrollViewer>
             </Border>
-            <Border Background="#EFF6FF" BorderBrush="#93C5FD" BorderThickness="1" CornerRadius="8" Padding="12"
-                    IsVisible="{Binding PotentialText, Converter={x:Static ObjectConverters.IsNotNull}}">
-              <TextBlock Text="{Binding PotentialText}" Foreground="#1E3A8A" FontSize="13" TextWrapping="Wrap" />
-            </Border>
-
-            <StackPanel Spacing="4" IsVisible="{Binding Entries.Count}">
-              <TextBlock Text="{x:Static res:Strings.Modal_SubEntries}" FontSize="12" Foreground="#4B5563" />
-              <ItemsControl ItemsSource="{Binding Entries}">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="x:String">
-                    <TextBlock Text="{Binding}" FontSize="13" />
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </StackPanel>
-
-            <Button Content="{x:Static res:Strings.Modal_Realize}" Command="{Binding RealizeAsPlannedCommand}"
-                    IsVisible="{Binding CanRealizeAsPlanned}" Background="#15803D" Foreground="White" FontWeight="SemiBold"
-                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="44" />
-
-            <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="8">
-              <TextBox Text="{Binding AmountInput}" PlaceholderText="{x:Static res:Strings.Modal_Amount}"
-                       AutomationProperties.Name="{x:Static res:Strings.Modal_Amount}" />
-              <CalendarDatePicker Grid.Column="1" SelectedDate="{Binding EntryDate}" HorizontalAlignment="Stretch"
-                                  AutomationProperties.Name="{x:Static res:Strings.Modal_Date}" />
-              <Button Grid.Column="2" Content="{x:Static res:Strings.Modal_AddEntry}" Command="{Binding AddEntryCommand}" />
-            </Grid>
-            <TextBlock Text="{Binding Error}" Foreground="#B91C1C" FontSize="13"
-                       IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
-
-            <Button Content="{x:Static res:Strings.Modal_Undo}" Command="{Binding UndoCommand}" IsVisible="{Binding CanUndo}"
-                    HorizontalAlignment="Left" />
-          </StackPanel>
-        </ScrollViewer>
-      </Border>
-    </Border>
+          </Border>
+        </DataTemplate>
+      </ContentControl.ContentTemplate>
+    </ContentControl>
   </Panel>
 </UserControl>

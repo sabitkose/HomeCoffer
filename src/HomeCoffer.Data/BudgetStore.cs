@@ -62,17 +62,37 @@ public sealed partial class BudgetStore
         Calendar = new PeriodCalendar(settings);
     }
 
+    /// <exception cref="InvalidOperationException">
+    /// The parent is unknown or of another kind or currency, or a sibling already has this name.
+    /// </exception>
     public void AddGroup(Group group)
     {
         ArgumentNullException.ThrowIfNull(group);
-        var parent = group.Parent is { } p ? Codec.Id(p.Value) : null;
+        var existing = LoadGroups();
+        if (group.Parent is { } parentId)
+        {
+            var parent = existing.SingleOrDefault(g => g.Id == parentId)
+                ?? throw new InvalidOperationException($"Group '{group.Name}' has an unknown parent.");
+            if (parent.Kind != group.Kind || parent.Currency != group.Currency)
+            {
+                throw new InvalidOperationException(
+                    $"Group '{group.Name}' ({group.Kind}, {group.Currency}) cannot be under '{parent.Name}' ({parent.Kind}, {parent.Currency}).");
+            }
+        }
+
+        if (ItemRules.IsGroupNameTaken(group.Name, group.Kind, group.Parent, existing))
+        {
+            throw new InvalidOperationException($"A group named '{group.Name}' already exists there.");
+        }
+
+        var parentText = group.Parent is { } p ? Codec.Id(p.Value) : null;
         var payload = Payload.Write(w =>
         {
             w.WriteString("id", Codec.Id(group.Id.Value));
             w.WriteString("name", group.Name);
             w.WriteString("kind", group.Kind.ToString());
             w.WriteString("currency", group.Currency.Code);
-            w.WriteString("parentId", parent);
+            w.WriteString("parentId", parentText);
         });
         Write("GroupAdded", payload, transaction =>
         {
@@ -85,7 +105,7 @@ public sealed partial class BudgetStore
             Add(command, "$name", group.Name);
             Add(command, "$kind", group.Kind.ToString());
             Add(command, "$currency", group.Currency.Code);
-            Add(command, "$parent", parent);
+            Add(command, "$parent", parentText);
             command.ExecuteNonQuery();
         });
     }
@@ -108,23 +128,12 @@ public sealed partial class BudgetStore
         return groups;
     }
 
+    /// <exception cref="InvalidOperationException">The item's group is unknown or of another kind or currency.</exception>
     public void AddItem(Item item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        var schedule = ScheduleColumns.From(item.Schedule);
-        var planned = item.PlannedAmount is { } amount ? Codec.Amount(amount.Amount) : null;
-        var group = item.Group is { } g ? Codec.Id(g.Value) : null;
-        var payload = Payload.Write(w =>
-        {
-            w.WriteString("id", Codec.Id(item.Id.Value));
-            w.WriteString("name", item.Name);
-            w.WriteString("kind", item.Kind.ToString());
-            w.WriteString("currency", item.Currency.Code);
-            w.WriteString("plannedAmount", planned);
-            w.WriteString("groupId", group);
-            Payload.WriteSchedule(w, schedule);
-        });
-        Write("ItemAdded", payload, transaction =>
+        EnsureGroupFits(item);
+        Write("ItemAdded", ItemPayload(item), transaction =>
         {
             using var command = _database.Command(
                 $"""
@@ -132,22 +141,132 @@ public sealed partial class BudgetStore
                 VALUES ($id, $name, $kind, $currency, $planned, $group, $frequency, $startMonth, $startDate, $dueDay,
                         $dueDate, $endKind, $endDate, $endCount, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM items));
                 """, transaction);
-            Add(command, "$id", Codec.Id(item.Id.Value));
-            Add(command, "$name", item.Name);
-            Add(command, "$kind", item.Kind.ToString());
-            Add(command, "$currency", item.Currency.Code);
-            Add(command, "$planned", planned);
-            Add(command, "$group", group);
-            Add(command, "$frequency", schedule.Frequency);
-            Add(command, "$startMonth", schedule.StartMonth);
-            Add(command, "$startDate", schedule.StartDate);
-            Add(command, "$dueDay", schedule.DueDay);
-            Add(command, "$dueDate", schedule.DueDate);
-            Add(command, "$endKind", schedule.EndKind);
-            Add(command, "$endDate", schedule.EndDate);
-            Add(command, "$endCount", schedule.EndCount);
+            BindItem(command, item);
             command.ExecuteNonQuery();
         });
+    }
+
+    /// <summary>
+    /// Replaces an item's fields. Realized cells keep their frozen plan. An item moved to another group goes last.
+    /// </summary>
+    /// <exception cref="KeyNotFoundException">No item has this id.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// Kind or currency changed after a cell was realized, or the group is unknown or of another kind or currency.
+    /// </exception>
+    public void UpdateItem(Item item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        var current = LoadItem(item.Id);
+        if (item == current)
+        {
+            return; // nothing changed: keep the change log free of no-op entries
+        }
+
+        if (ItemRules.KindAndCurrencyLocked(HasRealizedCells(item.Id))
+            && (item.Kind != current.Kind || item.Currency != current.Currency))
+        {
+            throw new InvalidOperationException($"Item '{current.Name}' has realized cells; its kind and currency cannot change.");
+        }
+
+        EnsureGroupFits(item);
+        var moveLast = item.Group != current.Group ? ", sort_order = (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM items)" : "";
+        Write("ItemChanged", ItemPayload(item), transaction =>
+        {
+            using var command = _database.Command(
+                $"""
+                UPDATE items
+                SET name = $name, kind = $kind, currency = $currency, planned_amount = $planned, group_id = $group,
+                    frequency = $frequency, start_month = $startMonth, start_date = $startDate, due_day = $dueDay,
+                    due_date = $dueDate, end_kind = $endKind, end_date = $endDate, end_count = $endCount{moveLast}
+                WHERE id = $id;
+                """, transaction);
+            BindItem(command, item);
+            command.ExecuteNonQuery();
+        });
+    }
+
+    /// <summary>Deletes an item that was never realized. Its planned cells come from its schedule, so they go with it.</summary>
+    /// <exception cref="KeyNotFoundException">No item has this id.</exception>
+    /// <exception cref="InvalidOperationException">The item has realized cells; end it instead.</exception>
+    public void DeleteItem(ItemId id)
+    {
+        var item = LoadItem(id);
+        if (!ItemRules.CanDelete(HasRealizedCells(id)))
+        {
+            throw new InvalidOperationException($"Item '{item.Name}' has realized cells; it can only be ended.");
+        }
+
+        var payload = Payload.Write(w => w.WriteString("id", Codec.Id(id.Value)));
+        Write("ItemDeleted", payload, transaction =>
+        {
+            using var command = _database.Command("DELETE FROM items WHERE id = $id;", transaction);
+            Add(command, "$id", Codec.Id(id.Value));
+            command.ExecuteNonQuery();
+        });
+    }
+
+    /// <summary>True when at least one cell of the item is realized.</summary>
+    public bool HasRealizedCells(ItemId id)
+    {
+        using var command = _database.Command("SELECT EXISTS (SELECT 1 FROM cell_records WHERE item_id = $id);");
+        Add(command, "$id", Codec.Id(id.Value));
+        return Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture) == 1;
+    }
+
+    private void EnsureGroupFits(Item item)
+    {
+        if (item.Group is not { } groupId)
+        {
+            return;
+        }
+
+        var group = LoadGroups().SingleOrDefault(g => g.Id == groupId)
+            ?? throw new InvalidOperationException($"Item '{item.Name}' is in an unknown group.");
+        if (!ItemRules.Fits(item.Kind, item.Currency, group))
+        {
+            throw new InvalidOperationException(
+                $"Item '{item.Name}' ({item.Kind}, {item.Currency}) cannot be in group '{group.Name}' ({group.Kind}, {group.Currency}).");
+        }
+    }
+
+    private static string? PlannedText(Item item) => item.PlannedAmount is { } amount ? Codec.Amount(amount.Amount) : null;
+
+    private static string? GroupText(Item item) => item.Group is { } group ? Codec.Id(group.Value) : null;
+
+    /// <summary>The whole item as a change-log payload (ItemAdded and ItemChanged share this shape).</summary>
+    private static string ItemPayload(Item item)
+    {
+        var schedule = ScheduleColumns.From(item.Schedule);
+        return Payload.Write(w =>
+        {
+            w.WriteString("id", Codec.Id(item.Id.Value));
+            w.WriteString("name", item.Name);
+            w.WriteString("kind", item.Kind.ToString());
+            w.WriteString("currency", item.Currency.Code);
+            w.WriteString("plannedAmount", PlannedText(item));
+            w.WriteString("groupId", GroupText(item));
+            Payload.WriteSchedule(w, schedule);
+        });
+    }
+
+    /// <summary>Binds every item column parameter ($id … $endCount) used by the insert and the update.</summary>
+    private static void BindItem(SqliteCommand command, Item item)
+    {
+        var schedule = ScheduleColumns.From(item.Schedule);
+        Add(command, "$id", Codec.Id(item.Id.Value));
+        Add(command, "$name", item.Name);
+        Add(command, "$kind", item.Kind.ToString());
+        Add(command, "$currency", item.Currency.Code);
+        Add(command, "$planned", PlannedText(item));
+        Add(command, "$group", GroupText(item));
+        Add(command, "$frequency", schedule.Frequency);
+        Add(command, "$startMonth", schedule.StartMonth);
+        Add(command, "$startDate", schedule.StartDate);
+        Add(command, "$dueDay", schedule.DueDay);
+        Add(command, "$dueDate", schedule.DueDate);
+        Add(command, "$endKind", schedule.EndKind);
+        Add(command, "$endDate", schedule.EndDate);
+        Add(command, "$endCount", schedule.EndCount);
     }
 
     public IReadOnlyList<Item> LoadItems()

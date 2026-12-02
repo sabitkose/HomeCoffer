@@ -63,4 +63,60 @@
   <data name="Modal_Undo" xml:space="preserve"><value>Gerçekleşmeyi geri al</value></data>
   <data name="Modal_Close" xml:space="preserve"><value>Kapat</value></data>
   <data name="Modal_InvalidAmount" xml:space="preserve"><value>Bir tutar girin, örneğin 1250,50.</value></data>
+  <data name="Section_AddItem" xml:space="preserve"><value>+ Kalem ekle</value></data>
+  <data name="Section_AddItemTo" xml:space="preserve"><value>{0} bölümüne kalem ekle</value></data>
+  <data name="Row_Edit" xml:space="preserve"><value>{0} kalemini düzenle</value></data>
+  <data name="Notice_HiddenAfterSave" xml:space="preserve"><value>Kaydedildi. Bu yılda kaydı olmadığı için gizli; görmek için Tümünü göster'i açın.</value></data>
+  <data name="Kind_Income" xml:space="preserve"><value>Gelir</value></data>
+  <data name="Kind_Expense" xml:space="preserve"><value>Gider</value></data>
+  <data name="Due_None" xml:space="preserve"><value>Vade yok</value></data>
+  <data name="Due_Day" xml:space="preserve"><value>Her ayın belirli günü</value></data>
+  <data name="Due_Date" xml:space="preserve"><value>Belirli bir tarih</value></data>
+  <data name="End_Never" xml:space="preserve"><value>Sonsuz</value></data>
+  <data name="End_OnDate" xml:space="preserve"><value>Belirli bir tarih</value></data>
+  <data name="End_AfterOccurrences" xml:space="preserve"><value>Tekrar sayısı</value></data>
+  <data name="Editor_NewTitle" xml:space="preserve"><value>Yeni kalem</value></data>
+  <data name="Editor_EditTitle" xml:space="preserve"><value>Kalemi düzenle: {0}</value></data>
+  <data name="Editor_Name" xml:space="preserve"><value>Kalem adı</value></data>
+  <data name="Editor_Kind" xml:space="preserve"><value>Tip</value></data>
+  <data name="Editor_Currency" xml:space="preserve"><value>Para birimi</value></data>
+  <data name="Editor_LockedHint" xml:space="preserve"><value>Gerçekleşmiş kaydı olduğu için tip ve para birimi değiştirilemez. Gerekirse kalemi sonlandırıp yeni kalem açın.</value></data>
+  <data name="Editor_Group" xml:space="preserve"><value>Grup</value></data>
+  <data name="Editor_NoGroup" xml:space="preserve"><value>Grup yok</value></data>
+  <data name="Editor_NewGroup" xml:space="preserve"><value>+ Yeni grup…</value></data>
+  <data name="Editor_NewGroupName" xml:space="preserve"><value>Yeni grubun adı</value></data>
+  <data name="Editor_ParentGroup" xml:space="preserve"><value>Üst grup</value></data>
+  <data name="Editor_NoParent" xml:space="preserve"><value>Üst grup yok</value></data>
+  <data name="Editor_Frequency" xml:space="preserve"><value>Periyot</value></data>
+  <data name="Editor_Planned" xml:space="preserve"><value>Planlanan tutar</value></data>
+  <data name="Editor_Optional" xml:space="preserve"><value>İsteğe bağlı</value></data>
+  <data name="Editor_Start" xml:space="preserve"><value>Başlangıç</value></data>
+  <data name="Editor_StartMonth" xml:space="preserve"><value>Başlangıç ayı</value></data>
+  <data name="Editor_StartYear" xml:space="preserve"><value>Başlangıç yılı</value></data>
+  <data name="Editor_Due" xml:space="preserve"><value>Vade</value></data>
+  <data name="Editor_DueDay" xml:space="preserve"><value>Gün (1–31)</value></data>
+  <data name="Editor_End" xml:space="preserve"><value>Bitiş</value></data>
+  <data name="Editor_EndCount" xml:space="preserve"><value>Tekrar sayısı</value></data>
+  <data name="Editor_Save" xml:space="preserve"><value>Kaydet</value></data>
+  <data name="Editor_Cancel" xml:space="preserve"><value>İptal</value></data>
+  <data name="Editor_Delete" xml:space="preserve"><value>Kalemi sil</value></data>
+  <data name="Editor_DeleteConfirm" xml:space="preserve"><value>Kalem ve planlı kayıtları silinsin mi?</value></data>
+  <data name="Editor_DeleteConfirmButton" xml:space="preserve"><value>Sil</value></data>
+  <data name="Editor_DeleteBlocked" xml:space="preserve"><value>Gerçekleşmiş kaydı olduğu için silinemez, yalnızca sonlandırılabilir.</value></data>
+  <data name="Editor_NameRequired" xml:space="preserve"><value>Bir ad girin.</value></data>
+  <data name="Editor_CurrencyUnknown" xml:space="preserve"><value>Listeden bir para birimi seçin.</value></data>
+  <data name="Editor_GroupNameRequired" xml:space="preserve"><value>Grup adı girin.</value></data>
+  <data name="Editor_GroupNameTaken" xml:space="preserve"><value>Burada bu adda bir grup zaten var.</value></data>
+  <data name="Editor_InvalidNumber" xml:space="preserve"><value>Bir sayı girin.</value></data>
+  <data name="Editor_AmountPositive" xml:space="preserve"><value>Tutar sıfırdan büyük olmalı.</value></data>
+  <data name="Editor_StartRequired" xml:space="preserve"><value>Başlangıç seçin.</value></data>
+  <data name="Editor_DueRequired" xml:space="preserve"><value>Vade gününü ya da tarihini girin.</value></data>
+  <data name="Editor_DueDayRange" xml:space="preserve"><value>Gün 1 ile 31 arasında olmalı.</value></data>
+  <data name="Editor_DueOutsideMonth" xml:space="preserve"><value>Vade tarihi kalemin ayı içinde olmalı.</value></data>
+  <data name="Editor_EndRequired" xml:space="preserve"><value>Bitiş tarihini ya da tekrar sayısını girin.</value></data>
+  <data name="Editor_EndBeforeStart" xml:space="preserve"><value>Bitiş, başlangıçtan önce olamaz.</value></data>
+  <data name="Editor_EndCountPositive" xml:space="preserve"><value>En az 1 girin.</value></data>
+  <data name="Editor_SaveFailed" xml:space="preserve"><value>Kaydedilemedi. Pencereyi kapatıp yeniden deneyin.</value></data>
+  <data name="Editor_DeleteFailed" xml:space="preserve"><value>Silinemedi. Pencereyi kapatıp yeniden deneyin.</value></data>
+  <data name="Editor_Keep" xml:space="preserve"><value>Vazgeç</value></data>
 </root>
