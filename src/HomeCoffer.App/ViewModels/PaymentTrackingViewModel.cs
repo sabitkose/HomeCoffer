@@ -1,0 +1,156 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using HomeCoffer.App.Demo;
+using HomeCoffer.App.Formatting;
+using HomeCoffer.App.Resources;
+using HomeCoffer.Domain.Monetary;
+using HomeCoffer.Domain.Periods;
+using HomeCoffer.Domain.Tracking;
+
+namespace HomeCoffer.App.ViewModels;
+
+/// <summary>The payment tracking screen: one budget year as a grid, with totals and a cell details panel.</summary>
+public sealed partial class PaymentTrackingViewModel : ObservableObject
+{
+    private readonly DemoBudget _budget;
+    private readonly TimeProvider _time;
+    private readonly HashSet<GroupId> _collapsed = [];
+    private PaymentGrid? _grid;
+
+    public PaymentTrackingViewModel(DemoBudget budget, TimeProvider time)
+    {
+        _budget = budget ?? throw new ArgumentNullException(nameof(budget));
+        _time = time ?? throw new ArgumentNullException(nameof(time));
+        var currentYear = Calendar.YearOf(Today);
+        Years = [currentYear.Previous(), currentYear, currentYear.Next()];
+        SelectedYear = currentYear; // builds the grid
+    }
+
+    private PeriodCalendar Calendar => _budget.Calendar;
+
+    internal DateOnly Today => DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
+
+    public string TodayText => DisplayText.Format(Strings.PaymentTracking_Today, DisplayText.LongDate(Today));
+
+    public IReadOnlyList<BudgetYear> Years { get; }
+
+    [ObservableProperty]
+    public partial BudgetYear SelectedYear { get; set; }
+
+    [ObservableProperty]
+    public partial bool ShowAll { get; set; }
+
+    [ObservableProperty]
+    public partial CellDetailsViewModel? Details { get; set; }
+
+    public ObservableCollection<string> MonthHeaders { get; } = [];
+
+    /// <summary>Section headings and item/group lines, in display order.</summary>
+    public ObservableCollection<object> Rows { get; } = [];
+
+    public ObservableCollection<TotalRowViewModel> Totals { get; } = [];
+
+    partial void OnSelectedYearChanged(BudgetYear value) => Rebuild();
+
+    partial void OnShowAllChanged(bool value) => Rebuild();
+
+    internal void Rebuild()
+    {
+        _grid = PaymentGrid.Build(SelectedYear, _budget.Items, _budget.Groups, _budget.Records, Today, Calendar, ShowAll);
+        var months = SelectedYear.Months;
+
+        MonthHeaders.Clear();
+        foreach (var month in months)
+        {
+            MonthHeaders.Add(DisplayText.MonthShort(month));
+        }
+
+        Rows.Clear();
+        AddSection(Strings.Section_Income, _grid.IncomeRows, months);
+        AddSection(Strings.Section_Expense, _grid.ExpenseRows, months);
+
+        Totals.Clear();
+        foreach (var currency in _grid.AnnualTotals.Currencies)
+        {
+            AddTotals(currency);
+        }
+    }
+
+    private void AddSection(string title, IReadOnlyList<GridRow> rows, IReadOnlyList<BudgetMonth> months)
+    {
+        Rows.Add(new SectionRowViewModel(title));
+        foreach (var row in rows)
+        {
+            AddRow(row, months);
+        }
+    }
+
+    private void AddRow(GridRow row, IReadOnlyList<BudgetMonth> months)
+    {
+        switch (row)
+        {
+            case ItemRow item:
+                Rows.Add(LineRowViewModel.ForItem(item, months, this));
+                break;
+            case GroupRow group:
+                var expanded = !_collapsed.Contains(group.Group.Id);
+                Rows.Add(LineRowViewModel.ForGroup(group, expanded, months, ToggleGroup));
+                if (expanded)
+                {
+                    foreach (var child in group.Children)
+                    {
+                        AddRow(child, months);
+                    }
+                }
+
+                break;
+        }
+    }
+
+    private void AddTotals(Currency currency)
+    {
+        var months = _grid!.MonthTotals.Select(t => t.For(currency)).ToArray();
+        var year = _grid.AnnualTotals.For(currency);
+        Totals.Add(TotalRowViewModel.Create(Strings.Total_Income, currency, months, year, t => t.Income, t => t.IncomeWithoutPotential, t => !t.PotentialIncome.IsZero));
+        Totals.Add(TotalRowViewModel.Create(Strings.Total_Expense, currency, months, year, t => t.Expense, t => t.ExpenseWithoutPotential, t => !t.PotentialExpense.IsZero));
+        Totals.Add(TotalRowViewModel.Create(Strings.Total_Difference, currency, months, year, t => t.Difference, t => t.DifferenceWithoutPotential, t => t.IncludesPotential, isDifference: true));
+    }
+
+    private void ToggleGroup(GroupId id)
+    {
+        if (!_collapsed.Remove(id))
+        {
+            _collapsed.Add(id);
+        }
+
+        Rebuild();
+    }
+
+    internal void OpenDetails(ItemId item, BudgetMonth month) =>
+        Details = new CellDetailsViewModel(_budget, item, month, this);
+
+    /// <summary>Space on a planned cell: realize it with the planned amount, dated today.</summary>
+    internal void QuickRealize(ItemId itemId, BudgetMonth month)
+    {
+        var item = _budget.Item(itemId);
+        var cell = CellEvaluator.Evaluate(item, month, _budget.RecordOf(itemId, month), Today, Calendar);
+        if (cell.Status is CellStatus.Planned or CellStatus.Overdue && cell.Planned is { } planned)
+        {
+            _budget.AddEntry(itemId, month, planned, Today);
+            Rebuild();
+        }
+    }
+
+    internal void CloseDetails()
+    {
+        Details = null;
+        Rebuild();
+    }
+
+    [RelayCommand]
+    private void Close() => CloseDetails();
+}
+
+/// <summary>A section heading such as INCOME.</summary>
+public sealed record SectionRowViewModel(string Title);

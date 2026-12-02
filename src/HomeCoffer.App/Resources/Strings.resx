@@ -6,4 +6,61 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="AppTitle" xml:space="preserve"><value>HomeCoffer</value></data>
   <data name="WelcomeText" xml:space="preserve"><value>Family budget, income-expense and asset management.</value></data>
+  <data name="PaymentTracking_Title" xml:space="preserve"><value>Payment Tracking</value></data>
+  <data name="PaymentTracking_Today" xml:space="preserve"><value>Today: {0}</value></data>
+  <data name="PaymentTracking_DemoBanner" xml:space="preserve"><value>Demo data: fictional figures, changes are not saved yet.</value></data>
+  <data name="Year" xml:space="preserve"><value>Year</value></data>
+  <data name="ShowAll" xml:space="preserve"><value>Show all</value></data>
+  <data name="Column_Item" xml:space="preserve"><value>Item</value></data>
+  <data name="Column_Annual" xml:space="preserve"><value>Annual</value></data>
+  <data name="Section_Income" xml:space="preserve"><value>INCOME</value></data>
+  <data name="Section_Expense" xml:space="preserve"><value>EXPENSES</value></data>
+  <data name="Total_Income" xml:space="preserve"><value>Income total ({0})</value></data>
+  <data name="Total_Expense" xml:space="preserve"><value>Expense total ({0})</value></data>
+  <data name="Total_Difference" xml:space="preserve"><value>Difference ({0})</value></data>
+  <data name="Total_Now" xml:space="preserve"><value>now {0}</value></data>
+  <data name="Total_PotentialHint" xml:space="preserve"><value>Includes potential amounts</value></data>
+  <data name="Legend_Planned" xml:space="preserve"><value>Planned</value></data>
+  <data name="Legend_Realized" xml:space="preserve"><value>Realized</value></data>
+  <data name="Legend_Overdue" xml:space="preserve"><value>Overdue</value></data>
+  <data name="Legend_Adverse" xml:space="preserve"><value>Adverse deviation</value></data>
+  <data name="Legend_Potential" xml:space="preserve"><value>Total includes potential amounts</value></data>
+  <data name="Status_Empty" xml:space="preserve"><value>empty</value></data>
+  <data name="Status_Planned" xml:space="preserve"><value>planned</value></data>
+  <data name="Status_Overdue" xml:space="preserve"><value>overdue</value></data>
+  <data name="Status_Realized" xml:space="preserve"><value>realized</value></data>
+  <data name="Group_Subtitle" xml:space="preserve"><value>group · {0}</value></data>
+  <data name="Group_Expand" xml:space="preserve"><value>Expand {0}</value></data>
+  <data name="Group_Collapse" xml:space="preserve"><value>Collapse {0}</value></data>
+  <data name="Frequency_OneTime" xml:space="preserve"><value>One-time</value></data>
+  <data name="Frequency_Weekly" xml:space="preserve"><value>Weekly</value></data>
+  <data name="Frequency_Biweekly" xml:space="preserve"><value>Every 2 weeks</value></data>
+  <data name="Frequency_Monthly" xml:space="preserve"><value>Monthly</value></data>
+  <data name="Frequency_EveryTwoMonths" xml:space="preserve"><value>Every 2 months</value></data>
+  <data name="Frequency_Quarterly" xml:space="preserve"><value>Every 3 months</value></data>
+  <data name="Frequency_SemiAnnual" xml:space="preserve"><value>Every 6 months</value></data>
+  <data name="Frequency_Yearly" xml:space="preserve"><value>Yearly</value></data>
+  <data name="Due_DayOfMonth" xml:space="preserve"><value>due: day {0}</value></data>
+  <data name="Cell_Automation" xml:space="preserve"><value>{0}, {1}, {2}, {3}</value></data>
+  <data name="Cell_AutomationDue" xml:space="preserve"><value>{0}, {1}, {2}, {3}, due {4}</value></data>
+  <data name="Cell_AutomationAdverse" xml:space="preserve"><value>adverse deviation</value></data>
+  <data name="Footnote" xml:space="preserve"><value>Totals are per currency; nothing is converted. Each cell counts with its actual amount if realized, otherwise its planned amount. Totals marked P include potential amounts: the rest of the plan that may still be spent or received before the month ends; the small figure below is the total as of today. Keyboard: Tab to move, Enter to open, Space to realize a planned entry quickly.</value></data>
+  <data name="Modal_Frequency" xml:space="preserve"><value>Frequency</value></data>
+  <data name="Modal_Due" xml:space="preserve"><value>Due</value></data>
+  <data name="Modal_NoDue" xml:space="preserve"><value>None</value></data>
+  <data name="Modal_Planned" xml:space="preserve"><value>Planned amount</value></data>
+  <data name="Modal_Actual" xml:space="preserve"><value>Actual amount</value></data>
+  <data name="Modal_Unplanned" xml:space="preserve"><value>Unplanned</value></data>
+  <data name="Modal_NotRealized" xml:space="preserve"><value>Not realized yet</value></data>
+  <data name="Modal_DeviationText" xml:space="preserve"><value>Planned {0}, actual {1}, difference {2}.</value></data>
+  <data name="Modal_OverdueText" xml:space="preserve"><value>This planned entry is overdue.</value></data>
+  <data name="Modal_PotentialText" xml:space="preserve"><value>{0} of the plan may still be realized before the month ends.</value></data>
+  <data name="Modal_SubEntries" xml:space="preserve"><value>Entries</value></data>
+  <data name="Modal_Amount" xml:space="preserve"><value>Amount</value></data>
+  <data name="Modal_Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Modal_Realize" xml:space="preserve"><value>Realized with planned amount</value></data>
+  <data name="Modal_AddEntry" xml:space="preserve"><value>Add entry</value></data>
+  <data name="Modal_Undo" xml:space="preserve"><value>Undo realization</value></data>
+  <data name="Modal_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Modal_InvalidAmount" xml:space="preserve"><value>Enter an amount, for example 1250.50.</value></data>
 </root>

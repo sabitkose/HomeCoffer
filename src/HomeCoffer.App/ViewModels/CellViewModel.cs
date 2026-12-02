@@ -1,0 +1,68 @@
+using CommunityToolkit.Mvvm.Input;
+using HomeCoffer.App.Formatting;
+using HomeCoffer.App.Resources;
+using HomeCoffer.Domain.Periods;
+using HomeCoffer.Domain.Tracking;
+
+namespace HomeCoffer.App.ViewModels;
+
+/// <summary>One grid cell. Status is shown by colour and by icon, never by colour alone.</summary>
+public sealed class CellViewModel
+{
+    private CellViewModel(string text, CellStatus status, bool adverse, string automationName)
+    {
+        Text = text;
+        Status = status;
+        IsAdverse = adverse;
+        AutomationName = automationName;
+    }
+
+    public string Text { get; }
+
+    public CellStatus Status { get; }
+
+    public bool IsPlanned => Status == CellStatus.Planned;
+
+    public bool IsRealized => Status == CellStatus.Realized;
+
+    public bool IsOverdue => Status == CellStatus.Overdue;
+
+    public bool IsAdverse { get; }
+
+    /// <summary>What a screen reader says, e.g. "Rent, June 2026, overdue, 17,000 TRY, due 5 June 2026".</summary>
+    public string AutomationName { get; }
+
+    /// <summary>Opens the details panel (item cells only).</summary>
+    public IRelayCommand? OpenCommand { get; private init; }
+
+    /// <summary>Space key: realize a planned or overdue cell with its planned amount.</summary>
+    public IRelayCommand? QuickRealizeCommand { get; private init; }
+
+    public bool IsInteractive => OpenCommand is not null;
+
+    public static CellViewModel ForItem(Item item, BudgetMonth month, CellView cell, PaymentTrackingViewModel screen)
+    {
+        var shown = cell.Actual ?? cell.Planned;
+        var text = shown is { } amount ? DisplayText.Amount(amount) : "";
+        var spoken = shown is { } value ? DisplayText.AmountWithCurrency(value) : "";
+        var name = DisplayText.Format(Strings.Cell_Automation, item.Name, DisplayText.MonthLong(month), DisplayText.Status(cell.Status), spoken);
+        if (cell.AdverseDeviation)
+        {
+            name += ", " + Strings.Cell_AutomationAdverse;
+        }
+
+        return new CellViewModel(text, cell.Status, cell.AdverseDeviation, name)
+        {
+            OpenCommand = new RelayCommand(() => screen.OpenDetails(item.Id, month)),
+            QuickRealizeCommand = new RelayCommand(() => screen.QuickRealize(item.Id, month)),
+        };
+    }
+
+    public static CellViewModel ForGroup(string groupName, BudgetMonth month, GroupCell cell)
+    {
+        var text = cell.Status == CellStatus.Empty ? "" : DisplayText.Amount(cell.Total);
+        var name = DisplayText.Format(Strings.Cell_Automation, groupName, DisplayText.MonthLong(month), DisplayText.Status(cell.Status),
+            cell.Status == CellStatus.Empty ? "" : DisplayText.AmountWithCurrency(cell.Total));
+        return new CellViewModel(text, cell.Status, adverse: false, name);
+    }
+}

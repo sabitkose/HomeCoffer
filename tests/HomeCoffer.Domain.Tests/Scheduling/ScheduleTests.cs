@@ -160,4 +160,12 @@ public class ScheduleTests
         Assert.Throws<ArgumentOutOfRangeException>(() => ScheduleEnd.AfterOccurrences(0));
         Assert.Throws<ArgumentOutOfRangeException>(() => Schedule.MonthBased(Frequency.Monthly, M(2026, 1), dueDay: 32, ScheduleEnd.Never));
     }
+
+    [Fact]
+    public void Due_day_of_month_is_exposed_for_month_based_items_only()
+    {
+        Assert.Equal(5, Schedule.MonthBased(Frequency.Monthly, M(2026, 1), 5, ScheduleEnd.Never).DueDayOfMonth);
+        Assert.Null(Schedule.MonthBased(Frequency.Monthly, M(2026, 1), null, ScheduleEnd.Never).DueDayOfMonth);
+        Assert.Null(Schedule.DayBased(Frequency.Weekly, D(2026, 1, 1), ScheduleEnd.Never).DueDayOfMonth);
+    }
 }

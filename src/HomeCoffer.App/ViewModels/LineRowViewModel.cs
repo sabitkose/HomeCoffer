@@ -1,0 +1,69 @@
+using CommunityToolkit.Mvvm.Input;
+using HomeCoffer.App.Formatting;
+using HomeCoffer.App.Resources;
+using HomeCoffer.Domain.Periods;
+using HomeCoffer.Domain.Tracking;
+
+namespace HomeCoffer.App.ViewModels;
+
+/// <summary>An item or group line of the grid.</summary>
+public sealed class LineRowViewModel
+{
+    private LineRowViewModel(string label, string subtitle, int depth, IReadOnlyList<CellViewModel> cells, string annual)
+    {
+        Label = label;
+        Subtitle = subtitle;
+        Depth = depth;
+        Cells = cells;
+        AnnualText = annual;
+    }
+
+    public string Label { get; }
+
+    public string Subtitle { get; }
+
+    public int Depth { get; }
+
+    /// <summary>Left padding of the label: nesting depth plus room for the group toggle.</summary>
+    public Avalonia.Thickness LabelPadding => new(12 + (Depth * 20), 0, 8, 0);
+
+    public bool IsGroup { get; private init; }
+
+    public bool IsExpanded { get; private init; }
+
+    public string ToggleLabel { get; private init; } = "";
+
+    public IRelayCommand? ToggleCommand { get; private init; }
+
+    public bool IsCollapsed => IsGroup && !IsExpanded;
+
+    public IReadOnlyList<CellViewModel> Cells { get; }
+
+    public string AnnualText { get; }
+
+    public static LineRowViewModel ForItem(ItemRow row, IReadOnlyList<BudgetMonth> months, PaymentTrackingViewModel screen)
+    {
+        var item = row.Item;
+        var schedule = DisplayText.Frequency(item.Schedule.Frequency);
+        if (item.Schedule.DueDayOfMonth is { } day)
+        {
+            schedule += " · " + DisplayText.Format(Strings.Due_DayOfMonth, day);
+        }
+
+        var cells = row.Cells.Select((cell, i) => CellViewModel.ForItem(item, months[i], cell, screen)).ToArray();
+        return new LineRowViewModel(item.Name, $"{schedule} · {item.Currency.Code}", row.Depth, cells, DisplayText.Amount(row.AnnualTotal));
+    }
+
+    public static LineRowViewModel ForGroup(GroupRow row, bool expanded, IReadOnlyList<BudgetMonth> months, Action<GroupId> toggle)
+    {
+        var group = row.Group;
+        var cells = row.Cells.Select((cell, i) => CellViewModel.ForGroup(group.Name, months[i], cell)).ToArray();
+        return new LineRowViewModel(group.Name, DisplayText.Format(Strings.Group_Subtitle, group.Currency.Code), row.Depth, cells, DisplayText.Amount(row.AnnualTotal))
+        {
+            IsGroup = true,
+            IsExpanded = expanded,
+            ToggleLabel = DisplayText.Format(expanded ? Strings.Group_Collapse : Strings.Group_Expand, group.Name),
+            ToggleCommand = new RelayCommand(() => toggle(group.Id)),
+        };
+    }
+}

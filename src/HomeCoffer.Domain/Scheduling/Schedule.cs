@@ -19,6 +19,9 @@ public abstract record Schedule
 
     public ScheduleEnd End { get; }
 
+    /// <summary>The due day of month (1–31) of a month-based item, if it has one.</summary>
+    public virtual int? DueDayOfMonth => null;
+
     public static Schedule OneTime(BudgetMonth month, DateOnly? dueDate = null) => new OneTimeSchedule(month, dueDate);
 
     /// <summary>
@@ -99,6 +102,8 @@ public abstract record Schedule
     private sealed record MonthBasedSchedule(Frequency Kind, BudgetMonth Start, int StepMonths, int? DueDay, ScheduleEnd Until)
         : Schedule(Kind, Until)
     {
+        public override int? DueDayOfMonth => DueDay;
+
         private protected override IEnumerable<Occurrence> Generate(PeriodCalendar calendar)
         {
             // Stop a year short of DateOnly.MaxValue so due dates and period ranges stay representable.

@@ -6,4 +6,61 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="AppTitle" xml:space="preserve"><value>HomeCoffer</value></data>
   <data name="WelcomeText" xml:space="preserve"><value>Aile bütçesi, gelir-gider ve varlık yönetimi.</value></data>
+  <data name="PaymentTracking_Title" xml:space="preserve"><value>Ödeme Takip</value></data>
+  <data name="PaymentTracking_Today" xml:space="preserve"><value>Bugün: {0}</value></data>
+  <data name="PaymentTracking_DemoBanner" xml:space="preserve"><value>Örnek veriler: kurgusal rakamlar, değişiklikler henüz kaydedilmiyor.</value></data>
+  <data name="Year" xml:space="preserve"><value>Yıl</value></data>
+  <data name="ShowAll" xml:space="preserve"><value>Tümünü göster</value></data>
+  <data name="Column_Item" xml:space="preserve"><value>Kalem</value></data>
+  <data name="Column_Annual" xml:space="preserve"><value>Yıllık</value></data>
+  <data name="Section_Income" xml:space="preserve"><value>GELİRLER</value></data>
+  <data name="Section_Expense" xml:space="preserve"><value>GİDERLER</value></data>
+  <data name="Total_Income" xml:space="preserve"><value>Gelir toplamı ({0})</value></data>
+  <data name="Total_Expense" xml:space="preserve"><value>Gider toplamı ({0})</value></data>
+  <data name="Total_Difference" xml:space="preserve"><value>Fark ({0})</value></data>
+  <data name="Total_Now" xml:space="preserve"><value>şu an {0}</value></data>
+  <data name="Total_PotentialHint" xml:space="preserve"><value>Potansiyel tutarlar dahil</value></data>
+  <data name="Legend_Planned" xml:space="preserve"><value>Planlı</value></data>
+  <data name="Legend_Realized" xml:space="preserve"><value>Gerçekleşen</value></data>
+  <data name="Legend_Overdue" xml:space="preserve"><value>Gecikmiş</value></data>
+  <data name="Legend_Adverse" xml:space="preserve"><value>Aleyhte sapma</value></data>
+  <data name="Legend_Potential" xml:space="preserve"><value>Potansiyel tutarlar dahil toplam</value></data>
+  <data name="Status_Empty" xml:space="preserve"><value>boş</value></data>
+  <data name="Status_Planned" xml:space="preserve"><value>planlı</value></data>
+  <data name="Status_Overdue" xml:space="preserve"><value>gecikmiş</value></data>
+  <data name="Status_Realized" xml:space="preserve"><value>gerçekleşen</value></data>
+  <data name="Group_Subtitle" xml:space="preserve"><value>grup · {0}</value></data>
+  <data name="Group_Expand" xml:space="preserve"><value>{0} grubunu aç</value></data>
+  <data name="Group_Collapse" xml:space="preserve"><value>{0} grubunu kapat</value></data>
+  <data name="Frequency_OneTime" xml:space="preserve"><value>Tek seferlik</value></data>
+  <data name="Frequency_Weekly" xml:space="preserve"><value>Haftada bir</value></data>
+  <data name="Frequency_Biweekly" xml:space="preserve"><value>2 haftada bir</value></data>
+  <data name="Frequency_Monthly" xml:space="preserve"><value>Her ay</value></data>
+  <data name="Frequency_EveryTwoMonths" xml:space="preserve"><value>2 ayda bir</value></data>
+  <data name="Frequency_Quarterly" xml:space="preserve"><value>3 ayda bir</value></data>
+  <data name="Frequency_SemiAnnual" xml:space="preserve"><value>6 ayda bir</value></data>
+  <data name="Frequency_Yearly" xml:space="preserve"><value>Her yıl</value></data>
+  <data name="Due_DayOfMonth" xml:space="preserve"><value>vade: ayın {0}. günü</value></data>
+  <data name="Cell_Automation" xml:space="preserve"><value>{0}, {1}, {2}, {3}</value></data>
+  <data name="Cell_AutomationDue" xml:space="preserve"><value>{0}, {1}, {2}, {3}, vade {4}</value></data>
+  <data name="Cell_AutomationAdverse" xml:space="preserve"><value>aleyhte sapma</value></data>
+  <data name="Footnote" xml:space="preserve"><value>Toplamlar para birimi başına ayrı hesaplanır, kur dönüşümü yapılmaz. Her hücre gerçekleşmişse gerçekleşen, değilse planlanan tutarıyla toplanır. P işaretli toplamlar potansiyel tutarları, yani ay bitmeden gerçekleşebilecek kalan planı içerir; altındaki küçük rakam bugünkü durumdur. Klavye: Tab ile gezin, Enter ile aç, Boşluk ile planlı kaydı hızlıca gerçekleştir.</value></data>
+  <data name="Modal_Frequency" xml:space="preserve"><value>Periyot</value></data>
+  <data name="Modal_Due" xml:space="preserve"><value>Vade</value></data>
+  <data name="Modal_NoDue" xml:space="preserve"><value>Yok</value></data>
+  <data name="Modal_Planned" xml:space="preserve"><value>Planlanan tutar</value></data>
+  <data name="Modal_Actual" xml:space="preserve"><value>Gerçekleşen tutar</value></data>
+  <data name="Modal_Unplanned" xml:space="preserve"><value>Plansız</value></data>
+  <data name="Modal_NotRealized" xml:space="preserve"><value>Henüz gerçekleşmedi</value></data>
+  <data name="Modal_DeviationText" xml:space="preserve"><value>Planlanan {0}, gerçekleşen {1}, fark {2}.</value></data>
+  <data name="Modal_OverdueText" xml:space="preserve"><value>Bu planlı kayıt gecikmiş.</value></data>
+  <data name="Modal_PotentialText" xml:space="preserve"><value>Planın {0} kadarı ay bitmeden hâlâ gerçekleşebilir (potansiyel).</value></data>
+  <data name="Modal_SubEntries" xml:space="preserve"><value>Kayıtlar</value></data>
+  <data name="Modal_Amount" xml:space="preserve"><value>Tutar</value></data>
+  <data name="Modal_Date" xml:space="preserve"><value>Tarih</value></data>
+  <data name="Modal_Realize" xml:space="preserve"><value>Planlanan tutarla gerçekleşti</value></data>
+  <data name="Modal_AddEntry" xml:space="preserve"><value>Kayıt ekle</value></data>
+  <data name="Modal_Undo" xml:space="preserve"><value>Gerçekleşmeyi geri al</value></data>
+  <data name="Modal_Close" xml:space="preserve"><value>Kapat</value></data>
+  <data name="Modal_InvalidAmount" xml:space="preserve"><value>Bir tutar girin, örneğin 1250,50.</value></data>
 </root>

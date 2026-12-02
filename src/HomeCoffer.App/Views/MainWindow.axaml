@@ -1,11 +1,10 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:res="using:HomeCoffer.App.Resources"
+        xmlns:views="using:HomeCoffer.App.Views"
         x:Class="HomeCoffer.App.Views.MainWindow"
         Title="{x:Static res:Strings.AppTitle}"
-        Width="1280" Height="820">
-  <StackPanel Margin="24" Spacing="8">
-    <TextBlock Text="{x:Static res:Strings.AppTitle}" FontSize="28" FontWeight="SemiBold" />
-    <TextBlock Text="{x:Static res:Strings.WelcomeText}" />
-  </StackPanel>
+        Background="#F4F5F7"
+        Width="1600" Height="900" WindowStartupLocation="CenterScreen">
+  <views:PaymentTrackingView x:Name="PaymentTracking" />
 </Window>

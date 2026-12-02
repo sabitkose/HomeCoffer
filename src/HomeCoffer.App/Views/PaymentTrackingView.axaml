@@ -1,0 +1,381 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="using:HomeCoffer.App.Resources"
+             xmlns:vm="using:HomeCoffer.App.ViewModels"
+             xmlns:c="using:HomeCoffer.App.Views.Controls"
+             xmlns:p="using:HomeCoffer.Domain.Periods"
+             x:Class="HomeCoffer.App.Views.PaymentTrackingView"
+             x:DataType="vm:PaymentTrackingViewModel"
+             FontSize="14" Foreground="#1F2937">
+  <UserControl.Resources>
+    <!-- Status icons (24x24 stroke geometry), shared with the legend. -->
+    <StreamGeometry x:Key="IconPlanned">M12,4 A8,8 0 1 1 11.99,4 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconRealized">M5,12.5 L10,17 L19,7</StreamGeometry>
+    <StreamGeometry x:Key="IconOverdue">M12,3 A9,9 0 1 1 11.99,3 Z M12,7 L12,12 L15,14</StreamGeometry>
+    <StreamGeometry x:Key="IconAdverse">M12,3 L2,21 L22,21 Z M12,10 L12,15 M12,18 L12,18.01</StreamGeometry>
+    <StreamGeometry x:Key="IconChevron">M6,9 L12,15 L18,9</StreamGeometry>
+    <StreamGeometry x:Key="IconChevronRight">M9,6 L15,12 L9,18</StreamGeometry>
+    <x:Double x:Key="LabelWidth">260</x:Double>
+    <x:Double x:Key="CellWidth">96</x:Double>
+    <x:Double x:Key="AnnualWidth">120</x:Double>
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+    <Style Selector="Path.icon">
+      <Setter Property="Stretch" Value="Uniform" />
+      <Setter Property="StrokeThickness" Value="3" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+    </Style>
+
+    <!-- Grid cells: colour and icon by status. -->
+    <Style Selector="Button.cell">
+      <Setter Property="Width" Value="{StaticResource CellWidth}" />
+      <Setter Property="MinHeight" Value="50" />
+      <Setter Property="Margin" Value="1,0,0,0" />
+      <Setter Property="Padding" Value="6,14,8,4" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Foreground" Value="#1F2937" />
+    </Style>
+    <Style Selector="Button.cell.planned /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#FEF9C3" />
+      <Setter Property="BorderBrush" Value="#EAB308" />
+      <Setter Property="Foreground" Value="#713F12" />
+    </Style>
+    <Style Selector="Button.cell.realized /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#DCFCE7" />
+      <Setter Property="BorderBrush" Value="#22C55E" />
+      <Setter Property="Foreground" Value="#14532D" />
+    </Style>
+    <Style Selector="Button.cell.overdue /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#FEE2E2" />
+      <Setter Property="BorderBrush" Value="#EF4444" />
+      <Setter Property="Foreground" Value="#7F1D1D" />
+    </Style>
+    <Style Selector="Button.cell:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Opacity" Value="0.85" />
+    </Style>
+    <Style Selector="Button.cell:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="#1E3A5F" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Button.cell.group">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style Selector="Border.annual">
+      <Setter Property="Width" Value="{StaticResource AnnualWidth}" />
+      <Setter Property="Background" Value="#F9FAFB" />
+      <Setter Property="Padding" Value="0,0,16,0" />
+    </Style>
+    <Style Selector="Border.annual > TextBlock">
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+  </UserControl.Styles>
+
+  <Panel>
+    <DockPanel Margin="24" LastChildFill="True">
+      <!-- Header -->
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+        <StackPanel Spacing="4">
+          <TextBlock Text="{x:Static res:Strings.PaymentTracking_Title}" FontSize="24" FontWeight="Bold" Foreground="#111827" />
+          <TextBlock Text="{Binding TodayText}" FontSize="13" Foreground="#4B5563" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Bottom">
+          <TextBlock Text="{x:Static res:Strings.Year}" VerticalAlignment="Center" FontWeight="Medium" />
+          <ComboBox ItemsSource="{Binding Years}" SelectedItem="{Binding SelectedYear}" MinWidth="110"
+                    AutomationProperties.Name="{x:Static res:Strings.Year}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="p:BudgetYear">
+                <TextBlock Text="{Binding StartYear}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <CheckBox IsChecked="{Binding ShowAll}" Content="{x:Static res:Strings.ShowAll}" />
+        </StackPanel>
+      </Grid>
+
+      <Border DockPanel.Dock="Top" Background="#EFF6FF" BorderBrush="#93C5FD" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,10">
+        <TextBlock Text="{x:Static res:Strings.PaymentTracking_DemoBanner}" Foreground="#1E3A8A" FontSize="13" />
+      </Border>
+
+      <!-- Legend: every status has an icon, not only a colour. -->
+      <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+        <WrapPanel.Styles>
+          <Style Selector="StackPanel.legend">
+            <Setter Property="Orientation" Value="Horizontal" />
+            <Setter Property="Spacing" Value="6" />
+            <Setter Property="Margin" Value="0,0,18,0" />
+          </Style>
+          <Style Selector="StackPanel.legend > TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+          </Style>
+        </WrapPanel.Styles>
+        <StackPanel Classes="legend">
+          <Border Width="18" Height="18" CornerRadius="4" Background="#FEF9C3" BorderBrush="#EAB308" BorderThickness="1">
+            <Path Classes="icon" Data="{StaticResource IconPlanned}" Stroke="#713F12" Width="9" Height="9" />
+          </Border>
+          <TextBlock Text="{x:Static res:Strings.Legend_Planned}" />
+        </StackPanel>
+        <StackPanel Classes="legend">
+          <Border Width="18" Height="18" CornerRadius="4" Background="#DCFCE7" BorderBrush="#22C55E" BorderThickness="1">
+            <Path Classes="icon" Data="{StaticResource IconRealized}" Stroke="#14532D" Width="10" Height="10" />
+          </Border>
+          <TextBlock Text="{x:Static res:Strings.Legend_Realized}" />
+        </StackPanel>
+        <StackPanel Classes="legend">
+          <Border Width="18" Height="18" CornerRadius="4" Background="#FEE2E2" BorderBrush="#EF4444" BorderThickness="1">
+            <Path Classes="icon" Data="{StaticResource IconOverdue}" Stroke="#7F1D1D" Width="10" Height="10" />
+          </Border>
+          <TextBlock Text="{x:Static res:Strings.Legend_Overdue}" />
+        </StackPanel>
+        <StackPanel Classes="legend">
+          <Path Classes="icon" Data="{StaticResource IconAdverse}" Stroke="#B45309" Width="14" Height="14" />
+          <TextBlock Text="{x:Static res:Strings.Legend_Adverse}" />
+        </StackPanel>
+        <StackPanel Classes="legend">
+          <Border Width="14" Height="14" CornerRadius="3" Background="#1D4ED8">
+            <TextBlock Text="P" Foreground="White" FontSize="9" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <TextBlock Text="{x:Static res:Strings.Legend_Potential}" />
+        </StackPanel>
+      </WrapPanel>
+
+      <TextBlock DockPanel.Dock="Bottom" Text="{x:Static res:Strings.Footnote}" TextWrapping="Wrap" FontSize="12"
+                 Foreground="#4B5563" MaxWidth="1100" HorizontalAlignment="Left" Margin="0,10,0,0" />
+
+      <!-- The grid -->
+      <Border Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" ClipToBounds="True">
+        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+          <StackPanel>
+            <!-- Column headers -->
+            <StackPanel Orientation="Horizontal" Background="#1E3A5F">
+              <TextBlock Text="{x:Static res:Strings.Column_Item}" Width="{StaticResource LabelWidth}" Padding="16,12"
+                         Foreground="White" FontWeight="SemiBold" FontSize="13" />
+              <ItemsControl ItemsSource="{Binding MonthHeaders}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <TextBlock Text="{Binding}" Width="{StaticResource CellWidth}" Margin="1,0,0,0" Padding="0,12,10,12"
+                               TextAlignment="Right" Foreground="White" FontWeight="SemiBold" FontSize="13" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Text="{x:Static res:Strings.Column_Annual}" Width="{StaticResource AnnualWidth}" Padding="0,12,16,12"
+                         TextAlignment="Right" Foreground="White" FontWeight="SemiBold" FontSize="13" />
+            </StackPanel>
+
+            <!-- Sections, groups and items -->
+            <ItemsControl ItemsSource="{Binding Rows}">
+              <ItemsControl.DataTemplates>
+                <DataTemplate DataType="vm:SectionRowViewModel">
+                  <Border Background="#EEF2F7" BorderBrush="#D8DEE7" BorderThickness="0,1" Padding="16,10">
+                    <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="Bold" LetterSpacing="1" Foreground="#1E3A5F" />
+                  </Border>
+                </DataTemplate>
+
+                <DataTemplate DataType="vm:LineRowViewModel">
+                  <Border BorderBrush="#EEF0F2" BorderThickness="0,0,0,1">
+                    <StackPanel Orientation="Horizontal">
+                      <!-- Row label -->
+                      <Border Width="{StaticResource LabelWidth}" Padding="{Binding LabelPadding}" BorderBrush="#EEF0F2" BorderThickness="0,0,1,0">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                          <Button IsVisible="{Binding IsGroup}" Command="{Binding ToggleCommand}" Width="28" Height="28" Padding="0"
+                                  Background="#F3F4F6" CornerRadius="6"
+                                  AutomationProperties.Name="{Binding ToggleLabel}">
+                            <Panel>
+                              <Path Classes="icon" Data="{StaticResource IconChevron}" Stroke="#374151" Width="12" Height="12"
+                                    IsVisible="{Binding IsExpanded}" />
+                              <Path Classes="icon" Data="{StaticResource IconChevronRight}" Stroke="#374151" Width="12" Height="12"
+                                    IsVisible="{Binding IsCollapsed}" />
+                            </Panel>
+                          </Button>
+                          <StackPanel Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Label}" FontWeight="Medium" Foreground="#111827" TextTrimming="CharacterEllipsis"
+                                       Classes.groupLabel="{Binding IsGroup}" />
+                            <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="#4B5563" TextTrimming="CharacterEllipsis" />
+                          </StackPanel>
+                        </StackPanel>
+                      </Border>
+
+                      <!-- Month cells -->
+                      <ItemsControl ItemsSource="{Binding Cells}">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:CellViewModel">
+                            <c:GridCellButton Classes="cell"
+                                              Classes.planned="{Binding IsPlanned}"
+                                              Classes.realized="{Binding IsRealized}"
+                                              Classes.overdue="{Binding IsOverdue}"
+                                              Classes.group="{Binding !IsInteractive}"
+                                              Command="{Binding OpenCommand}"
+                                              SpaceCommand="{Binding QuickRealizeCommand}"
+                                              IsHitTestVisible="{Binding IsInteractive}"
+                                              Focusable="{Binding IsInteractive}"
+                                              AutomationProperties.Name="{Binding AutomationName}">
+                              <Panel>
+                                <TextBlock Text="{Binding Text}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                <Panel Margin="-2,-11,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Width="11" Height="11">
+                                  <Path Classes="icon" Data="{StaticResource IconPlanned}" Stroke="#713F12" Width="9" Height="9" IsVisible="{Binding IsPlanned}" />
+                                  <Path Classes="icon" Data="{StaticResource IconRealized}" Stroke="#14532D" IsVisible="{Binding IsRealized}" />
+                                  <Path Classes="icon" Data="{StaticResource IconOverdue}" Stroke="#7F1D1D" IsVisible="{Binding IsOverdue}" />
+                                </Panel>
+                                <Path Classes="icon" Data="{StaticResource IconAdverse}" Stroke="#B45309" Width="12" Height="12"
+                                      Margin="0,-11,-4,0" HorizontalAlignment="Right" VerticalAlignment="Top" IsVisible="{Binding IsAdverse}" />
+                              </Panel>
+                            </c:GridCellButton>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+
+                      <Border Classes="annual">
+                        <TextBlock Text="{Binding AnnualText}" FontWeight="SemiBold" />
+                      </Border>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.DataTemplates>
+            </ItemsControl>
+
+            <!-- Totals per currency -->
+            <ItemsControl ItemsSource="{Binding Totals}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:TotalRowViewModel">
+                  <Border BorderBrush="#D8DEE7" BorderThickness="0,1,0,0" Background="#F9FAFB" Classes.difference="{Binding IsDifference}">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Text="{Binding Label}" Width="{StaticResource LabelWidth}" Padding="16,12" FontWeight="Bold" Foreground="#111827"
+                                 VerticalAlignment="Center" />
+                      <ItemsControl ItemsSource="{Binding Cells}">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:TotalCellViewModel">
+                            <StackPanel Width="{StaticResource CellWidth}" Margin="1,0,0,0" Spacing="2" VerticalAlignment="Center">
+                              <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" Margin="0,0,10,0">
+                                <Border Width="14" Height="14" CornerRadius="3" Background="#1D4ED8" IsVisible="{Binding HasPotential}"
+                                        ToolTip.Tip="{x:Static res:Strings.Total_PotentialHint}">
+                                  <TextBlock Text="P" Foreground="White" FontSize="9" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="{Binding Text}" FontSize="13" FontWeight="SemiBold"
+                                           Foreground="#111827" Classes.negative="{Binding IsNegative}">
+                                  <TextBlock.Styles>
+                                    <Style Selector="TextBlock.negative"><Setter Property="Foreground" Value="#B91C1C" /></Style>
+                                  </TextBlock.Styles>
+                                </TextBlock>
+                              </StackPanel>
+                              <TextBlock Text="{Binding NowText}" IsVisible="{Binding HasPotential}" FontSize="11" Foreground="#4B5563"
+                                         HorizontalAlignment="Right" Margin="0,0,10,0" />
+                            </StackPanel>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <Border Classes="annual" Background="Transparent">
+                        <TextBlock Text="{Binding AnnualText}" FontWeight="Bold" />
+                      </Border>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </DockPanel>
+
+    <!-- Cell details panel (modal) -->
+    <Border Background="#73111827" IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <Border Background="White" CornerRadius="14" MaxWidth="560" Margin="16" Padding="20" VerticalAlignment="Center"
+              BoxShadow="0 20 50 0 #40000000" DataContext="{Binding Details}" x:DataType="vm:CellDetailsViewModel">
+        <ScrollViewer MaxHeight="760">
+          <StackPanel Spacing="14">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="6">
+                <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold" Foreground="#111827" TextWrapping="Wrap" />
+                <Border Background="#F3F4F6" CornerRadius="999" Padding="10,3" HorizontalAlignment="Left">
+                  <TextBlock Text="{Binding StatusText}" FontSize="12" FontWeight="SemiBold" />
+                </Border>
+              </StackPanel>
+              <Button Grid.Column="1" Content="✕" Width="44" Height="44" Background="Transparent" VerticalAlignment="Top"
+                      Command="{Binding $parent[UserControl].((vm:PaymentTrackingViewModel)DataContext).CloseCommand}"
+                      AutomationProperties.Name="{x:Static res:Strings.Modal_Close}" HotKey="Escape" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+              <StackPanel Spacing="2">
+                <TextBlock Text="{x:Static res:Strings.Modal_Frequency}" FontSize="12" Foreground="#4B5563" />
+                <TextBlock Text="{Binding FrequencyText}" FontWeight="Medium" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock Text="{x:Static res:Strings.Modal_Due}" FontSize="12" Foreground="#4B5563" />
+                <TextBlock Text="{Binding DueText}" FontWeight="Medium" />
+              </StackPanel>
+              <StackPanel Grid.Row="1" Spacing="2">
+                <TextBlock Text="{x:Static res:Strings.Modal_Planned}" FontSize="12" Foreground="#4B5563" />
+                <TextBlock Text="{Binding PlannedText}" FontWeight="SemiBold" />
+              </StackPanel>
+              <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2">
+                <TextBlock Text="{x:Static res:Strings.Modal_Actual}" FontSize="12" Foreground="#4B5563" />
+                <TextBlock Text="{Binding ActualText}" FontWeight="SemiBold" />
+              </StackPanel>
+            </Grid>
+
+            <Border Background="#FFF7ED" BorderBrush="#FDBA74" BorderThickness="1" CornerRadius="8" Padding="12"
+                    IsVisible="{Binding DeviationText, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <TextBlock Text="{Binding DeviationText}" Foreground="#7C2D12" FontSize="13" TextWrapping="Wrap" />
+            </Border>
+            <Border Background="#FEF2F2" BorderBrush="#FCA5A5" BorderThickness="1" CornerRadius="8" Padding="12"
+                    IsVisible="{Binding OverdueText, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <TextBlock Text="{Binding OverdueText}" Foreground="#7F1D1D" FontSize="13" TextWrapping="Wrap" />
+            </Border>
+            <Border Background="#EFF6FF" BorderBrush="#93C5FD" BorderThickness="1" CornerRadius="8" Padding="12"
+                    IsVisible="{Binding PotentialText, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <TextBlock Text="{Binding PotentialText}" Foreground="#1E3A8A" FontSize="13" TextWrapping="Wrap" />
+            </Border>
+
+            <StackPanel Spacing="4" IsVisible="{Binding Entries.Count}">
+              <TextBlock Text="{x:Static res:Strings.Modal_SubEntries}" FontSize="12" Foreground="#4B5563" />
+              <ItemsControl ItemsSource="{Binding Entries}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <TextBlock Text="{Binding}" FontSize="13" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+
+            <Button Content="{x:Static res:Strings.Modal_Realize}" Command="{Binding RealizeAsPlannedCommand}"
+                    IsVisible="{Binding CanRealizeAsPlanned}" Background="#15803D" Foreground="White" FontWeight="SemiBold"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="44" />
+
+            <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="8">
+              <TextBox Text="{Binding AmountInput}" PlaceholderText="{x:Static res:Strings.Modal_Amount}"
+                       AutomationProperties.Name="{x:Static res:Strings.Modal_Amount}" />
+              <CalendarDatePicker Grid.Column="1" SelectedDate="{Binding EntryDate}" HorizontalAlignment="Stretch"
+                                  AutomationProperties.Name="{x:Static res:Strings.Modal_Date}" />
+              <Button Grid.Column="2" Content="{x:Static res:Strings.Modal_AddEntry}" Command="{Binding AddEntryCommand}" />
+            </Grid>
+            <TextBlock Text="{Binding Error}" Foreground="#B91C1C" FontSize="13"
+                       IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+            <Button Content="{x:Static res:Strings.Modal_Undo}" Command="{Binding UndoCommand}" IsVisible="{Binding CanUndo}"
+                    HorizontalAlignment="Left" />
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Border>
+  </Panel>
+</UserControl>
