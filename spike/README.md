@@ -1,0 +1,43 @@
+# Technology spike
+
+Throwaway code that answers one question before real development starts: does .NET + Avalonia
+cover everything the design needs on Windows, macOS and Linux? Nothing here is production code;
+it will be deleted once the results are recorded.
+
+## Projects
+
+| Project | Purpose |
+|---|---|
+| `HomeCoffer.Spike.Core` | UI-free checks: AES-GCM, ChaCha20, ECDH, HKDF (OS crypto); XChaCha20, X25519, Ed25519, Argon2id (libsodium via NSec); SQLite version, WAL, JSON, bulk writes. |
+| `HomeCoffer.Spike.Probe` | Console runner for the core checks. Exit code 0 when all pass. Runs on CI for all three OSes. |
+| `HomeCoffer.Spike.Desktop` | Avalonia app with one tab per question: payment grid, two chart libraries, platform integration, core checks. |
+
+## Checklist
+
+Run `dotnet run --project src/HomeCoffer.Spike.Desktop` on each OS and fill in the table.
+
+| # | Question | How to test | Linux | Windows | macOS |
+|---|---|---|---|---|---|
+| 1 | Tray icon, close-to-tray | Close the window; the app stays in the tray; the tray menu shows or quits it. | ✅ KDE | | |
+| 2 | Native notifications | *Platform* tab: send now, send in 10 s with the window closed. | ✅ KDE | | |
+| 3 | Autostart | *Platform* tab: enable, log out and in; the app starts in the tray. | | | |
+| 4 | Large grid | *Payment grid*: load 600, 2,000 and 10,000 rows; scroll, edit, sort. Note load time and smoothness. | ✅ | | |
+| 5 | Grid keyboard | Arrows, Tab, Enter, F2, Esc, Home/End, PageUp/PageDown without a mouse. | | | |
+| 6 | Charts | **Decision: ScottPlot** (preferred over OxyPlot in the Linux test). Both chart tabs: line patterns, stacked area, log scale, dashed target, hide amounts, hover, keyboard (ScottPlot tab: click the chart, then Left/Right). | ✅ | | |
+| 7 | Screen reader | Orca (Linux), Narrator/NVDA (Windows), VoiceOver (macOS): tabs, buttons, grid cells and chart names are read. | | | |
+| 8 | Crypto and SQLite | *Core checks* tab, or CI (`spike-probe` workflow). | ✅ | CI | CI |
+| 9 | Mobile | Avalonia iOS/Android head showing one simple screen. Needs the mobile workloads. | | | |
+| 10 | Licenses | All dependencies MIT-compatible. See `THIRD-PARTY-NOTICES.md`. | ✅ | ✅ | ✅ |
+
+## Findings so far
+
+- **Licensing:** TreeDataGrid 12.x requires a commercial license, so the grid uses the MIT DataGrid.
+- **Notifications:** DesktopNotifications.FreeDesktop pulls a vulnerable Tmds.DBus; Linux notifications use Tmds.DBus.Protocol directly. There is no maintained cross-platform package for macOS; the spike uses an `osascript` fallback, and the product needs `UNUserNotificationCenter` from a signed app bundle.
+- **Charts:** LiveCharts2 is not built for Avalonia 12 yet. ScottPlot and OxyPlot were compared side by side; **ScottPlot was chosen** for its look and interaction. ScottPlot has no native log axis, so the log scale is done with log-transformed data and custom tick labels (works in the spike).
+- **Linux accessibility:** Avalonia 12 ships an AT-SPI backend (`Avalonia.FreeDesktop.AtSpi`).
+- **Crypto and SQLite on Linux (x64):** all 13 checks pass; 50,000 change records insert in about 0.6 s; Argon2id (64 MiB, 3 passes) takes about 130 ms.
+- **Charts render off the UI thread:** ScottPlot draws on Avalonia's render thread, so label
+  formatters and other chart callbacks must not read UI controls (doing so throws and leaves the chart
+  blank). Capture plain values when building the plot. Headless rendering runs on the UI thread and
+  does not reveal this, so chart checks must also run in the real desktop app.
+- **Payment grid:** 10,000 rows scroll and navigate smoothly on Linux (KDE, Wayland). Tray and D-Bus notifications work on KDE.

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
+    <!-- Grid: MIT DataGrid. TreeDataGrid 12.x requires AvaloniaUI.Licensing (commercial), so it is not evaluated. -->
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
+    <!-- Chart candidates (both MIT, both built against Avalonia 12). -->
+    <PackageReference Include="ScottPlot.Avalonia" Version="5.1.59" />
+    <PackageReference Include="OxyPlot.Avalonia" Version="2.2.0" />
+    <!-- Windows toast notifications. Linux uses Tmds.DBus.Protocol directly (DesktopNotifications.FreeDesktop pulls vulnerable Tmds.DBus 0.9.1). -->
+    <PackageReference Include="DesktopNotifications.Windows" Version="1.3.1" />
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.95.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HomeCoffer.Spike.Core\HomeCoffer.Spike.Core.csproj" />
+  </ItemGroup>
+</Project>

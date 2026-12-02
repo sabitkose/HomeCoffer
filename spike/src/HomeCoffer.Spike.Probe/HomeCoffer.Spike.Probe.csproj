@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Headless runner for the core checks; usable in a CI matrix (Windows, macOS, Linux). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HomeCoffer.Spike.Core\HomeCoffer.Spike.Core.csproj" />
+  </ItemGroup>
+</Project>

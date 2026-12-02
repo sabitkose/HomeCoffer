@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/HomeCoffer.Spike.Core/HomeCoffer.Spike.Core.csproj" />
+    <Project Path="src/HomeCoffer.Spike.Desktop/HomeCoffer.Spike.Desktop.csproj" />
+    <Project Path="src/HomeCoffer.Spike.Probe/HomeCoffer.Spike.Probe.csproj" />
+  </Folder>
+</Solution>
