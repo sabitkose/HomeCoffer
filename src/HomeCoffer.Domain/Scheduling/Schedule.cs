@@ -22,6 +22,15 @@ public abstract record Schedule
     /// <summary>The due day of month (1–31) of a month-based item, if it has one.</summary>
     public virtual int? DueDayOfMonth => null;
 
+    /// <summary>The month of a one-time item, or the first month of a month-based item.</summary>
+    public virtual BudgetMonth? StartMonth => null;
+
+    /// <summary>The first date of a weekly or biweekly item.</summary>
+    public virtual DateOnly? StartDate => null;
+
+    /// <summary>The due date of a one-time item, if it has one.</summary>
+    public virtual DateOnly? OneTimeDueDate => null;
+
     public static Schedule OneTime(BudgetMonth month, DateOnly? dueDate = null) => new OneTimeSchedule(month, dueDate);
 
     /// <summary>
@@ -88,6 +97,10 @@ public abstract record Schedule
 
     private sealed record OneTimeSchedule(BudgetMonth Month, DateOnly? DueDate) : Schedule(Frequency.OneTime, ScheduleEnd.Never)
     {
+        public override BudgetMonth? StartMonth => Month;
+
+        public override DateOnly? OneTimeDueDate => DueDate;
+
         private protected override IEnumerable<Occurrence> Generate(PeriodCalendar calendar)
         {
             if (DueDate is { } due && calendar.MonthOf(due) != Month)
@@ -103,6 +116,8 @@ public abstract record Schedule
         : Schedule(Kind, Until)
     {
         public override int? DueDayOfMonth => DueDay;
+
+        public override BudgetMonth? StartMonth => Start;
 
         private protected override IEnumerable<Occurrence> Generate(PeriodCalendar calendar)
         {
@@ -134,6 +149,8 @@ public abstract record Schedule
     private sealed record DayBasedSchedule(Frequency Kind, DateOnly Start, int StepDays, ScheduleEnd Until)
         : Schedule(Kind, Until)
     {
+        public override DateOnly? StartDate => Start;
+
         private protected override IEnumerable<Occurrence> Generate(PeriodCalendar calendar)
         {
             for (var day = Start; day.Year < 9999; day = day.AddDays(StepDays))

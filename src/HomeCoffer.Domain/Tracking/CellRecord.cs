@@ -13,10 +13,10 @@ public sealed class CellRecord
 {
     private readonly List<SubEntry> _subEntries = [];
 
-    private CellRecord(Item item, BudgetMonth month, Money? plannedAtRealization)
+    private CellRecord(ItemId itemId, Currency currency, BudgetMonth month, Money? plannedAtRealization)
     {
-        ItemId = item.Id;
-        Currency = item.Currency;
+        ItemId = itemId;
+        Currency = currency;
         Month = month;
         PlannedAtRealization = plannedAtRealization;
     }
@@ -43,9 +43,33 @@ public sealed class CellRecord
     {
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(first);
-        var record = new CellRecord(item, month, CellEvaluator.CurrentPlan(item, month, calendar).Planned);
+        var record = new CellRecord(item.Id, item.Currency, month, CellEvaluator.CurrentPlan(item, month, calendar).Planned);
         record.AddSubEntry(first);
         return record;
+    }
+
+    /// <summary>
+    /// Rebuilds a stored record exactly as it was realized. The plan is not recomputed: it is the one frozen
+    /// at realization, even if the item's plan has changed since.
+    /// </summary>
+    public static CellRecord Restore(ItemId itemId, Currency currency, BudgetMonth month, Money? plannedAtRealization,
+        IEnumerable<SubEntry> subEntries)
+    {
+        ArgumentNullException.ThrowIfNull(subEntries);
+        if (plannedAtRealization is { } plan && plan.Currency != currency)
+        {
+            throw new ArgumentException($"The plan must be in {currency}.", nameof(plannedAtRealization));
+        }
+
+        var record = new CellRecord(itemId, currency, month, plannedAtRealization);
+        foreach (var entry in subEntries)
+        {
+            record.AddSubEntry(entry);
+        }
+
+        return record._subEntries.Count > 0
+            ? record
+            : throw new ArgumentException("A realized cell has at least one entry.", nameof(subEntries));
     }
 
     public void AddSubEntry(SubEntry entry)

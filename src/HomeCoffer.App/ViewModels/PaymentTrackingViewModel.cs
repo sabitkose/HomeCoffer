@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using HomeCoffer.App.Demo;
+using HomeCoffer.Data;
 using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
 using HomeCoffer.Domain.Monetary;
@@ -13,21 +13,21 @@ namespace HomeCoffer.App.ViewModels;
 /// <summary>The payment tracking screen: one budget year as a grid, with totals and a cell details panel.</summary>
 public sealed partial class PaymentTrackingViewModel : ObservableObject
 {
-    private readonly DemoBudget _budget;
+    private readonly BudgetStore _store;
     private readonly TimeProvider _time;
     private readonly HashSet<GroupId> _collapsed = [];
     private PaymentGrid? _grid;
 
-    public PaymentTrackingViewModel(DemoBudget budget, TimeProvider time)
+    public PaymentTrackingViewModel(BudgetStore store, TimeProvider time)
     {
-        _budget = budget ?? throw new ArgumentNullException(nameof(budget));
+        _store = store ?? throw new ArgumentNullException(nameof(store));
         _time = time ?? throw new ArgumentNullException(nameof(time));
         var currentYear = Calendar.YearOf(Today);
         Years = [currentYear.Previous(), currentYear, currentYear.Next()];
         SelectedYear = currentYear; // builds the grid
     }
 
-    private PeriodCalendar Calendar => _budget.Calendar;
+    private PeriodCalendar Calendar => _store.Calendar;
 
     internal DateOnly Today => DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
 
@@ -57,7 +57,7 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
 
     internal void Rebuild()
     {
-        _grid = PaymentGrid.Build(SelectedYear, _budget.Items, _budget.Groups, _budget.Records, Today, Calendar, ShowAll);
+        _grid = PaymentGrid.Build(SelectedYear, _store.LoadItems(), _store.LoadGroups(), _store.LoadRecords(SelectedYear), Today, Calendar, ShowAll);
         var months = SelectedYear.Months;
 
         MonthHeaders.Clear();
@@ -128,16 +128,16 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
     }
 
     internal void OpenDetails(ItemId item, BudgetMonth month) =>
-        Details = new CellDetailsViewModel(_budget, item, month, this);
+        Details = new CellDetailsViewModel(_store, item, month, this);
 
     /// <summary>Space on a planned cell: realize it with the planned amount, dated today.</summary>
     internal void QuickRealize(ItemId itemId, BudgetMonth month)
     {
-        var item = _budget.Item(itemId);
-        var cell = CellEvaluator.Evaluate(item, month, _budget.RecordOf(itemId, month), Today, Calendar);
+        var item = _store.LoadItem(itemId);
+        var cell = CellEvaluator.Evaluate(item, month, _store.RecordOf(itemId, month), Today, Calendar);
         if (cell.Status is CellStatus.Planned or CellStatus.Overdue && cell.Planned is { } planned)
         {
-            _budget.AddEntry(itemId, month, planned, Today);
+            _store.AddEntry(itemId, month, planned, Today);
             Rebuild();
         }
     }

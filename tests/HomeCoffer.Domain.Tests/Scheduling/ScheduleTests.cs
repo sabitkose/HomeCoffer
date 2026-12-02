@@ -168,4 +168,23 @@ public class ScheduleTests
         Assert.Null(Schedule.MonthBased(Frequency.Monthly, M(2026, 1), null, ScheduleEnd.Never).DueDayOfMonth);
         Assert.Null(Schedule.DayBased(Frequency.Weekly, D(2026, 1, 1), ScheduleEnd.Never).DueDayOfMonth);
     }
+
+    [Fact]
+    public void Schedule_exposes_the_parameters_needed_to_rebuild_it()
+    {
+        var oneTime = Schedule.OneTime(new BudgetMonth(2026, 9), new DateOnly(2026, 9, 14));
+        Assert.Equal(new BudgetMonth(2026, 9), oneTime.StartMonth);
+        Assert.Equal(new DateOnly(2026, 9, 14), oneTime.OneTimeDueDate);
+        Assert.Null(oneTime.StartDate);
+
+        var quarterly = Schedule.MonthBased(Frequency.Quarterly, new BudgetMonth(2026, 2), 15, ScheduleEnd.Never);
+        Assert.Equal(new BudgetMonth(2026, 2), quarterly.StartMonth);
+        Assert.Null(quarterly.StartDate);
+        Assert.Null(quarterly.OneTimeDueDate);
+
+        var weekly = Schedule.DayBased(Frequency.Weekly, new DateOnly(2026, 1, 5), ScheduleEnd.Never);
+        Assert.Equal(new DateOnly(2026, 1, 5), weekly.StartDate);
+        Assert.Null(weekly.StartMonth);
+        Assert.Null(weekly.OneTimeDueDate);
+    }
 }

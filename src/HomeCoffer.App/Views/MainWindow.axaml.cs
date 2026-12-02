@@ -1,7 +1,7 @@
 using Avalonia.Controls;
 using HomeCoffer.App.Demo;
 using HomeCoffer.App.ViewModels;
-using HomeCoffer.Domain.Periods;
+using HomeCoffer.Data;
 
 namespace HomeCoffer.App.Views;
 
@@ -11,8 +11,14 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         var time = TimeProvider.System;
-        var calendar = new PeriodCalendar(PeriodSettings.Default);
-        var budget = new DemoBudget(DateOnly.FromDateTime(time.GetLocalNow().DateTime), calendar);
-        PaymentTracking.DataContext = new PaymentTrackingViewModel(budget, time);
+        var database = BudgetDatabase.OpenFile(BudgetDatabase.DefaultPath);
+        Closed += (_, _) => database.Dispose();
+        var store = new BudgetStore(database, time);
+        if (store.IsEmpty)
+        {
+            DemoData.Seed(store, DateOnly.FromDateTime(time.GetLocalNow().DateTime));
+        }
+
+        PaymentTracking.DataContext = new PaymentTrackingViewModel(store, time);
     }
 }
