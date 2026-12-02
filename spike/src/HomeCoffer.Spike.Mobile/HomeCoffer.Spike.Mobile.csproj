@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Shared mobile UI: one simple screen for the Android and iOS heads. -->
+  <!-- Mobile shell for the Android and iOS heads: hosts the shared views in tabs. -->
   <PropertyGroup>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
@@ -7,9 +7,8 @@
     <PackageReference Include="Avalonia" Version="12.2.1" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
-    <PackageReference Include="ScottPlot.Avalonia" Version="5.1.59" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\HomeCoffer.Spike.Core\HomeCoffer.Spike.Core.csproj" />
+    <ProjectReference Include="..\HomeCoffer.Spike.Ui\HomeCoffer.Spike.Ui.csproj" />
   </ItemGroup>
 </Project>

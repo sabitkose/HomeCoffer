@@ -2,7 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using HomeCoffer.Spike.Core;
 
-namespace HomeCoffer.Spike.Desktop.Views;
+namespace HomeCoffer.Spike.Ui;
 
 /// <summary>Runs the UI-independent crypto and SQLite checks inside the desktop process.</summary>
 public sealed class ChecksView : DockPanel

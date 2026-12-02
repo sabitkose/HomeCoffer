@@ -1,10 +1,10 @@
 using Avalonia.Controls;
 using Avalonia.Layout;
 
-namespace HomeCoffer.Spike.Desktop.Views;
+namespace HomeCoffer.Spike.Ui;
 
 /// <summary>Shared toggles for both chart candidates, matching the dashboard requirements.</summary>
-internal sealed class ChartOptionsBar : StackPanel
+public sealed class ChartOptionsBar : WrapPanel
 {
     public readonly RadioButton Lines = new() { Content = "Single unit (lines)", IsChecked = true, GroupName = "view" };
     public readonly RadioButton Stacked = new() { Content = "Distribution (stacked area)", GroupName = "view" };
@@ -17,7 +17,8 @@ internal sealed class ChartOptionsBar : StackPanel
     public ChartOptionsBar()
     {
         Orientation = Orientation.Horizontal;
-        Spacing = 16;
+        ItemSpacing = 16;
+        LineSpacing = 4;
         Margin = new(8);
         Children.AddRange([Lines, Stacked, Log, Hide, Info]);
         foreach (var t in new Avalonia.Controls.Primitives.ToggleButton[] { Lines, Stacked, Log, Hide })

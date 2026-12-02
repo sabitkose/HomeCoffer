@@ -1,7 +1,7 @@
-namespace HomeCoffer.Spike.Desktop.Views;
+namespace HomeCoffer.Spike.Ui;
 
 /// <summary>Fictional dashboard data: 36 monthly asset counts, split into subtotals, plus debt and a target.</summary>
-internal static class SampleData
+public static class SampleData
 {
     public static readonly DateTime[] Months = Enumerable.Range(0, 36).Select(i => new DateTime(2024, 1, 1).AddMonths(i)).ToArray();
     public static readonly double[] X = Months.Select(m => m.ToOADate()).ToArray();

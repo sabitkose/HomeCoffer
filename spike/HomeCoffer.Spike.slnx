@@ -4,5 +4,6 @@
     <Project Path="src/HomeCoffer.Spike.Desktop/HomeCoffer.Spike.Desktop.csproj" />
     <Project Path="src/HomeCoffer.Spike.Mobile/HomeCoffer.Spike.Mobile.csproj" />
     <Project Path="src/HomeCoffer.Spike.Probe/HomeCoffer.Spike.Probe.csproj" />
+    <Project Path="src/HomeCoffer.Spike.Ui/HomeCoffer.Spike.Ui.csproj" />
   </Folder>
 </Solution>

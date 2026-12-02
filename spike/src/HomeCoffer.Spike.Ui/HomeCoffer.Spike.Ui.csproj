@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Views shared by the desktop and mobile spikes: payment grid, ScottPlot chart, core checks. -->
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <!-- MIT DataGrid. TreeDataGrid 12.x requires AvaloniaUI.Licensing (commercial), so it is not used. -->
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
+    <PackageReference Include="ScottPlot.Avalonia" Version="5.1.59" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HomeCoffer.Spike.Core\HomeCoffer.Spike.Core.csproj" />
+  </ItemGroup>
+</Project>

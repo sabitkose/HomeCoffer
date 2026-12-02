@@ -4,7 +4,7 @@ using Avalonia.Input;
 using ScottPlot;
 using ScottPlot.Avalonia;
 
-namespace HomeCoffer.Spike.Desktop.Views;
+namespace HomeCoffer.Spike.Ui;
 
 /// <summary>Dashboard history chart built with ScottPlot 5.</summary>
 public sealed class ScottPlotChartsView : DockPanel

@@ -5,7 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Layout;
 
-namespace HomeCoffer.Spike.Desktop.Views;
+namespace HomeCoffer.Spike.Ui;
 
 /// <summary>
 /// Stress test for the payment tracking screen: many items x 12 months, editable,
@@ -41,7 +41,7 @@ public sealed class PaymentGridView : DockPanel
         }
         _grid.Columns.Add(new DataGridTextColumn { Header = "Total", Binding = new ReflectionBinding(nameof(PaymentRow.Total)) { StringFormat = "N0" }, IsReadOnly = true, Width = new DataGridLength(110) });
 
-        var bar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new(8) };
+        var bar = new WrapPanel { ItemSpacing = 8, LineSpacing = 8, Margin = new(8) };
         foreach (var n in new[] { 100, 600, 2000, 10000 })
         {
             var b = new Button { Content = $"Load {n:N0} rows" };

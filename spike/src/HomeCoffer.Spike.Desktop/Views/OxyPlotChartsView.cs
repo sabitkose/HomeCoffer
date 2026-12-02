@@ -1,5 +1,6 @@
 using Avalonia.Automation;
 using Avalonia.Controls;
+using HomeCoffer.Spike.Ui;
 using OxyPlot;
 using OxyPlot.Annotations;
 using OxyPlot.Axes;

@@ -1,6 +1,7 @@
 using Avalonia.Automation;
 using Avalonia.Controls;
 using HomeCoffer.Spike.Desktop.Views;
+using HomeCoffer.Spike.Ui;
 
 namespace HomeCoffer.Spike.Desktop;
 
