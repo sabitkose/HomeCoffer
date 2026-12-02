@@ -6,4 +6,7 @@
   <ItemGroup>
     <ProjectReference Include="..\HomeCoffer.Domain\HomeCoffer.Domain.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="HomeCoffer.Data.Tests" />
+  </ItemGroup>
 </Project>

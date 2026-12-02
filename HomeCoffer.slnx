@@ -11,6 +11,7 @@
     <Project Path="src/HomeCoffer.Sync/HomeCoffer.Sync.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/HomeCoffer.Data.Tests/HomeCoffer.Data.Tests.csproj" />
     <Project Path="tests/HomeCoffer.Domain.Tests/HomeCoffer.Domain.Tests.csproj" />
   </Folder>
 </Solution>
