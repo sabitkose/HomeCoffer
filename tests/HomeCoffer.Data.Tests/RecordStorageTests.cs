@@ -142,6 +142,7 @@ public sealed class RecordStorageTests : IDisposable
         Assert.Equal("2026-06", first.RootElement.GetProperty("month").GetString());
         Assert.Equal("2350", first.RootElement.GetProperty("amount").GetString());
         Assert.False(second.RootElement.GetProperty("realizes").GetBoolean());
+        Assert.False(second.RootElement.TryGetProperty("plannedAtRealization", out _));
         Assert.NotEqual(
             first.RootElement.GetProperty("entryId").GetString(),
             second.RootElement.GetProperty("entryId").GetString());

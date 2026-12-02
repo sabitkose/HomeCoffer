@@ -15,12 +15,12 @@ public sealed class BudgetDatabase : IDisposable
         try
         {
             Execute("PRAGMA foreign_keys = ON;");
+            Migrate();
             if (writeAheadLog)
             {
                 Execute("PRAGMA journal_mode = WAL;");
             }
 
-            Migrate();
             DeviceId = LoadOrCreateDeviceId();
         }
         catch
@@ -86,7 +86,8 @@ public sealed class BudgetDatabase : IDisposable
 
     private void Migrate()
     {
-        var version = Convert.ToInt32(Scalar("PRAGMA user_version;"), CultureInfo.InvariantCulture);
+        using var transaction = Connection.BeginTransaction();
+        var version = Convert.ToInt32(Scalar("PRAGMA user_version;", transaction), CultureInfo.InvariantCulture);
         if (version > LatestVersion)
         {
             throw new InvalidOperationException(
@@ -98,7 +99,6 @@ public sealed class BudgetDatabase : IDisposable
             return;
         }
 
-        using var transaction = Connection.BeginTransaction();
         for (var next = version + 1; next <= LatestVersion; next++)
         {
             Execute(Migrations.Scripts[next - 1], transaction);

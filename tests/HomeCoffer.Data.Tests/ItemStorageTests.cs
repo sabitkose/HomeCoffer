@@ -111,13 +111,25 @@ public sealed class ItemStorageTests : IDisposable
         var log = Log(_database);
         Assert.Equal(WriteKinds, log.Select(r => r.Kind));
         Assert.All(log, r => Assert.Equal(_database.DeviceId, r.DeviceId));
-        Assert.All(log, r => Assert.Equal(Now.ToString("O", System.Globalization.CultureInfo.InvariantCulture), r.AtUtc));
+        Assert.All(log, r => Assert.Equal(Codec.Timestamp(Now), r.AtUtc));
+
+        Assert.Equal([1L, 2L, 3L], log.Select(r => r.Seq));
 
         using var payload = JsonDocument.Parse(log[2].Payload);
         Assert.Equal(water.Id.Value.ToString("D"), payload.RootElement.GetProperty("id").GetString());
         Assert.Equal("Water", payload.RootElement.GetProperty("name").GetString());
         Assert.Equal("500", payload.RootElement.GetProperty("plannedAmount").GetString());
         Assert.Equal("Monthly", payload.RootElement.GetProperty("schedule").GetProperty("frequency").GetString());
+    }
+
+    [Fact]
+    public void Turkish_letters_are_written_as_is_in_the_payload_text()
+    {
+        _store.AddItem(Monthly("Doğalgaz", ItemKind.Expense, TL(900), 10));
+
+        var payload = Assert.Single(Log(_database)).Payload;
+
+        Assert.Contains("Doğalgaz", payload, StringComparison.Ordinal);
     }
 
     [Fact]

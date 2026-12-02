@@ -61,9 +61,14 @@ internal static class Migrations
         CREATE TABLE change_log (
             id TEXT PRIMARY KEY NOT NULL,
             device_id TEXT NOT NULL,
+            seq INTEGER NOT NULL,
             at_utc TEXT NOT NULL,
             kind TEXT NOT NULL,
             payload TEXT NOT NULL);
+
+        CREATE UNIQUE INDEX change_log_by_device ON change_log (device_id, seq);
+
+        INSERT INTO settings (key, value) VALUES ('month_start_day', '1'), ('year_start_month', '1');
         """,
     ];
 }

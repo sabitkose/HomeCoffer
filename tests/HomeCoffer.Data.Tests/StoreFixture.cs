@@ -28,18 +28,18 @@ internal static class StoreFixture
 
     public static List<LogRow> Log(BudgetDatabase database)
     {
-        using var command = database.Command("SELECT kind, device_id, at_utc, payload FROM change_log ORDER BY rowid;");
+        using var command = database.Command("SELECT kind, device_id, at_utc, payload, seq FROM change_log ORDER BY seq;");
         using var reader = command.ExecuteReader();
         var rows = new List<LogRow>();
         while (reader.Read())
         {
-            rows.Add(new LogRow(reader.GetString(0), Guid.Parse(reader.GetString(1)), reader.GetString(2), reader.GetString(3)));
+            rows.Add(new LogRow(reader.GetString(0), Guid.Parse(reader.GetString(1)), reader.GetString(2), reader.GetString(3), reader.GetInt64(4)));
         }
 
         return rows;
     }
 
-    public sealed record LogRow(string Kind, Guid DeviceId, string AtUtc, string Payload);
+    public sealed record LogRow(string Kind, Guid DeviceId, string AtUtc, string Payload, long Seq);
 
     private sealed class FixedTime(DateTimeOffset now) : TimeProvider
     {

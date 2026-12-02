@@ -55,11 +55,8 @@ public sealed class BudgetDatabaseTests : IDisposable
     [Fact]
     public void Database_from_a_newer_app_version_is_refused_and_left_untouched()
     {
-        using (BudgetDatabase.OpenFile(DbPath))
-        {
-        }
-
         var newer = BudgetDatabase.LatestVersion + 1;
+        Directory.CreateDirectory(Path.GetDirectoryName(DbPath)!);
         using (var raw = new SqliteConnection($"Data Source={DbPath};Pooling=False"))
         {
             raw.Open();
@@ -71,6 +68,25 @@ public sealed class BudgetDatabaseTests : IDisposable
         var error = Assert.Throws<InvalidOperationException>(() => BudgetDatabase.OpenFile(DbPath));
 
         Assert.Contains("newer", error.Message, StringComparison.Ordinal);
+        using var check = new SqliteConnection($"Data Source={DbPath};Pooling=False");
+        check.Open();
+        using var version = check.CreateCommand();
+        version.CommandText = "PRAGMA user_version;";
+        Assert.Equal((long)newer, version.ExecuteScalar());
+        using var journal = check.CreateCommand();
+        journal.CommandText = "PRAGMA journal_mode;";
+        Assert.NotEqual("wal", (string?)journal.ExecuteScalar());
+    }
+
+    [Fact]
+    public void New_database_has_the_default_period_settings_stored()
+    {
+        using var database = BudgetDatabase.OpenInMemory();
+
+        Assert.Equal("1", database.Scalar("SELECT value FROM settings WHERE key = 'month_start_day';"));
+        Assert.Equal("1", database.Scalar("SELECT value FROM settings WHERE key = 'year_start_month';"));
+        Assert.Equal(2L, database.Scalar("SELECT COUNT(*) FROM settings;"));
+        Assert.Equal(0L, database.Scalar("SELECT COUNT(*) FROM change_log;"));
     }
 
     [Fact]

@@ -206,7 +206,10 @@ public sealed partial class BudgetStore
     {
         using var transaction = _database.Connection.BeginTransaction();
         using (var log = _database.Command(
-            "INSERT INTO change_log (id, device_id, at_utc, kind, payload) VALUES ($id, $device, $at, $kind, $payload);",
+            """
+            INSERT INTO change_log (id, device_id, seq, at_utc, kind, payload)
+            VALUES ($id, $device, (SELECT COALESCE(MAX(seq), 0) + 1 FROM change_log WHERE device_id = $device), $at, $kind, $payload);
+            """,
             transaction))
         {
             Add(log, "$id", Codec.Id(Guid.NewGuid()));

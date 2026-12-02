@@ -16,7 +16,7 @@
 - No new package dependencies. Every dependency must be MIT-compatible and listed in `THIRD-PARTY-NOTICES.md` (SQLite ones already are).
 - `TreatWarningsAsErrors` and `AnalysisLevel=latest-recommended` are on: the build must be warning-free.
 - `HomeCoffer.Domain` references nothing else and does no I/O.
-- Amounts are stored as invariant-culture decimal text, never floating point. Months `YYYY-MM`, dates `YYYY-MM-DD`, timestamps ISO 8601 UTC (`"O"` format), ids GUID `"D"` strings, enums by name.
+- Amounts are stored as invariant-culture decimal text, never floating point. Months `YYYY-MM`, dates `YYYY-MM-DD`, timestamps ISO 8601 UTC (UTC, `"Z"` suffix), ids GUID `"D"` strings, enums by name.
 - Every store write runs in one transaction: one `change_log` row plus the state change, or nothing.
 - Commits: imperative English subject, no type prefix (repo style, e.g. "Add recurrence schedules for items"), ending with the line `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - Test names are sentences with underscores (`Undo_removes_the_record_and_its_entries`).
