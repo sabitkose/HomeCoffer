@@ -18,6 +18,9 @@ public readonly record struct Money(decimal Amount, Currency Currency) : ICompar
 
     public static Money operator -(Money value) => new(-value.Amount, value.Currency);
 
+    /// <summary>The amount repeated <paramref name="times"/> times (several occurrences in one month).</summary>
+    public Money Times(int times) => new(Amount * times, Currency);
+
     public static bool operator <(Money left, Money right) => left.CompareTo(right) < 0;
 
     public static bool operator >(Money left, Money right) => left.CompareTo(right) > 0;
