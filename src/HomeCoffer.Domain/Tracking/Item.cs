@@ -44,4 +44,7 @@ public sealed record Item
     }
 
     public Schedule Schedule { get; init; }
+
+    /// <summary>The group heading this item sits under, if any.</summary>
+    public GroupId? Group { get; init; }
 }
