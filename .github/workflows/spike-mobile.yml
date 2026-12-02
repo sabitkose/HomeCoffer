@@ -57,6 +57,8 @@ jobs:
           if [ -z "$xcode" ]; then echo "::error::No complete Xcode $want on this runner"; exit 1; fi
           echo "Using $xcode"
           sudo xcode-select -s "$xcode"
-      # Simulator build: no code signing needed. A device build needs an Apple developer account.
-      - name: Build for iOS simulator
-        run: dotnet build spike/src/HomeCoffer.Spike.Mobile.iOS -c Release -p:RuntimeIdentifier=iossimulator-arm64
+      # Device build without code signing: proves the app, including the native libsodium static
+      # library, compiles and links for real iPhones. (libsodium ships no iOS simulator build, so a
+      # simulator build fails to link.) Installing on a device needs an Apple developer account.
+      - name: Build for iOS device (unsigned)
+        run: dotnet build spike/src/HomeCoffer.Spike.Mobile.iOS -c Release -p:RuntimeIdentifier=ios-arm64 -p:EnableCodeSigning=false
