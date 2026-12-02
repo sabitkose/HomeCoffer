@@ -181,6 +181,18 @@ public class CellEvaluatorTests
     }
 
     [Fact]
+    public void A_late_payment_stays_in_its_own_cell_with_the_real_payment_date()
+    {
+        var november = CellRecord.Realized(Rent, M(2026, 11), TL(15000), D(2026, 12, 2), Calendar);
+
+        var cell = Evaluate(Rent, M(2026, 11), november, today: D(2026, 12, 3));
+
+        Assert.Equal(CellStatus.Realized, cell.Status);
+        Assert.Equal(M(2026, 11), november.Month);
+        Assert.Equal(D(2026, 12, 2), november.SubEntries.Single().Date);
+    }
+
+    [Fact]
     public void Entries_must_be_in_the_item_currency()
     {
         Assert.Throws<ArgumentException>(() => CellRecord.Realized(Rent, M(2026, 4), Dollars(500), D(2026, 4, 5), Calendar));
