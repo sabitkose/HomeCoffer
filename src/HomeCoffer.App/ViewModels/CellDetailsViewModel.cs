@@ -2,7 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using HomeCoffer.App.Demo;
+using HomeCoffer.Data;
 using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
 using HomeCoffer.Domain.Monetary;
@@ -14,15 +14,15 @@ namespace HomeCoffer.App.ViewModels;
 /// <summary>The details panel of one item cell: plan, actual entries and the realize / undo actions.</summary>
 public sealed partial class CellDetailsViewModel : ObservableObject
 {
-    private readonly DemoBudget _budget;
+    private readonly BudgetStore _store;
     private readonly Item _item;
     private readonly BudgetMonth _month;
     private readonly PaymentTrackingViewModel _screen;
 
-    public CellDetailsViewModel(DemoBudget budget, ItemId itemId, BudgetMonth month, PaymentTrackingViewModel screen)
+    public CellDetailsViewModel(BudgetStore store, ItemId itemId, BudgetMonth month, PaymentTrackingViewModel screen)
     {
-        _budget = budget;
-        _item = budget.Item(itemId);
+        _store = store;
+        _item = store.LoadItem(itemId);
         _month = month;
         _screen = screen;
         Title = $"{_item.Name} · {DisplayText.MonthLong(month)}";
@@ -75,8 +75,8 @@ public sealed partial class CellDetailsViewModel : ObservableObject
 
     private void Refresh()
     {
-        var calendar = _budget.Calendar;
-        var record = _budget.RecordOf(_item.Id, _month);
+        var calendar = _store.Calendar;
+        var record = _store.RecordOf(_item.Id, _month);
         var cell = CellEvaluator.Evaluate(_item, _month, record, _screen.Today, calendar);
         var occurrences = _item.Schedule.OccurrencesIn(calendar, calendar.YearOf(_month)).Where(o => o.Month == _month).ToArray();
         var dues = occurrences.Select(o => o.DueDate).OfType<DateOnly>().Select(DisplayText.Date).ToArray();
@@ -105,10 +105,10 @@ public sealed partial class CellDetailsViewModel : ObservableObject
     [RelayCommand]
     private void RealizeAsPlanned()
     {
-        var cell = CellEvaluator.Evaluate(_item, _month, _budget.RecordOf(_item.Id, _month), _screen.Today, _budget.Calendar);
+        var cell = CellEvaluator.Evaluate(_item, _month, _store.RecordOf(_item.Id, _month), _screen.Today, _store.Calendar);
         if (cell.Planned is { } planned)
         {
-            _budget.AddEntry(_item.Id, _month, planned, Date);
+            _store.AddEntry(_item.Id, _month, planned, Date);
             Changed();
         }
     }
@@ -122,7 +122,7 @@ public sealed partial class CellDetailsViewModel : ObservableObject
             return;
         }
 
-        _budget.AddEntry(_item.Id, _month, new Money(amount, _item.Currency), Date);
+        _store.AddEntry(_item.Id, _month, new Money(amount, _item.Currency), Date);
         AmountInput = "";
         Changed();
     }
@@ -130,7 +130,7 @@ public sealed partial class CellDetailsViewModel : ObservableObject
     [RelayCommand]
     private void Undo()
     {
-        _budget.UndoRealization(_item.Id, _month);
+        _store.UndoRealization(_item.Id, _month);
         Changed();
     }
 
