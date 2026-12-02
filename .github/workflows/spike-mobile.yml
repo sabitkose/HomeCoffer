@@ -45,8 +45,16 @@ jobs:
           want=${pack##*_}
           echo "SDK pack $pack requires Xcode $want"
           ls -d /Applications/Xcode_*.app
-          xcode=$(ls -d /Applications/Xcode_${want}*.app 2>/dev/null | sort -V | head -1)
-          if [ -z "$xcode" ]; then echo "::error::Xcode $want is not installed on this runner"; exit 1; fi
+          # Some runner Xcode bundles are trimmed; pick the newest patch that has the SDKs the build needs.
+          xcode=""
+          for c in $(ls -d /Applications/Xcode_${want}*.app 2>/dev/null | sort -rV); do
+            sdks="$c/Contents/Developer/Platforms"
+            if [ -d "$sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk" ] && ls -d "$sdks"/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator*.sdk >/dev/null 2>&1; then
+              xcode=$c; break
+            fi
+            echo "Skipping $c: missing SDKs"
+          done
+          if [ -z "$xcode" ]; then echo "::error::No complete Xcode $want on this runner"; exit 1; fi
           echo "Using $xcode"
           sudo xcode-select -s "$xcode"
       # Simulator build: no code signing needed. A device build needs an Apple developer account.

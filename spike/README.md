@@ -27,7 +27,7 @@ Run `dotnet run --project src/HomeCoffer.Spike.Desktop` on each OS and fill in t
 | 5 | Grid keyboard | Arrows, Tab, Enter, F2, Esc, Home/End, PageUp/PageDown without a mouse. | | | |
 | 6 | Charts | **Decision: ScottPlot** (preferred over OxyPlot in the Linux test). Both chart tabs: line patterns, stacked area, log scale, dashed target, hide amounts, hover, keyboard (ScottPlot tab: click the chart, then Left/Right). | ✅ | | |
 | 7 | Screen reader | Orca (Linux), Narrator/NVDA (Windows), VoiceOver (macOS): tabs, buttons, grid cells and chart names are read. | | | |
-| 8 | Crypto and SQLite | *Core checks* tab, or CI (`spike-probe` workflow). | ✅ | CI | CI |
+| 8 | Crypto and SQLite | *Core checks* tab, or CI (`spike-probe` workflow). | ✅ | ✅ CI (Windows 11 x64) | ✅ CI (macOS 26 arm64) |
 | 9 | Mobile | Build: `spike-mobile` CI workflow. Run: install the APK from the workflow artifacts on an Android phone and tap *Run core checks*. iOS needs a Mac (simulator) or an Apple developer account (device). | | | |
 | 10 | Licenses | All dependencies MIT-compatible. See `THIRD-PARTY-NOTICES.md`. | ✅ | ✅ | ✅ |
 
@@ -38,7 +38,7 @@ Run `dotnet run --project src/HomeCoffer.Spike.Desktop` on each OS and fill in t
 - **Charts:** LiveCharts2 is not built for Avalonia 12 yet. ScottPlot and OxyPlot were compared side by side; **ScottPlot was chosen** for its look and interaction. ScottPlot has no native log axis, so the log scale is done with log-transformed data and custom tick labels (works in the spike).
 - **Mobile crypto:** libsodium ships native builds for Android and iOS devices but not for the iOS simulator, so NSec checks are expected to fail in the simulator only.
 - **Linux accessibility:** Avalonia 12 ships an AT-SPI backend (`Avalonia.FreeDesktop.AtSpi`).
-- **Crypto and SQLite on Linux (x64):** all 13 checks pass; 50,000 change records insert in about 0.6 s; Argon2id (64 MiB, 3 passes) takes about 130 ms.
+- **Crypto and SQLite:** all 13 checks pass on Linux x64, Windows 11 x64 and macOS 26 arm64; 50,000 change records insert in about 0.6 s; Argon2id (64 MiB, 3 passes) takes about 130 ms.
 - **Charts render off the UI thread:** ScottPlot draws on Avalonia's render thread, so label
   formatters and other chart callbacks must not read UI controls (doing so throws and leaves the chart
   blank). Capture plain values when building the plot. Headless rendering runs on the UI thread and
