@@ -5,8 +5,8 @@ and asset management. Family members install it on their own computers and share
 through their own cloud folder (Dropbox, Google Drive, OneDrive, ...), end-to-end encrypted.
 There is no server and no account.
 
-> **Status:** pre-alpha. The design is complete; the repository currently contains only a
-> technology spike (`spike/`) that validates the stack on Windows, macOS and Linux.
+> **Status:** pre-alpha. The design is complete and the technology spike (`spike/`) has validated
+> the stack on Windows, macOS, Linux and Android. Product development has started under `src/`.
 
 ## Planned features
 
@@ -33,17 +33,30 @@ Architecture rules:
 
 | Path | Contents |
 |---|---|
+| `src/HomeCoffer.Domain` | Business rules and calculations. No I/O, no UI, no platform code. |
+| `src/HomeCoffer.Data` | Local SQLite storage. |
+| `src/HomeCoffer.Sync` | Change records, end-to-end encryption, cloud folder sync, conflicts. |
+| `src/HomeCoffer.Platform` | OS integration contracts (notifications, tray, autostart, key storage). |
+| `src/HomeCoffer.Platform.{Linux,Windows,MacOS}` | Per-OS implementations of those contracts. |
+| `src/HomeCoffer.App` | Avalonia UI: views, view models, localized strings (`Resources/Strings*.resx`). |
+| `src/HomeCoffer.Desktop` | Desktop entry point. |
+| `tests/` | Automated tests (xUnit v3, Microsoft Testing Platform). |
 | `spike/` | Throwaway technology spike. See [spike/README.md](spike/README.md). |
+
+Dependency direction: `Domain` ← `Data` ← `Sync` ← `App` ← `Desktop`; `Platform` contracts are
+implemented per OS and wired up in `Desktop`.
 
 ## Building
 
 Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 ```sh
-cd spike
-dotnet run --project src/HomeCoffer.Spike.Probe     # headless crypto and SQLite checks
-dotnet run --project src/HomeCoffer.Spike.Desktop   # desktop spike app
+dotnet build                                   # build everything
+dotnet test                                    # run all tests
+dotnet run --project src/HomeCoffer.Desktop    # start the desktop app
 ```
+
+The spike has its own solution: see [spike/README.md](spike/README.md).
 
 ## Contributing
 

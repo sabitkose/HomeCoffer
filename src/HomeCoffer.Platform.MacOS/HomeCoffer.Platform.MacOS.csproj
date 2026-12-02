@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- MacOS implementations of the HomeCoffer.Platform contracts. -->
+  <ItemGroup>
+    <ProjectReference Include="..\HomeCoffer.Platform\HomeCoffer.Platform.csproj" />
+  </ItemGroup>
+</Project>

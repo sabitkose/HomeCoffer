@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Business rules and calculations. No I/O, no UI, no platform code: references nothing else in the solution. -->
+</Project>

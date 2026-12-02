@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/HomeCoffer.App/HomeCoffer.App.csproj" />
+    <Project Path="src/HomeCoffer.Data/HomeCoffer.Data.csproj" />
+    <Project Path="src/HomeCoffer.Desktop/HomeCoffer.Desktop.csproj" />
+    <Project Path="src/HomeCoffer.Domain/HomeCoffer.Domain.csproj" />
+    <Project Path="src/HomeCoffer.Platform.Linux/HomeCoffer.Platform.Linux.csproj" />
+    <Project Path="src/HomeCoffer.Platform.MacOS/HomeCoffer.Platform.MacOS.csproj" />
+    <Project Path="src/HomeCoffer.Platform.Windows/HomeCoffer.Platform.Windows.csproj" />
+    <Project Path="src/HomeCoffer.Platform/HomeCoffer.Platform.csproj" />
+    <Project Path="src/HomeCoffer.Sync/HomeCoffer.Sync.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/HomeCoffer.Domain.Tests/HomeCoffer.Domain.Tests.csproj" />
+  </Folder>
+</Solution>

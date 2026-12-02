@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Avalonia UI shared by all heads (desktop now, mobile later): views, view models, localized strings. -->
+  <PropertyGroup>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" />
+    <PackageReference Include="ScottPlot.Avalonia" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HomeCoffer.Domain\HomeCoffer.Domain.csproj" />
+    <ProjectReference Include="..\HomeCoffer.Data\HomeCoffer.Data.csproj" />
+    <ProjectReference Include="..\HomeCoffer.Sync\HomeCoffer.Sync.csproj" />
+    <ProjectReference Include="..\HomeCoffer.Platform\HomeCoffer.Platform.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- UI strings: English is the neutral resource; translations sit next to it (Strings.tr.resx, ...). -->
+    <EmbeddedResource Update="Resources\Strings.resx">
+      <StronglyTypedFileName>$(IntermediateOutputPath)Strings.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>HomeCoffer.App.Resources</StronglyTypedNamespace>
+      <StronglyTypedClassName>Strings</StronglyTypedClassName>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+  </ItemGroup>
+</Project>

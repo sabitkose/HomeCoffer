@@ -18,7 +18,7 @@ change before sending a large pull request.
 
 1. Fork and create a branch: `feature/<short-name>` or `fix/<short-name>`.
 2. Keep commits focused; write messages in the imperative mood ("Add debt grid", not "Added").
-3. Make sure `dotnet build` and the tests pass on your machine.
+3. Make sure `dotnet build` and `dotnet test` pass on your machine. New rules in `HomeCoffer.Domain` come with tests.
 4. Open a pull request describing what changed and why.
 
 By contributing you agree that your contributions are licensed under the MIT License.

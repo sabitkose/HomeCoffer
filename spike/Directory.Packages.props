@@ -1,0 +1,6 @@
+<Project>
+  <!-- The spike pins versions in each project; opt out of the root central package management. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+</Project>

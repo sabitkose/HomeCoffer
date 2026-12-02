@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Change records, end-to-end encryption, cloud folder transport and conflict handling. -->
+  <ItemGroup>
+    <PackageReference Include="NSec.Cryptography" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HomeCoffer.Domain\HomeCoffer.Domain.csproj" />
+    <ProjectReference Include="..\HomeCoffer.Data\HomeCoffer.Data.csproj" />
+  </ItemGroup>
+</Project>

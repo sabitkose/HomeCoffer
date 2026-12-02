@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Desktop entry point (Windows, macOS, Linux): composes the UI with the platform implementations. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HomeCoffer.App\HomeCoffer.App.csproj" />
+    <ProjectReference Include="..\HomeCoffer.Platform.Linux\HomeCoffer.Platform.Linux.csproj" />
+    <ProjectReference Include="..\HomeCoffer.Platform.Windows\HomeCoffer.Platform.Windows.csproj" />
+    <ProjectReference Include="..\HomeCoffer.Platform.MacOS\HomeCoffer.Platform.MacOS.csproj" />
+  </ItemGroup>
+</Project>

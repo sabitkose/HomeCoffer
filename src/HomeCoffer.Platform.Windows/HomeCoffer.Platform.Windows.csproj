@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Windows implementations of the HomeCoffer.Platform contracts. -->
+  <ItemGroup>
+    <ProjectReference Include="..\HomeCoffer.Platform\HomeCoffer.Platform.csproj" />
+  </ItemGroup>
+</Project>

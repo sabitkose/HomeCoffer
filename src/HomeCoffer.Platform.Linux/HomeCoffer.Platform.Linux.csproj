@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Linux implementations of the HomeCoffer.Platform contracts. -->
+  <ItemGroup>
+    <PackageReference Include="Tmds.DBus.Protocol" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HomeCoffer.Platform\HomeCoffer.Platform.csproj" />
+  </ItemGroup>
+</Project>

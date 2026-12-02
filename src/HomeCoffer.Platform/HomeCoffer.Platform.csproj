@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- OS integration contracts: notifications, tray, autostart, secure key storage. Interfaces only. -->
+</Project>

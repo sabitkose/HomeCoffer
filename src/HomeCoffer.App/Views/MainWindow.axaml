@@ -1,0 +1,11 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:HomeCoffer.App.Resources"
+        x:Class="HomeCoffer.App.Views.MainWindow"
+        Title="{x:Static res:Strings.AppTitle}"
+        Width="1280" Height="820">
+  <StackPanel Margin="24" Spacing="8">
+    <TextBlock Text="{x:Static res:Strings.AppTitle}" FontSize="28" FontWeight="SemiBold" />
+    <TextBlock Text="{x:Static res:Strings.WelcomeText}" />
+  </StackPanel>
+</Window>
