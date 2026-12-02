@@ -265,6 +265,47 @@ public sealed partial class ItemEditorViewModel : ObservableObject
         Update();
     }
 
+    // Two-way bound combo boxes can write null back (items replaced, dialog torn down); keep the previous choice.
+    partial void OnSelectedKindChanged(KindOption oldValue, KindOption newValue)
+    {
+        if (newValue is null && oldValue is not null)
+        {
+            SelectedKind = oldValue;
+        }
+    }
+
+    partial void OnSelectedFrequencyChanged(FrequencyOption oldValue, FrequencyOption newValue)
+    {
+        if (newValue is null && oldValue is not null)
+        {
+            SelectedFrequency = oldValue;
+        }
+    }
+
+    partial void OnSelectedStartMonthChanged(MonthOption oldValue, MonthOption newValue)
+    {
+        if (newValue is null && oldValue is not null)
+        {
+            SelectedStartMonth = oldValue;
+        }
+    }
+
+    partial void OnSelectedEndChanged(EndOption oldValue, EndOption newValue)
+    {
+        if (newValue is null && oldValue is not null)
+        {
+            SelectedEnd = oldValue;
+        }
+    }
+
+    partial void OnSelectedGroupChanged(GroupOption oldValue, GroupOption newValue)
+    {
+        if (newValue is null && GroupOptions.Count > 0)
+        {
+            SelectedGroup = GroupOptions[0]; // "No group"
+        }
+    }
+
     partial void OnConfirmingDeleteChanged(bool value) => ShowsDeleteButton = CanDelete && !value;
 
     [RelayCommand]

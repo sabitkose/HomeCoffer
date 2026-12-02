@@ -246,4 +246,35 @@ public sealed class ItemEditorViewModelTests : EditorFixture
         Assert.Null(Screen.Editor);
         Assert.Equal(900m, Store.LoadItem(Electricity.Id).PlannedAmount!.Value.Amount);
     }
+
+    [Fact]
+    public void Empty_selections_written_back_by_the_view_are_ignored()
+    {
+        var editor = EditorFor(Electricity);
+        var kind = editor.SelectedKind;
+        var frequency = editor.SelectedFrequency;
+        var month = editor.SelectedStartMonth;
+        var end = editor.SelectedEnd;
+        var due = editor.SelectedDue;
+        var canSave = editor.CanSave;
+
+        editor.SelectedKind = null!;
+        editor.SelectedFrequency = null!;
+        editor.SelectedStartMonth = null!;
+        editor.SelectedEnd = null!;
+        editor.SelectedGroup = null!;
+        editor.SelectedDue = null;
+        editor.SelectedParent = null;
+
+        Assert.Same(kind, editor.SelectedKind);
+        Assert.Same(frequency, editor.SelectedFrequency);
+        Assert.Same(month, editor.SelectedStartMonth);
+        Assert.Same(end, editor.SelectedEnd);
+        Assert.Null(editor.SelectedGroup.Id);
+        Assert.False(editor.SelectedGroup.IsNew);
+        Assert.Equal(due?.Kind, editor.DueOptions[0].Kind);
+        Assert.Equal(canSave, editor.CanSave);
+        editor.SaveCommand.Execute(null);
+        Assert.Null(Screen.Editor);
+    }
 }
