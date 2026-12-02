@@ -26,6 +26,8 @@ asset/debt sections. Nothing user-visible changes except that realizations and u
 - `HomeCoffer.Domain` keeps all rules. One addition: a way to restore a `CellRecord` from storage with its frozen
   `PlannedAtRealization` (today the only factories recompute the plan from the item's current amount, which would be
   wrong after the plan changes). Proposed: `CellRecord.Restore(ItemId, Currency, BudgetMonth, Money? plannedAtRealization, IEnumerable<SubEntry>)`.
+  A second, read-only addition lets storage save a schedule: `Schedule.StartMonth`, `Schedule.StartDate` and
+  `Schedule.OneTimeDueDate`.
 - `HomeCoffer.Data` gets:
   - `BudgetDatabase` — opens/creates the file (or an in-memory connection for tests), sets pragmas
     (`foreign_keys=ON`, `journal_mode=WAL` for files), runs schema migrations.
@@ -37,7 +39,7 @@ asset/debt sections. Nothing user-visible changes except that realizations and u
     - Every write runs in one transaction: state tables change and one change-log row is appended, or nothing happens.
   - Serialization helpers for `Schedule`/`ScheduleEnd`, `Money` and dates, kept internal.
 - `HomeCoffer.App`:
-  - `DemoBudget` becomes a seeder: `DemoBudget.SeedInto(BudgetStore, today, calendar)` writes groups, items and past
+  - `DemoBudget` is replaced by a seeder, `DemoData.Seed(BudgetStore, today)`, which writes groups, items and past
     realizations through the store.
   - `PaymentTrackingViewModel` and `CellDetailsViewModel` depend on `BudgetStore` instead of `DemoBudget`; their
     behaviour is unchanged.
@@ -45,14 +47,16 @@ asset/debt sections. Nothing user-visible changes except that realizations and u
 
 ## Schema (version 1)
 
+The groups table is `item_groups` because `GROUPS` is an SQL keyword in SQLite.
+
 Schema version is kept in `PRAGMA user_version`. Migrations are an ordered list of SQL scripts; on open, every
 script above the current version runs in one transaction and the version is bumped.
 
 ```
 device        (id TEXT PK)                                   -- one row, random GUID made on first open
 settings      (key TEXT PK, value TEXT NOT NULL)             -- month_start_day, year_start_month
-groups        (id TEXT PK, name, kind, currency, parent_id NULL REFERENCES groups, sort_order INTEGER)
-items         (id TEXT PK, name, kind, currency, planned_amount TEXT NULL, group_id NULL REFERENCES groups,
+item_groups   (id TEXT PK, name, kind, currency, parent_id NULL REFERENCES item_groups, sort_order INTEGER)
+items         (id TEXT PK, name, kind, currency, planned_amount TEXT NULL, group_id NULL REFERENCES item_groups,
                sort_order INTEGER,
                frequency TEXT, start_month TEXT NULL, start_date TEXT NULL, due_day INTEGER NULL,
                due_date TEXT NULL, end_kind TEXT, end_date TEXT NULL, end_count INTEGER NULL)
