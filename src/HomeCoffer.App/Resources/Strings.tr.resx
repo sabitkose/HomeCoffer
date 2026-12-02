@@ -8,7 +8,7 @@
   <data name="WelcomeText" xml:space="preserve"><value>Aile bütçesi, gelir-gider ve varlık yönetimi.</value></data>
   <data name="PaymentTracking_Title" xml:space="preserve"><value>Ödeme Takip</value></data>
   <data name="PaymentTracking_Today" xml:space="preserve"><value>Bugün: {0}</value></data>
-  <data name="PaymentTracking_DemoBanner" xml:space="preserve"><value>Örnek veriler: kurgusal rakamlar, değişiklikler henüz kaydedilmiyor.</value></data>
+  <data name="PaymentTracking_DemoBanner" xml:space="preserve"><value>Örnek veriler: kurgusal rakamlar. Değişiklikler bu cihazda kaydediliyor.</value></data>
   <data name="Year" xml:space="preserve"><value>Yıl</value></data>
   <data name="ShowAll" xml:space="preserve"><value>Tümünü göster</value></data>
   <data name="Column_Item" xml:space="preserve"><value>Kalem</value></data>
