@@ -29,7 +29,7 @@ Run `dotnet run --project src/HomeCoffer.Spike.Desktop` on each OS and fill in t
 | 6 | Charts | **Decision: ScottPlot** (preferred over OxyPlot in the Linux test). Both chart tabs: line patterns, stacked area, log scale, dashed target, hide amounts, hover, keyboard (ScottPlot tab: click the chart, then Left/Right). | ✅ | | |
 | 7 | Screen reader | Orca (Linux), Narrator/NVDA (Windows), VoiceOver (macOS): tabs, buttons, grid cells and chart names are read. | | | |
 | 8 | Crypto and SQLite | *Core checks* tab, or CI (`spike-probe` workflow). | ✅ | ✅ CI (Windows 11 x64) | ✅ CI (macOS 26 arm64) |
-| 9 | Mobile | Build: `spike-mobile` CI workflow. Run: install the APK from the workflow artifacts on an Android phone and tap *Run core checks*. iOS needs a Mac (simulator) or an Apple developer account (device). | Android ✅ (Galaxy S23 Ultra): 13/13 checks, chart renders and pans by touch | – | iOS: see CI |
+| 9 | Mobile | Build: `spike-mobile` CI workflow. Run: install the APK from the workflow artifacts on an Android phone and tap *Run core checks*. iOS needs a Mac (simulator) or an Apple developer account (device). | Android ✅ (Galaxy S23 Ultra): 13/13 checks; tabs, grid (scroll, edit) and chart (pan) work by touch | – | iOS ✅ builds and links for device (unsigned CI build); not run on a device |
 | 10 | Licenses | All dependencies MIT-compatible. See `THIRD-PARTY-NOTICES.md`. | ✅ | ✅ | ✅ |
 
 ## Findings so far
@@ -37,7 +37,7 @@ Run `dotnet run --project src/HomeCoffer.Spike.Desktop` on each OS and fill in t
 - **Licensing:** TreeDataGrid 12.x requires a commercial license, so the grid uses the MIT DataGrid.
 - **Notifications:** DesktopNotifications.FreeDesktop pulls a vulnerable Tmds.DBus; Linux notifications use Tmds.DBus.Protocol directly. There is no maintained cross-platform package for macOS; the spike uses an `osascript` fallback, and the product needs `UNUserNotificationCenter` from a signed app bundle.
 - **Charts:** LiveCharts2 is not built for Avalonia 12 yet. ScottPlot and OxyPlot were compared side by side; **ScottPlot was chosen** for its look and interaction. ScottPlot has no native log axis, so the log scale is done with log-transformed data and custom tick labels (works in the spike).
-- **Mobile crypto:** libsodium ships native builds for Android and iOS devices but not for the iOS simulator, so NSec checks are expected to fail in the simulator only.
+- **Mobile crypto:** libsodium ships native builds for Android and iOS devices but not for the iOS simulator, so an iOS simulator build fails to link. CI builds for iOS devices without signing instead. The product needs a simulator-capable crypto option or device-only iOS testing.
 - **Android edge to edge:** Avalonia 12 draws under the status bar and camera cutout; mobile views must apply `InsetsManager.SafeAreaPadding`.
 - **Linux accessibility:** Avalonia 12 ships an AT-SPI backend (`Avalonia.FreeDesktop.AtSpi`).
 - **Crypto and SQLite:** all 13 checks pass on Linux x64, Windows 11 x64 and macOS 26 arm64; 50,000 change records insert in about 0.6 s; Argon2id (64 MiB, 3 passes) takes about 130 ms.
