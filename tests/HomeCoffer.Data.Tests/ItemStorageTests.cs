@@ -135,11 +135,12 @@ public sealed class ItemStorageTests : IDisposable
     [Fact]
     public void A_failed_write_changes_neither_the_data_nor_the_log()
     {
-        var orphan = Monthly("Water", ItemKind.Expense, TL(500), group: GroupId.New());
+        var water = Monthly("Water", ItemKind.Expense, TL(500));
+        _store.AddItem(water);
 
-        Assert.Throws<SqliteException>(() => _store.AddItem(orphan));
+        Assert.Throws<SqliteException>(() => _store.AddItem(water with { Name = "Water again" }));
 
-        Assert.Empty(_store.LoadItems());
-        Assert.Empty(Log(_database));
+        Assert.Equal([water], _store.LoadItems());
+        Assert.Single(Log(_database));
     }
 }
