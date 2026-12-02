@@ -1,0 +1,47 @@
+name: Spike mobile
+
+on:
+  push:
+    paths: ["spike/**", ".github/workflows/spike-mobile.yml"]
+  pull_request:
+    paths: ["spike/**", ".github/workflows/spike-mobile.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Install Android workload
+        run: dotnet workload install android
+      - name: Build APK
+        run: dotnet publish spike/src/HomeCoffer.Spike.Mobile.Android -c Release -o out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: homecoffer-spike-android
+          path: out/*-Signed.apk
+          if-no-files-found: error
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select newest Xcode
+        run: |
+          latest=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          echo "Using $latest"
+          sudo xcode-select -s "$latest"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Install iOS workload
+        run: dotnet workload install ios
+      # Simulator build: no code signing needed. A device build needs an Apple developer account.
+      - name: Build for iOS simulator
+        run: dotnet build spike/src/HomeCoffer.Spike.Mobile.iOS -c Release -p:RuntimeIdentifier=iossimulator-arm64
