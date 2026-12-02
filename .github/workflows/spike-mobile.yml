@@ -32,16 +32,23 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Select newest Xcode
-        run: |
-          latest=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
-          echo "Using $latest"
-          sudo xcode-select -s "$latest"
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
       - name: Install iOS workload
         run: dotnet workload install ios
+      # Each .NET for iOS release requires one Xcode version; it is encoded in the SDK pack name
+      # (Microsoft.iOS.Sdk.net10.0_26.0 -> Xcode 26.0). Select the matching Xcode on the runner.
+      - name: Select matching Xcode
+        run: |
+          pack=$(ls "$DOTNET_ROOT/packs" | grep '^Microsoft.iOS.Sdk.net10.0_' | sort -V | tail -1)
+          want=${pack##*_}
+          echo "SDK pack $pack requires Xcode $want"
+          ls -d /Applications/Xcode_*.app
+          xcode=$(ls -d /Applications/Xcode_${want}*.app 2>/dev/null | sort -V | head -1)
+          if [ -z "$xcode" ]; then echo "::error::Xcode $want is not installed on this runner"; exit 1; fi
+          echo "Using $xcode"
+          sudo xcode-select -s "$xcode"
       # Simulator build: no code signing needed. A device build needs an Apple developer account.
       - name: Build for iOS simulator
         run: dotnet build spike/src/HomeCoffer.Spike.Mobile.iOS -c Release -p:RuntimeIdentifier=iossimulator-arm64
