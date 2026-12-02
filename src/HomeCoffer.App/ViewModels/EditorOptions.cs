@@ -1,0 +1,39 @@
+using HomeCoffer.Domain.Scheduling;
+using HomeCoffer.Domain.Tracking;
+
+namespace HomeCoffer.App.ViewModels;
+
+// Entries of the item dialog's lists. ToString gives the label, so combo boxes need no item template.
+
+public sealed record KindOption(ItemKind Kind, string Label)
+{
+    public override string ToString() => Label;
+}
+
+public sealed record FrequencyOption(Frequency Frequency, string Label)
+{
+    public override string ToString() => Label;
+}
+
+public sealed record MonthOption(int Month, string Label)
+{
+    public override string ToString() => Label;
+}
+
+public sealed record DueOption(DueKind Kind, string Label)
+{
+    public override string ToString() => Label;
+}
+
+public sealed record EndOption(EndKind Kind, string Label)
+{
+    public override string ToString() => Label;
+}
+
+/// <summary>A group to put the item in; <see cref="Id"/> null with <see cref="IsNew"/> false means no group.</summary>
+public sealed record GroupOption(GroupId? Id, string Label, bool IsNew)
+{
+    public override string ToString() => Label;
+
+    public bool SameChoice(GroupOption? other) => other is not null && other.Id == Id && other.IsNew == IsNew;
+}

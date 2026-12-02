@@ -35,6 +35,13 @@ public sealed class LineRowViewModel
 
     public IRelayCommand? ToggleCommand { get; private init; }
 
+    public bool IsItem => !IsGroup;
+
+    /// <summary>Opens the item dialog; null on group lines.</summary>
+    public IRelayCommand? EditCommand { get; private init; }
+
+    public string EditLabel { get; private init; } = "";
+
     public bool IsCollapsed => IsGroup && !IsExpanded;
 
     public IReadOnlyList<CellViewModel> Cells { get; }
@@ -51,7 +58,11 @@ public sealed class LineRowViewModel
         }
 
         var cells = row.Cells.Select((cell, i) => CellViewModel.ForItem(item, months[i], cell, screen)).ToArray();
-        return new LineRowViewModel(item.Name, $"{schedule} · {item.Currency.Code}", row.Depth, cells, DisplayText.Amount(row.AnnualTotal));
+        return new LineRowViewModel(item.Name, $"{schedule} · {item.Currency.Code}", row.Depth, cells, DisplayText.Amount(row.AnnualTotal))
+        {
+            EditCommand = new RelayCommand(() => screen.EditItem(item.Id)),
+            EditLabel = DisplayText.Format(Strings.Row_Edit, item.Name),
+        };
     }
 
     public static LineRowViewModel ForGroup(GroupRow row, bool expanded, IReadOnlyList<BudgetMonth> months, Action<GroupId> toggle)
