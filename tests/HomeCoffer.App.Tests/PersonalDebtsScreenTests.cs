@@ -216,4 +216,34 @@ public sealed class PersonalDebtsScreenTests : EditorFixture
         Assert.Single(editor.Increases);
         Assert.Equal(Strings.DebtEditor_IncreasePaid, editor.SaveError);
     }
+
+    [Fact]
+    public void Deleting_an_increase_refreshes_the_boxes_even_if_the_dialog_is_cancelled()
+    {
+        var brother = AddBrother(); // 20,000 total, 15,000 left
+        Store.AddDebtIncrease(new DebtIncrease(Guid.NewGuid(), brother.Id, new DateOnly(2026, 6, 1), TL(2000)));
+        var screen = NewScreen();
+        Assert.Equal(DisplayText.Format(Strings.Debt_LeftOfTotal, Text(17000), Text(22000)), Assert.Single(screen.PersonalDebts).LeftText);
+        screen.EditDebt(brother.Id);
+
+        screen.DebtEditor!.Increases[0].DeleteCommand.Execute(null);
+
+        Assert.NotNull(screen.DebtEditor);
+        Assert.Equal(DisplayText.Format(Strings.Debt_LeftOfTotal, Text(15000), Text(20000)), Assert.Single(screen.PersonalDebts).LeftText);
+    }
+
+    [Fact]
+    public void Deleting_an_increase_that_closes_the_record_removes_it_from_the_list()
+    {
+        var brother = AddBrother();
+        Store.AddDebtIncrease(new DebtIncrease(Guid.NewGuid(), brother.Id, new DateOnly(2026, 6, 1), TL(2000)));
+        Store.AddEntry(brother.Id, new BudgetMonth(2026, 6), TL(15000), new DateOnly(2026, 6, 10)); // 2,000 left
+        var screen = NewScreen();
+        Assert.Single(screen.PersonalDebts);
+        screen.EditDebt(brother.Id);
+
+        screen.DebtEditor!.Increases[0].DeleteCommand.Execute(null);
+
+        Assert.Empty(screen.PersonalDebts);
+    }
 }

@@ -19,6 +19,7 @@
   <data name="Section_NotInTotals" xml:space="preserve"><value>Toplamlara katılmaz</value></data>
   <data name="Card_Subtitle" xml:space="preserve"><value>Ekstre · son ödeme günü {0} · {1}</value></data>
   <data name="Row_OpenDebts" xml:space="preserve"><value>{0} kartını Borçlar ekranında aç</value></data>
+  <data name="Row_OpenDebtRecord" xml:space="preserve"><value>{0} kaydını Borçlar ekranında aç</value></data>
   <data name="Modal_CardExcluded" xml:space="preserve"><value>Kart ödemesi gider sayılmaz, kart borcunu kapatır. Harcamalar GİDERLER'de sayıldığı için bu bölüm toplamlara katılmaz.</value></data>
   <data name="Modal_CarryOver" xml:space="preserve"><value>{0} devreden dahil, faiz hariç.</value></data>
   <data name="Modal_CardUnpaidCarries" xml:space="preserve"><value>Ödenmeyen kısım kart borcunda devreder.</value></data>
@@ -189,7 +190,7 @@
   <data name="Modal_DebtExcluded" xml:space="preserve"><value>Borç geri ödemesi gider sayılmaz: alınan para gelir sayılmamıştı. Toplamlara katılmaz.</value></data>
   <data name="Modal_ReceivableExcluded" xml:space="preserve"><value>Alacak tahsilatı gelir sayılmaz: verilen para gider sayılmamıştı. Toplamlara katılmaz.</value></data>
   <data name="Modal_Left" xml:space="preserve"><value>Kalan</value></data>
-  <data name="Modal_DebtUnpaidStays" xml:space="preserve"><value>Kalan kısım borçta durur; plan uzar.</value></data>
+  <data name="Modal_DebtUnpaidStays" xml:space="preserve"><value>Kalan kısım kalan tutarda durur; plan uzar.</value></data>
   <data name="Debts_PersonalDebtsSection" xml:space="preserve"><value>KİŞİSEL BORÇLAR</value></data>
   <data name="Debts_ReceivablesSection" xml:space="preserve"><value>ALACAKLAR</value></data>
   <data name="Debts_AddDebt" xml:space="preserve"><value>+ Kişisel borç ekle</value></data>
@@ -218,8 +219,8 @@
   <data name="DebtEditor_DeleteIncreaseLabel" xml:space="preserve"><value>{0} artışını sil</value></data>
   <data name="DebtEditor_PersonRequired" xml:space="preserve"><value>Bir isim girin.</value></data>
   <data name="DebtEditor_AboveTotal" xml:space="preserve"><value>Toplamdan fazla olamaz.</value></data>
-  <data name="DebtEditor_BelowPaid" xml:space="preserve"><value>{0} zaten ödendi; en az bu kadar girin.</value></data>
-  <data name="DebtEditor_IncreasePaid" xml:space="preserve"><value>Bu artış zaten ödendi; silinemez.</value></data>
+  <data name="DebtEditor_BelowPaid" xml:space="preserve"><value>{0} zaten ödendi veya tahsil edildi; en az bu kadar girin.</value></data>
+  <data name="DebtEditor_IncreasePaid" xml:space="preserve"><value>Bu artış zaten ödendi veya tahsil edildi; silinemez.</value></data>
   <data name="DebtEditor_Delete" xml:space="preserve"><value>Sil</value></data>
   <data name="DebtEditor_DeleteConfirm" xml:space="preserve"><value>Bu kayıt ve artışları silinsin mi?</value></data>
   <data name="DebtEditor_DeleteBlocked" xml:space="preserve"><value>Kayıtlı ödemeleri olduğu için silinemez.</value></data>
@@ -227,9 +228,9 @@
   <data name="Debt_Collect" xml:space="preserve"><value>Tahsil et</value></data>
   <data name="Debt_AddToDebt" xml:space="preserve"><value>Borcu artır</value></data>
   <data name="Debt_AddToReceivable" xml:space="preserve"><value>Alacağı artır</value></data>
-  <data name="Debt_PayLabel" xml:space="preserve"><value>{0} borcunu öde</value></data>
-  <data name="Debt_CollectLabel" xml:space="preserve"><value>{0} alacağını tahsil et</value></data>
-  <data name="Debt_IncreaseDebtLabel" xml:space="preserve"><value>{0} borcunu artır</value></data>
-  <data name="Debt_IncreaseReceivableLabel" xml:space="preserve"><value>{0} alacağını artır</value></data>
+  <data name="Debt_PayLabel" xml:space="preserve"><value>Öde: {0}</value></data>
+  <data name="Debt_CollectLabel" xml:space="preserve"><value>Tahsil et: {0}</value></data>
+  <data name="Debt_IncreaseDebtLabel" xml:space="preserve"><value>Borcu artır: {0}</value></data>
+  <data name="Debt_IncreaseReceivableLabel" xml:space="preserve"><value>Alacağı artır: {0}</value></data>
   <data name="PaymentEditor_Month" xml:space="preserve"><value>{0} ayına yazılır.</value></data>
 </root>

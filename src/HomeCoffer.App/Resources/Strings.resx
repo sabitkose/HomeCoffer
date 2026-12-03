@@ -19,6 +19,7 @@
   <data name="Section_NotInTotals" xml:space="preserve"><value>Not included in the totals</value></data>
   <data name="Card_Subtitle" xml:space="preserve"><value>Statement · due day {0} · {1}</value></data>
   <data name="Row_OpenDebts" xml:space="preserve"><value>Open {0} on the Debts screen</value></data>
+  <data name="Row_OpenDebtRecord" xml:space="preserve"><value>Open {0} on the Debts screen</value></data>
   <data name="Modal_CardExcluded" xml:space="preserve"><value>A card payment is not an expense: it pays off the card. The purchases are already counted in EXPENSES, so this section is not part of the totals.</value></data>
   <data name="Modal_CarryOver" xml:space="preserve"><value>{0} carried over from last month is included, interest not included.</value></data>
   <data name="Modal_CardUnpaidCarries" xml:space="preserve"><value>The unpaid part carries over on the card.</value></data>
@@ -218,8 +219,8 @@
   <data name="DebtEditor_DeleteIncreaseLabel" xml:space="preserve"><value>Delete the increase of {0}</value></data>
   <data name="DebtEditor_PersonRequired" xml:space="preserve"><value>Enter a name.</value></data>
   <data name="DebtEditor_AboveTotal" xml:space="preserve"><value>Cannot be more than the total.</value></data>
-  <data name="DebtEditor_BelowPaid" xml:space="preserve"><value>{0} has already been paid; enter at least that.</value></data>
-  <data name="DebtEditor_IncreasePaid" xml:space="preserve"><value>This increase has already been paid off; it cannot be deleted.</value></data>
+  <data name="DebtEditor_BelowPaid" xml:space="preserve"><value>{0} has already been settled; enter at least that.</value></data>
+  <data name="DebtEditor_IncreasePaid" xml:space="preserve"><value>This increase has already been settled; it cannot be deleted.</value></data>
   <data name="DebtEditor_Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="DebtEditor_DeleteConfirm" xml:space="preserve"><value>Delete this record and its increases?</value></data>
   <data name="DebtEditor_DeleteBlocked" xml:space="preserve"><value>It has recorded payments, so it cannot be deleted.</value></data>

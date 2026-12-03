@@ -206,6 +206,7 @@ public sealed partial class PersonalDebtEditorViewModel : ObservableObject
             _store.DeleteDebtIncrease(id);
             RefreshIncreases();
             Update();
+            _screen.Refresh();
         }
         catch (InvalidOperationException)
         {

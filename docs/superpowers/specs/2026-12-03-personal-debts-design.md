@@ -205,3 +205,4 @@ Each write is one transaction with one change-log row: `DebtAdded`, `DebtChanged
 - `AddEntry` refuses an amount of zero or less on a personal debt line; a refund is entered by undoing the payment.
 - The grid row of a record shows what is left under its name; the Pay / Collect dialog says which month the payment is
   recorded in.
+- A closed record leaves the Debts list, so it cannot be increased or edited from the UI afterwards; only undoing a payment in the grid reopens it. Lending again to the same person is a new record.

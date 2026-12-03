@@ -87,7 +87,7 @@ public sealed class LineRowViewModel
         return new LineRowViewModel(debt.Counterparty, subtitle, 1, cells, DisplayText.Amount(row.AnnualTotal))
         {
             EditCommand = new RelayCommand(screen.ShowDebts),
-            EditLabel = DisplayText.Format(Strings.Row_OpenDebts, debt.Counterparty),
+            EditLabel = DisplayText.Format(Strings.Row_OpenDebtRecord, debt.Counterparty),
         };
     }
 
