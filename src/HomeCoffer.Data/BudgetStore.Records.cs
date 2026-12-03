@@ -1,3 +1,4 @@
+using HomeCoffer.Domain.Cards;
 using HomeCoffer.Domain.Monetary;
 using HomeCoffer.Domain.Periods;
 using HomeCoffer.Domain.Tracking;
@@ -8,42 +9,46 @@ namespace HomeCoffer.Data;
 public sealed partial class BudgetStore
 {
     /// <summary>The realized cells whose month falls in the budget year.</summary>
-    public IReadOnlyList<CellRecord> LoadRecords(BudgetYear year) =>
+    public IReadOnlyList<CellRecord> LoadRecords(BudgetYear year) => LoadRecords(year.First, year.Last);
+
+    /// <summary>The realized cells from <paramref name="first"/> through <paramref name="last"/>.</summary>
+    public IReadOnlyList<CellRecord> LoadRecords(BudgetMonth first, BudgetMonth last) =>
         ReadRecords("c.month BETWEEN $first AND $last", command =>
         {
-            Add(command, "$first", Codec.Month(year.First));
-            Add(command, "$last", Codec.Month(year.Last));
+            Add(command, "$first", Codec.Month(first));
+            Add(command, "$last", Codec.Month(last));
         });
 
-    public CellRecord? RecordOf(ItemId item, BudgetMonth month) =>
-        ReadRecords("c.item_id = $item AND c.month = $month", command =>
+    public CellRecord? RecordOf(LineId line, BudgetMonth month) =>
+        ReadRecords("c.line_id = $line AND c.month = $month", command =>
         {
-            Add(command, "$item", Codec.Id(item.Value));
+            Add(command, "$line", Codec.Id(line.Value));
             Add(command, "$month", Codec.Month(month));
         }).SingleOrDefault();
 
     /// <summary>
-    /// Adds an actual payment or receipt to a cell. The first one realizes the cell and freezes the plan valid
-    /// now; later ones join it in order.
+    /// Adds an actual payment or receipt to an item or card cell. The first one realizes the cell and freezes the plan
+    /// valid now (for a card: statement, else estimate plus carry-over); later ones join it in order.
     /// </summary>
-    /// <exception cref="ArgumentException">The amount is not in the item's currency.</exception>
-    /// <exception cref="KeyNotFoundException">No item has this id.</exception>
-    public void AddEntry(ItemId itemId, BudgetMonth month, Money amount, DateOnly date)
+    /// <exception cref="ArgumentException">The amount is not in the line's currency.</exception>
+    /// <exception cref="KeyNotFoundException">No item or card has this id.</exception>
+    public void AddEntry(LineId line, BudgetMonth month, Money amount, DateOnly date)
     {
-        var item = LoadItem(itemId);
+        var (item, card) = ResolveLine(line);
         var entry = new SubEntry(amount, date);
-        var existing = RecordOf(itemId, month);
+        var existing = RecordOf(line, month);
         var realizes = existing is null;
         // Let the domain validate the entry (currency) and decide the frozen plan before anything is written.
-        var frozen = existing is null
-            ? CellRecord.WithSubEntry(item, month, entry, Calendar).PlannedAtRealization
-            : AddForValidation(existing, entry);
+        var frozen = existing is not null ? AddForValidation(existing, entry)
+            : item is not null ? CellRecord.WithSubEntry(item, month, entry, Calendar).PlannedAtRealization
+            : CellRecord.Start(line, card!.Currency, month,
+                CardPlan.PlanOf(card, month, StatementOf(card.Id, month), RecordOf(line, month.Previous()))?.Amount, entry).PlannedAtRealization;
         var planned = frozen is { } plan ? Codec.Amount(plan.Amount) : null;
         var entryId = Codec.Id(Guid.NewGuid());
         var payload = Payload.Write(w =>
         {
             w.WriteString("entryId", entryId);
-            w.WriteString("itemId", Codec.Id(itemId.Value));
+            w.WriteString(LineKey(item), Codec.Id(line.Value));
             w.WriteString("month", Codec.Month(month));
             w.WriteString("amount", Codec.Amount(amount.Amount));
             w.WriteString("currency", amount.Currency.Code);
@@ -60,9 +65,9 @@ public sealed partial class BudgetStore
             if (realizes)
             {
                 using var record = _database.Command(
-                    "INSERT INTO cell_records (item_id, month, planned_at_realization) VALUES ($item, $month, $planned);",
+                    "INSERT INTO cell_records (line_id, month, planned_at_realization) VALUES ($line, $month, $planned);",
                     transaction);
-                Add(record, "$item", Codec.Id(itemId.Value));
+                Add(record, "$line", Codec.Id(line.Value));
                 Add(record, "$month", Codec.Month(month));
                 Add(record, "$planned", planned);
                 record.ExecuteNonQuery();
@@ -70,12 +75,12 @@ public sealed partial class BudgetStore
 
             using var insert = _database.Command(
                 """
-                INSERT INTO sub_entries (id, item_id, month, amount, date, seq)
-                VALUES ($id, $item, $month, $amount, $date,
-                        (SELECT COALESCE(MAX(seq), 0) + 1 FROM sub_entries WHERE item_id = $item AND month = $month));
+                INSERT INTO sub_entries (id, line_id, month, amount, date, seq)
+                VALUES ($id, $line, $month, $amount, $date,
+                        (SELECT COALESCE(MAX(seq), 0) + 1 FROM sub_entries WHERE line_id = $line AND month = $month));
                 """, transaction);
             Add(insert, "$id", entryId);
-            Add(insert, "$item", Codec.Id(itemId.Value));
+            Add(insert, "$line", Codec.Id(line.Value));
             Add(insert, "$month", Codec.Month(month));
             Add(insert, "$amount", Codec.Amount(amount.Amount));
             Add(insert, "$date", Codec.Date(date));
@@ -83,27 +88,38 @@ public sealed partial class BudgetStore
         });
     }
 
-    /// <summary>Undoes a realization: the record and all its entries go. Does nothing if the cell is not realized.</summary>
-    public void UndoRealization(ItemId itemId, BudgetMonth month)
+    /// <summary>Undoes the realization of an item or card cell: the record and all its entries go. Does nothing if the cell is not realized.</summary>
+    public void UndoRealization(LineId line, BudgetMonth month)
     {
-        if (RecordOf(itemId, month) is null)
+        if (RecordOf(line, month) is null)
         {
             return;
         }
 
+        var (item, _) = ResolveLine(line);
         var payload = Payload.Write(w =>
         {
-            w.WriteString("itemId", Codec.Id(itemId.Value));
+            w.WriteString(LineKey(item), Codec.Id(line.Value));
             w.WriteString("month", Codec.Month(month));
         });
         Write("RealizationUndone", payload, transaction =>
         {
-            using var command = _database.Command("DELETE FROM cell_records WHERE item_id = $item AND month = $month;", transaction);
-            Add(command, "$item", Codec.Id(itemId.Value));
+            using var command = _database.Command("DELETE FROM cell_records WHERE line_id = $line AND month = $month;", transaction);
+            Add(command, "$line", Codec.Id(line.Value));
             Add(command, "$month", Codec.Month(month));
             command.ExecuteNonQuery();
         });
     }
+
+    /// <summary>The item or the card a line id belongs to.</summary>
+    /// <exception cref="KeyNotFoundException">Neither has this id.</exception>
+    private (Item? Item, Card? Card) ResolveLine(LineId line) =>
+        FindItem(line.Value) is { } item ? (item, null)
+        : FindCard(line.Value) is { } card ? (null, card)
+        : throw new KeyNotFoundException($"No item or card with id {line.Value}.");
+
+    /// <summary>Change-log payload key of the line: "itemId" for items, "cardId" for cards.</summary>
+    private static string LineKey(Item? item) => item is not null ? "itemId" : "cardId";
 
     /// <summary>Validates an entry against a loaded (throw-away) copy of the record; returns no plan.</summary>
     private static Money? AddForValidation(CellRecord loadedCopy, SubEntry entry)
@@ -116,12 +132,12 @@ public sealed partial class BudgetStore
     {
         using var command = _database.Command(
             $"""
-            SELECT c.item_id, c.month, i.currency, c.planned_at_realization, s.amount, s.date
+            SELECT c.line_id, c.month, l.currency, c.planned_at_realization, s.amount, s.date
             FROM cell_records c
-            JOIN items i ON i.id = c.item_id
-            JOIN sub_entries s ON s.item_id = c.item_id AND s.month = c.month
+            JOIN (SELECT id, currency FROM items UNION ALL SELECT id, currency FROM cards) l ON l.id = c.line_id
+            JOIN sub_entries s ON s.line_id = c.line_id AND s.month = c.month
             WHERE {condition}
-            ORDER BY c.item_id, c.month, s.seq;
+            ORDER BY c.line_id, c.month, s.seq;
             """);
         bind(command);
 
@@ -142,7 +158,7 @@ public sealed partial class BudgetStore
             {
                 var first = cell.First();
                 return CellRecord.Restore(
-                    new ItemId(Guid.Parse(first.Item)),
+                    new LineId(Guid.Parse(first.Item)),
                     first.Currency,
                     Codec.ParseMonth(first.Month),
                     first.Plan is { } plan ? new Money(Codec.ParseAmount(plan), first.Currency) : null,

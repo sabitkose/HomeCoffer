@@ -1,0 +1,76 @@
+using Microsoft.Data.Sqlite;
+using static HomeCoffer.Data.Tests.StoreFixture;
+
+namespace HomeCoffer.Data.Tests;
+
+/// <summary>Opening a version-1 file brings it to version 2 without changing any stored cell.</summary>
+public sealed class MigrationTests : IDisposable
+{
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "homecoffer-tests", Guid.NewGuid().ToString("N"));
+
+    private string DbPath => Path.Combine(_folder, "homecoffer.db");
+
+    public void Dispose()
+    {
+        SqliteConnection.ClearAllPools();
+        if (Directory.Exists(_folder))
+        {
+            Directory.Delete(_folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Version_1_cells_and_entries_survive_the_migration_unchanged()
+    {
+        var item = Guid.NewGuid();
+        Directory.CreateDirectory(_folder);
+        using (var raw = new SqliteConnection($"Data Source={DbPath};Pooling=False"))
+        {
+            raw.Open();
+            Exec(raw, "PRAGMA foreign_keys = ON;");
+            Exec(raw, Migrations.Scripts[0]);
+            Exec(raw, "PRAGMA user_version = 1;");
+            Exec(raw, $"""
+                INSERT INTO items (id, name, kind, currency, planned_amount, group_id, sort_order, frequency, start_month,
+                                   start_date, due_day, due_date, end_kind, end_date, end_count)
+                VALUES ('{item}', 'Rent', 'Expense', 'TRY', '15000', NULL, 1, 'Monthly', '2026-01', NULL, 5, NULL, 'Never', NULL, NULL);
+                INSERT INTO cell_records (item_id, month, planned_at_realization) VALUES ('{item}', '2026-01', '15000');
+                INSERT INTO sub_entries (id, item_id, month, amount, date, seq)
+                VALUES ('{Guid.NewGuid()}', '{item}', '2026-01', '10000', '2026-01-05', 1),
+                       ('{Guid.NewGuid()}', '{item}', '2026-01', '5000', '2026-01-09', 2);
+                """);
+        }
+
+        using var database = BudgetDatabase.OpenFile(DbPath);
+        var store = NewStore(database);
+
+        Assert.Equal(2L, database.Scalar("PRAGMA user_version;"));
+        var record = Assert.Single(store.LoadRecords(new Domain.Periods.BudgetYear(2026, 1)));
+        Assert.Equal(item, record.Line.Value);
+        Assert.Equal(TL(15000), record.PlannedAtRealization);
+        Assert.Equal(new[] { TL(10000), TL(5000) }, record.SubEntries.Select(e => e.Amount));
+        Assert.Equal("cell_records", database.Scalar("SELECT \"table\" FROM pragma_foreign_key_list('sub_entries');"));
+        Assert.Equal(0L, database.Scalar("SELECT COUNT(*) FROM pragma_foreign_key_check;"));
+    }
+
+    [Fact]
+    public void Undo_still_removes_the_entries_after_the_migration()
+    {
+        using var database = BudgetDatabase.OpenInMemory();
+        var store = NewStore(database);
+        var rent = Monthly("Rent", Domain.Tracking.ItemKind.Expense, TL(15000));
+        store.AddItem(rent);
+        store.AddEntry(rent.Id, M(2026, 1), TL(15000), D(2026, 1, 5));
+
+        store.UndoRealization(rent.Id, M(2026, 1));
+
+        Assert.Equal(0L, database.Scalar("SELECT COUNT(*) FROM sub_entries;"));
+    }
+
+    private static void Exec(SqliteConnection connection, string sql)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText = sql;
+        command.ExecuteNonQuery();
+    }
+}

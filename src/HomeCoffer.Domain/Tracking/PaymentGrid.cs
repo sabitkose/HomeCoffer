@@ -42,12 +42,12 @@ public sealed class PaymentGrid
         var groupsById = groups.ToDictionary(g => g.Id);
         Validate(items, groupsById);
 
-        var recordsByCell = records.ToDictionary(r => (r.ItemId, r.Month));
+        var recordsByCell = records.ToDictionary(r => (r.Line, r.Month));
         var months = year.Months;
         var itemCells = items.ToDictionary(
             i => i.Id,
             i => (IReadOnlyList<CellView>)months
-                .Select(m => CellEvaluator.Evaluate(i, m, recordsByCell.GetValueOrDefault((i.Id, m)), today, calendar))
+                .Select(m => CellEvaluator.Evaluate(i, m, recordsByCell.GetValueOrDefault(((LineId)i.Id, m)), today, calendar))
                 .ToArray());
 
         var builder = new RowBuilder(items, groups, itemCells, showAll);

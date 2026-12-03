@@ -15,6 +15,16 @@
   <data name="Column_Annual" xml:space="preserve"><value>Yıllık</value></data>
   <data name="Section_Income" xml:space="preserve"><value>GELİRLER</value></data>
   <data name="Section_Expense" xml:space="preserve"><value>GİDERLER</value></data>
+  <data name="Section_CardPayments" xml:space="preserve"><value>KART ÖDEMELERİ</value></data>
+  <data name="Section_NotInTotals" xml:space="preserve"><value>Toplamlara katılmaz</value></data>
+  <data name="Card_Subtitle" xml:space="preserve"><value>Ekstre · son ödeme günü {0} · {1}</value></data>
+  <data name="Row_OpenDebts" xml:space="preserve"><value>{0} kartını Borçlar ekranında aç</value></data>
+  <data name="Modal_CardExcluded" xml:space="preserve"><value>Kart ödemesi gider sayılmaz, kart borcunu kapatır. Harcamalar GİDERLER'de sayıldığı için bu bölüm toplamlara katılmaz.</value></data>
+  <data name="Modal_CarryOver" xml:space="preserve"><value>{0} devreden dahil, faiz hariç.</value></data>
+  <data name="Modal_CardUnpaidCarries" xml:space="preserve"><value>Ödenmeyen kısım kart borcunda devreder.</value></data>
+  <data name="Modal_BelowMinimum" xml:space="preserve"><value>Asgari ödemenin ({0}) altında ödendi: gecikme faizi ve kredi notu riski.</value></data>
+  <data name="Modal_OpenDebts" xml:space="preserve"><value>Borçlar ekranında aç</value></data>
+  <data name="Cell_AutomationBelowMinimum" xml:space="preserve"><value>asgari ödemenin altında</value></data>
   <data name="Total_Income" xml:space="preserve"><value>Gelir toplamı ({0})</value></data>
   <data name="Total_Expense" xml:space="preserve"><value>Gider toplamı ({0})</value></data>
   <data name="Total_Difference" xml:space="preserve"><value>Fark ({0})</value></data>
@@ -119,4 +129,55 @@
   <data name="Editor_SaveFailed" xml:space="preserve"><value>Kaydedilemedi. Pencereyi kapatıp yeniden deneyin.</value></data>
   <data name="Editor_DeleteFailed" xml:space="preserve"><value>Silinemedi. Pencereyi kapatıp yeniden deneyin.</value></data>
   <data name="Editor_Keep" xml:space="preserve"><value>Vazgeç</value></data>
+  <data name="Debts_Title" xml:space="preserve"><value>Borçlar</value></data>
+  <data name="Debts_AddCard" xml:space="preserve"><value>+ Kart ekle</value></data>
+  <data name="Debts_CardsSection" xml:space="preserve"><value>KREDİ KARTLARI</value></data>
+  <data name="Debts_NoCards" xml:space="preserve"><value>Henüz kart yok. Ekstre ödemelerini izlemek için bir kart ekleyin.</value></data>
+  <data name="Card_CurrentStatement" xml:space="preserve"><value>Güncel ekstre</value></data>
+  <data name="Card_NoStatement" xml:space="preserve"><value>Girilmedi (tahmini {0})</value></data>
+  <data name="Card_Minimum" xml:space="preserve"><value>Asgari ödeme</value></data>
+  <data name="Card_DueDate" xml:space="preserve"><value>Son ödeme</value></data>
+  <data name="Card_FutureInstallments" xml:space="preserve"><value>İleriki taksitler</value></data>
+  <data name="Card_Estimate" xml:space="preserve"><value>Tahmini aylık ekstre</value></data>
+  <data name="Card_Limit" xml:space="preserve"><value>Limit</value></data>
+  <data name="Card_LimitUsage" xml:space="preserve"><value>{0} · %{1} kullanılıyor</value></data>
+  <data name="Card_CarryOverWarning" xml:space="preserve"><value>{1} ekstresinin {0} kadarı ödenmedi ve devretti.</value></data>
+  <data name="Card_InterestMonthly" xml:space="preserve"><value>aylık %{0} · bilgi amaçlı</value></data>
+  <data name="Card_InterestYearly" xml:space="preserve"><value>yıllık %{0} · bilgi amaçlı</value></data>
+  <data name="Card_Edit" xml:space="preserve"><value>Düzenle</value></data>
+  <data name="Card_EditLabel" xml:space="preserve"><value>{0} kartını düzenle</value></data>
+  <data name="CardEditor_TitleNew" xml:space="preserve"><value>Yeni kart</value></data>
+  <data name="CardEditor_TitleEdit" xml:space="preserve"><value>Kartı düzenle</value></data>
+  <data name="CardEditor_Name" xml:space="preserve"><value>Kart adı</value></data>
+  <data name="CardEditor_DueDay" xml:space="preserve"><value>Son ödeme günü (1–31)</value></data>
+  <data name="CardEditor_Statement" xml:space="preserve"><value>Güncel ekstre borcu</value></data>
+  <data name="CardEditor_Minimum" xml:space="preserve"><value>Asgari ödeme (isteğe bağlı)</value></data>
+  <data name="CardEditor_ClosingDay" xml:space="preserve"><value>Hesap kesim günü (isteğe bağlı)</value></data>
+  <data name="CardEditor_Limit" xml:space="preserve"><value>Kart limiti (isteğe bağlı)</value></data>
+  <data name="CardEditor_Future" xml:space="preserve"><value>İleriki taksitlerin toplamı (isteğe bağlı)</value></data>
+  <data name="CardEditor_Interest" xml:space="preserve"><value>Faiz oranı % (isteğe bağlı)</value></data>
+  <data name="CardEditor_InterestPeriod" xml:space="preserve"><value>Faiz dönemi</value></data>
+  <data name="CardEditor_Monthly" xml:space="preserve"><value>Aylık</value></data>
+  <data name="CardEditor_Yearly" xml:space="preserve"><value>Yıllık</value></data>
+  <data name="CardEditor_NameRequired" xml:space="preserve"><value>Kart adını girin.</value></data>
+  <data name="CardEditor_Required" xml:space="preserve"><value>Bu alan zorunlu.</value></data>
+  <data name="CardEditor_DayRange" xml:space="preserve"><value>1 ile 31 arasında bir gün girin.</value></data>
+  <data name="CardEditor_Positive" xml:space="preserve"><value>Sıfırdan büyük bir tutar girin.</value></data>
+  <data name="CardEditor_NotNegative" xml:space="preserve"><value>Sıfır ya da daha büyük bir değer girin.</value></data>
+  <data name="CardEditor_MinimumAbove" xml:space="preserve"><value>Asgari ödeme ekstreden büyük olamaz.</value></data>
+  <data name="CardEditor_NotANumber" xml:space="preserve"><value>Bir sayı girin.</value></data>
+  <data name="CardEditor_LockedHint" xml:space="preserve"><value>Kayıtlı ödemesi olduğu için para birimi değiştirilemez.</value></data>
+  <data name="CardEditor_Delete" xml:space="preserve"><value>Kartı sil</value></data>
+  <data name="CardEditor_DeleteConfirm" xml:space="preserve"><value>Kart ve ekstreleri silinsin mi?</value></data>
+  <data name="CardEditor_Close" xml:space="preserve"><value>Kartı kapat</value></data>
+  <data name="CardEditor_CloseConfirm" xml:space="preserve"><value>Kart kapatılsın mı? Bu aydan sonra ödeme planlanmaz, kayıtlı ödemeler kalır.</value></data>
+  <data name="CardEditor_CloseConfirmButton" xml:space="preserve"><value>Kartı kapat</value></data>
+  <data name="Card_UpdateStatement" xml:space="preserve"><value>Ekstreyi güncelle</value></data>
+  <data name="Card_UpdateStatementLabel" xml:space="preserve"><value>{0} ekstresini güncelle</value></data>
+  <data name="StatementEditor_Title" xml:space="preserve"><value>Ekstreyi güncelle · {0}</value></data>
+  <data name="StatementEditor_Month" xml:space="preserve"><value>Ekstre ayı</value></data>
+  <data name="StatementEditor_Amount" xml:space="preserve"><value>Ekstre tutarı</value></data>
+  <data name="Nav_Screens" xml:space="preserve"><value>Ekranlar</value></data>
+  <data name="Nav_PaymentTracking" xml:space="preserve"><value>Ödeme Takip</value></data>
+  <data name="Nav_Debts" xml:space="preserve"><value>Borçlar</value></data>
 </root>

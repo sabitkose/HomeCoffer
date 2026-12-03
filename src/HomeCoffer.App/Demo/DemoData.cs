@@ -1,5 +1,6 @@
 using System.Globalization;
 using HomeCoffer.Data;
+using HomeCoffer.Domain.Cards;
 using HomeCoffer.Domain.Monetary;
 using HomeCoffer.Domain.Scheduling;
 using HomeCoffer.Domain.Tracking;
@@ -92,5 +93,17 @@ public static class DemoData
         store.AddEntry(rent.Id, current, TL(15000), range.Start.AddDays(4));
         store.AddEntry(market.Id, current, TL(2350), range.Start.AddDays(2));
         store.AddEntry(freelance.Id, current, TL(5000), range.Start.AddDays(1));
+
+        // A card paid in full every month except last month, partly: this month's plan shows the carry-over.
+        var card = new Card(CardId.New(), N("Credit card", "Kredi kartı"), lira, DueDay: 15, TL(12000), StartMonth: first)
+        {
+            CreditLimit = TL(100000), FutureInstallments = TL(20000), InterestRate = 4.25m, InterestPeriod = InterestPeriod.Monthly,
+        };
+        store.AddCard(card, new Statement(card.Id, first, TL(11800)));
+        for (var month = first; month < current; month = month.Next())
+        {
+            var amount = month == current.Previous() ? TL(5000) : month == first ? TL(11800) : TL(12000);
+            store.AddEntry(card.Id, month, amount, card.DueDateIn(month, calendar));
+        }
     }
 }

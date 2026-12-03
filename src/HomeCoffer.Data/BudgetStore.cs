@@ -28,8 +28,10 @@ public sealed partial class BudgetStore
     /// <summary>The budget period calendar of the stored settings.</summary>
     public PeriodCalendar Calendar { get; private set; }
 
-    /// <summary>True while no item has been stored (a new installation).</summary>
-    public bool IsEmpty => Convert.ToInt64(_database.Scalar("SELECT COUNT(*) FROM items;"), CultureInfo.InvariantCulture) == 0;
+    /// <summary>True while neither an item nor a card has been stored (a new installation).</summary>
+    public bool IsEmpty => Convert.ToInt64(
+        _database.Scalar("SELECT (SELECT COUNT(*) FROM items) + (SELECT COUNT(*) FROM cards);"),
+        CultureInfo.InvariantCulture) == 0;
 
     public PeriodSettings LoadPeriodSettings()
     {
@@ -205,10 +207,10 @@ public sealed partial class BudgetStore
         });
     }
 
-    /// <summary>True when at least one cell of the item is realized.</summary>
-    public bool HasRealizedCells(ItemId id)
+    /// <summary>True when at least one cell of the item or card is realized.</summary>
+    public bool HasRealizedCells(LineId id)
     {
-        using var command = _database.Command("SELECT EXISTS (SELECT 1 FROM cell_records WHERE item_id = $id);");
+        using var command = _database.Command("SELECT EXISTS (SELECT 1 FROM cell_records WHERE line_id = $id);");
         Add(command, "$id", Codec.Id(id.Value));
         return Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture) == 1;
     }
@@ -281,6 +283,13 @@ public sealed partial class BudgetStore
         using var command = _database.Command($"SELECT {ItemColumns} FROM items WHERE id = $id;");
         Add(command, "$id", Codec.Id(id.Value));
         return ReadItems(command).SingleOrDefault() ?? throw new KeyNotFoundException($"No item with id {id.Value}.");
+    }
+
+    private Item? FindItem(Guid id)
+    {
+        using var command = _database.Command($"SELECT {ItemColumns} FROM items WHERE id = $id;");
+        Add(command, "$id", Codec.Id(id));
+        return ReadItems(command).SingleOrDefault();
     }
 
     private static List<Item> ReadItems(SqliteCommand command)

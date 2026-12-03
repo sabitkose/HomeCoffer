@@ -23,6 +23,18 @@ public sealed class RecordStorageTests : IDisposable
     public void Dispose() => _database.Dispose();
 
     [Fact]
+    public void Records_of_a_month_range_include_both_ends()
+    {
+        _store.AddEntry(_rent.Id, M(2025, 12), TL(15000), D(2025, 12, 5));
+        _store.AddEntry(_rent.Id, M(2026, 12), TL(15000), D(2026, 12, 5));
+        _store.AddEntry(_rent.Id, M(2027, 1), TL(15000), D(2027, 1, 5));
+
+        var months = _store.LoadRecords(M(2025, 12), M(2026, 12)).Select(r => r.Month).Order();
+
+        Assert.Equal(new[] { M(2025, 12), M(2026, 12) }, months);
+    }
+
+    [Fact]
     public void First_entry_realizes_the_cell_with_the_current_plan_frozen()
     {
         _store.AddEntry(_rent.Id, M(2026, 6), TL(15500), D(2026, 6, 5));
@@ -89,8 +101,8 @@ public sealed class RecordStorageTests : IDisposable
         var records = _store.LoadRecords(new BudgetYear(2026, 1));
 
         Assert.Equal(
-            new[] { (_rent.Id, M(2026, 1)), (_market.Id, M(2026, 12)) }.OrderBy(x => x.Item2),
-            records.Select(r => (r.ItemId, r.Month)).OrderBy(x => x.Month));
+            new[] { ((LineId)_rent.Id, M(2026, 1)), ((LineId)_market.Id, M(2026, 12)) }.OrderBy(x => x.Item2),
+            records.Select(r => (r.Line, r.Month)).OrderBy(x => x.Month));
     }
 
     [Fact]
