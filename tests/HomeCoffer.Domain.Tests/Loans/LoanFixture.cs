@@ -1,5 +1,8 @@
 using HomeCoffer.Domain.Loans;
+using HomeCoffer.Domain.Periods;
+using HomeCoffer.Domain.Tracking;
 using static HomeCoffer.Domain.Tests.Tracking.TrackingFixture;
+using MoneyValue = HomeCoffer.Domain.Monetary.Money;
 
 namespace HomeCoffer.Domain.Tests.Loans;
 
@@ -14,4 +17,19 @@ internal static class LoanFixture
 
     public static PrincipalRecord Principal(Loan loan, DateOnly date, decimal amount, PrincipalSource source = PrincipalSource.Initial) =>
         new(Guid.NewGuid(), loan.Id, date, TL(amount), source);
+
+    /// <summary>The default loan state: one initial segment and one initial principal, plus anything given.</summary>
+    public static LoanState State(Loan loan, IEnumerable<PlanSegment>? segments = null, IEnumerable<PrincipalRecord>? principals = null,
+        IEnumerable<LoanPayment>? payments = null, IEnumerable<CellRecord>? records = null) =>
+        LoanState.Of(loan,
+            segments ?? [Segment(loan, D(2026, 1, 10))],
+            principals ?? [Principal(loan, D(2026, 1, 1), 280000)],
+            payments ?? [],
+            records ?? []);
+
+    /// <summary>A realized instalment cell: paid <paramref name="paid"/> against the frozen plan <paramref name="plan"/>.</summary>
+    public static CellRecord Paid(Loan loan, BudgetMonth month, MoneyValue paid, MoneyValue? plan = null) =>
+        CellRecord.Start(loan.Id, loan.Currency, month, plan ?? paid, new SubEntry(paid, new DateOnly(month.Year, month.Month, 10)));
+
+    public static IReadOnlyList<Instalment> Instalments(LoanState state) => LoanPlan.Instalments(state, Calendar);
 }
