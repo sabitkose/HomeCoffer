@@ -1,6 +1,7 @@
 using System.Globalization;
 using HomeCoffer.Data;
 using HomeCoffer.Domain.Cards;
+using HomeCoffer.Domain.Debts;
 using HomeCoffer.Domain.Monetary;
 using HomeCoffer.Domain.Scheduling;
 using HomeCoffer.Domain.Tracking;
@@ -105,5 +106,23 @@ public static class DemoData
             var amount = month == current.Previous() ? TL(5000) : month == first ? TL(11800) : TL(12000);
             store.AddEntry(card.Id, month, amount, card.DueDateIn(month, calendar));
         }
+
+        // A debt to a relative paid back monthly (last month only partly) and money lent to a friend, due in two months.
+        var brother = new PersonalDebt(PersonalDebtId.New(), DebtDirection.Debt, N("Brother", "Kardeşim"), lira, TL(60000), TL(60000), first)
+        {
+            MonthlyAmount = TL(5000), PaymentDay = 10, Note = N("For the car", "Araba için"),
+        };
+        store.AddDebt(brother);
+        for (var month = first; month < current; month = month.Next())
+        {
+            var amount = month == current.Previous() ? TL(3000) : TL(5000);
+            store.AddEntry(brother.Id, month, amount, DueDays.In(10, month, calendar));
+        }
+
+        var friend = new PersonalDebt(PersonalDebtId.New(), DebtDirection.Receivable, N("Friend", "Arkadaşım"), lira, TL(8000), TL(8000), current)
+        {
+            DueDate = calendar.RangeOf(current.AddMonths(2)).Start.AddDays(19),
+        };
+        store.AddDebt(friend);
     }
 }
