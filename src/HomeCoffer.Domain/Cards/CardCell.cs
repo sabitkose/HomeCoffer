@@ -51,7 +51,7 @@ public static class CardEvaluator
                 BelowMinimum: minimum is { } min && actual < min);
         }
 
-        if (plan is null)
+        if (plan is null || plan.Amount.IsZero) // nothing to pay: no plan, never overdue
         {
             return new CardCell(card.Id, CellStatus.Empty, null, null, zero, false, null, zero, null, false);
         }

@@ -23,9 +23,9 @@ public sealed record Card
         ArgumentException.ThrowIfNullOrWhiteSpace(Name);
         ArgumentOutOfRangeException.ThrowIfLessThan(DueDay, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(DueDay, 31);
-        if (EstimatedStatement.Currency != Currency || EstimatedStatement.Amount <= 0)
+        if (EstimatedStatement.Currency != Currency || EstimatedStatement.Amount < 0)
         {
-            throw new ArgumentException($"The estimated statement must be a positive amount in {Currency}.", nameof(EstimatedStatement));
+            throw new ArgumentException($"The estimated statement must be zero or more in {Currency}.", nameof(EstimatedStatement));
         }
 
         this.Id = Id;

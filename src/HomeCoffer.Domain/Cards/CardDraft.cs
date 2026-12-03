@@ -86,7 +86,7 @@ public sealed record CardDraft
         }
 
         Day(errors, CardField.DueDay, DueDay, required: true);
-        Positive(errors, CardField.EstimatedStatement, EstimatedStatement, required: true);
+        NotNegative(errors, CardField.EstimatedStatement, EstimatedStatement);
         if (IsNew)
         {
             errors.AddRange(ValidateStatement(Statement, Minimum));
@@ -107,13 +107,13 @@ public sealed record CardDraft
         return errors;
     }
 
-    /// <summary>Statement amount is required and positive; the minimum is optional, positive and not above it.</summary>
+    /// <summary>Statement amount is required and zero or more; the minimum is optional, positive and not above it.</summary>
     public static IReadOnlyList<CardDraftError> ValidateStatement(decimal? amount, decimal? minimum)
     {
         var errors = new List<CardDraftError>();
-        Positive(errors, CardField.Statement, amount, required: true);
+        NotNegative(errors, CardField.Statement, amount);
         Positive(errors, CardField.Minimum, minimum, required: false);
-        if (minimum > 0 && amount > 0 && minimum > amount)
+        if (minimum > 0 && amount >= 0 && minimum > amount)
         {
             errors.Add(new(CardField.Minimum, CardProblem.AboveStatement));
         }
@@ -152,6 +152,18 @@ public sealed record CardDraft
         else if (value is < 1 or > 31)
         {
             errors.Add(new(field, CardProblem.OutOfRange));
+        }
+    }
+
+    private static void NotNegative(List<CardDraftError> errors, CardField field, decimal? value)
+    {
+        if (value is null)
+        {
+            errors.Add(new(field, CardProblem.Required));
+        }
+        else if (value < 0)
+        {
+            errors.Add(new(field, CardProblem.Negative));
         }
     }
 

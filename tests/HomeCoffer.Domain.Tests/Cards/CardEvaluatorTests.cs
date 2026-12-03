@@ -29,6 +29,18 @@ public class CardEvaluatorTests
     }
 
     [Fact]
+    public void A_month_with_nothing_to_pay_is_empty_even_after_its_due_date()
+    {
+        var zeroStatement = new Statement(Everyday.Id, M(2026, 6), TL(0));
+        Assert.Equal(CellStatus.Empty, Eval(zeroStatement, null, null, D(2026, 6, 20)).Status);
+
+        var unused = NewCard() with { EstimatedStatement = TL(0) };
+        var cell = CardEvaluator.Evaluate(unused, M(2026, 6), null, null, null, D(2026, 6, 20), Calendar);
+        Assert.Equal(CellStatus.Empty, cell.Status);
+        Assert.True(cell.Effective.IsZero);
+    }
+
+    [Fact]
     public void A_planned_cell_reports_its_carry_over()
     {
         var may = Paid(Everyday, M(2026, 5), TL(3000), TL(12000));

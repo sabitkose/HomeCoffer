@@ -90,6 +90,25 @@ public sealed class DebtsTests : EditorFixture
     }
 
     [Fact]
+    public void A_card_rarely_used_can_be_added_with_zero_estimate_and_zero_statement()
+    {
+        var debts = NewDebts();
+        debts.AddCardCommand.Execute(null);
+        var editor = debts.Editor!;
+
+        editor.Name = "Spare card";
+        editor.DueDayText = "15";
+        editor.EstimateText = "0";
+        editor.StatementText = "0";
+        Assert.True(editor.CanSave);
+        editor.SaveCommand.Execute(null);
+
+        var card = Assert.Single(Store.LoadCards());
+        Assert.True(card.EstimatedStatement.IsZero);
+        Assert.True(Store.StatementOf(card.Id, card.StartMonth)!.Amount.IsZero);
+    }
+
+    [Fact]
     public void The_dialog_shows_errors_under_fields_and_blocks_saving()
     {
         var debts = NewDebts();

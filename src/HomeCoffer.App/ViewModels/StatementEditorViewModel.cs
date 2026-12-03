@@ -112,7 +112,7 @@ public sealed partial class StatementEditorViewModel : ObservableObject
         var errors = CardDraft.ValidateStatement(amount, minimum);
         AmountError = amountBad ? Strings.CardEditor_NotANumber
             : string.IsNullOrEmpty(AmountText) ? null // no "required" nag before typing
-            : errors.Any(e => e.Field == CardField.Statement) ? Strings.CardEditor_Positive : null;
+            : errors.Any(e => e.Field == CardField.Statement) ? Strings.CardEditor_NotNegative : null;
         MinimumError = minimumBad ? Strings.CardEditor_NotANumber
             : errors.FirstOrDefault(e => e.Field == CardField.Minimum) is { Field: CardField.Minimum } error
                 ? error.Problem == CardProblem.AboveStatement ? Strings.CardEditor_MinimumAbove : Strings.CardEditor_Positive

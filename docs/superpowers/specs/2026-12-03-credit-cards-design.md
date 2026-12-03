@@ -39,8 +39,8 @@ debts, personal debts and receivables sections, debt prioritization, the dashboa
 | Name | yes | trimmed, not blank |
 | Currency | yes | ISO list as in the item editor; locked once the card has a recorded payment |
 | Due day | yes | 1–31; in shorter months the last day of the month |
-| Estimated monthly statement | yes | > 0; the plan of months without an actual statement |
-| Current statement | yes, on creation only | > 0; saved as the statement of the card's first month |
+| Estimated monthly statement | yes | ≥ 0; the plan of months without an actual statement (0 for a rarely used card) |
+| Current statement | yes, on creation only | ≥ 0; saved as the statement of the card's first month |
 | Minimum payment (of the current statement) | no | > 0, ≤ statement |
 | Statement closing day | no | 1–31; stored only (used later by "spent with this card") |
 | Credit limit | no | > 0 |
@@ -53,7 +53,7 @@ debts, personal debts and receivables sections, debt prioritization, the dashboa
 
 ## Statement
 
-A statement belongs to one card and one budget month (the month its due date falls in): amount (> 0) and an
+A statement belongs to one card and one budget month (the month its due date falls in): amount (≥ 0; 0 means nothing to pay) and an
 optional minimum payment (> 0, ≤ amount). Entering a statement for a month that already has one replaces it.
 
 **Preselected month in "Update statement":** the earliest month, from the current month on (and not before the
@@ -83,6 +83,8 @@ For card *c* and budget month *m*:
 Status (planned / overdue / realized / empty) follows the item rules with the card's due day as the due date of
 the month's single occurrence. Differences from items:
 
+- **Nothing to pay:** a month whose plan is 0 (a zero statement, or a zero estimate with no carry-over) is empty, not
+  planned: it is never overdue, and a payment can still be entered.
 - **Adverse deviation** when actual < plan (partial payment). Paying more is not adverse.
 - **Below minimum** when the month has a statement with a minimum and the actual paid is below it: red warning.
 - Card cells never enter Income / Expense / Difference totals, and they have no potential amount.
@@ -145,7 +147,8 @@ transaction with one change-log row: `CardAdded`, `CardChanged`, `CardClosed`, `
 
 ## Error handling
 
-- Dialogs refuse invalid input with messages under the fields: blank name, non-positive amounts, day outside 1–31,
+- Dialogs refuse invalid input with messages under the fields: blank name, negative statement or estimate,
+  non-positive minimum or limit, day outside 1–31,
   minimum above the statement, a statement for a realized month.
 - Changing a card's currency is refused once it has a recorded payment (field read-only with the item editor's
   hint).

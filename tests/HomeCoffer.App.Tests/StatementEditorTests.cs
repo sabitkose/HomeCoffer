@@ -67,6 +67,22 @@ public sealed class StatementEditorTests : EditorFixture
         Assert.False(editor.CanSave);
     }
 
+    [Fact]
+    public void A_zero_statement_can_be_saved_and_a_negative_one_cannot()
+    {
+        _debts.UpdateStatement(_card.Id);
+        var editor = _debts.StatementEditor!;
+        editor.AmountText = "-1";
+        Assert.NotNull(editor.AmountError);
+        Assert.False(editor.CanSave);
+
+        editor.AmountText = "0";
+        Assert.Null(editor.AmountError);
+        editor.SaveCommand.Execute(null);
+
+        Assert.True(Store.StatementOf(_card.Id, new BudgetMonth(2026, 6))!.Amount.IsZero);
+    }
+
     private sealed class FixedTime(DateTimeOffset now) : TimeProvider
     {
         public override DateTimeOffset GetUtcNow() => now;

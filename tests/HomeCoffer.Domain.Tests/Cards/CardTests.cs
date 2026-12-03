@@ -39,7 +39,8 @@ public class CardTests
     {
         Assert.Throws<ArgumentException>(() => new Card(CardId.New(), " ", Try, 15, TL(1), M(2026, 1)));
         Assert.Throws<ArgumentOutOfRangeException>(() => new Card(CardId.New(), "Card", Try, 32, TL(1), M(2026, 1)));
-        Assert.Throws<ArgumentException>(() => new Card(CardId.New(), "Card", Try, 15, TL(0), M(2026, 1)));
+        Assert.Throws<ArgumentException>(() => new Card(CardId.New(), "Card", Try, 15, TL(-1), M(2026, 1)));
+        Assert.True(new Card(CardId.New(), "Card", Try, 15, TL(0), M(2026, 1)).EstimatedStatement.IsZero);
         Assert.Throws<ArgumentException>(() => new Card(CardId.New(), "Card", Try, 15, Dollars(10), M(2026, 1)));
         Assert.Throws<ArgumentException>(() => NewCard() with { CreditLimit = TL(0) });
         Assert.Throws<ArgumentException>(() => NewCard() with { FutureInstallments = TL(-1) });
@@ -48,11 +49,13 @@ public class CardTests
     }
 
     [Fact]
-    public void A_statement_needs_a_positive_amount_and_a_minimum_not_above_it()
+    public void A_statement_cannot_be_negative_and_its_minimum_is_not_above_it()
     {
         var card = NewCard();
 
-        Assert.Throws<ArgumentException>(() => new Statement(card.Id, M(2026, 6), TL(0)));
+        Assert.Throws<ArgumentException>(() => new Statement(card.Id, M(2026, 6), TL(-1)));
+        Assert.True(new Statement(card.Id, M(2026, 6), TL(0)).Amount.IsZero);
+        Assert.Throws<ArgumentException>(() => new Statement(card.Id, M(2026, 6), TL(0), TL(1)));
         Assert.Throws<ArgumentException>(() => new Statement(card.Id, M(2026, 6), TL(100), TL(101)));
         Assert.Throws<ArgumentException>(() => new Statement(card.Id, M(2026, 6), TL(100), TL(0)));
         Assert.Throws<ArgumentException>(() => new Statement(card.Id, M(2026, 6), TL(100), Dollars(10)));

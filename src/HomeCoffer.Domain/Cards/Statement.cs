@@ -3,14 +3,14 @@ using HomeCoffer.Domain.Periods;
 
 namespace HomeCoffer.Domain.Cards;
 
-/// <summary>A card's actual statement for the budget month its due date falls in.</summary>
+/// <summary>A card's actual statement for the budget month its due date falls in. Zero means nothing to pay.</summary>
 public sealed record Statement
 {
     public Statement(CardId Card, BudgetMonth Month, Money Amount, Money? Minimum = null)
     {
-        if (Amount.Amount <= 0)
+        if (Amount.Amount < 0)
         {
-            throw new ArgumentException("A statement must be positive.", nameof(Amount));
+            throw new ArgumentException("A statement cannot be negative.", nameof(Amount));
         }
 
         if (Minimum is { } minimum && (minimum.Currency != Amount.Currency || minimum.Amount <= 0 || minimum.Amount > Amount.Amount))

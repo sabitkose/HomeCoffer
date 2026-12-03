@@ -56,8 +56,10 @@ public class CardDraftTests
     [Fact]
     public void Amount_rules()
     {
-        Assert.Contains(new CardDraftError(CardField.EstimatedStatement, CardProblem.MustBePositive), (Valid with { EstimatedStatement = 0m }).Validate());
-        Assert.Contains(new CardDraftError(CardField.Statement, CardProblem.MustBePositive), (Valid with { Statement = -1m }).Validate());
+        Assert.Contains(new CardDraftError(CardField.EstimatedStatement, CardProblem.Negative), (Valid with { EstimatedStatement = -1m }).Validate());
+        Assert.Contains(new CardDraftError(CardField.Statement, CardProblem.Negative), (Valid with { Statement = -1m }).Validate());
+        Assert.Empty((Valid with { EstimatedStatement = 0m, Statement = 0m, Minimum = null }).Validate());
+        Assert.Contains(new CardDraftError(CardField.Minimum, CardProblem.AboveStatement), (Valid with { Statement = 0m, Minimum = 100m }).Validate());
         Assert.Contains(new CardDraftError(CardField.Minimum, CardProblem.AboveStatement), (Valid with { Minimum = 15000m }).Validate());
         Assert.Contains(new CardDraftError(CardField.Minimum, CardProblem.MustBePositive), (Valid with { Minimum = 0m }).Validate());
         Assert.Contains(new CardDraftError(CardField.CreditLimit, CardProblem.MustBePositive), (Valid with { CreditLimit = 0m }).Validate());
