@@ -55,6 +55,43 @@
         </StackPanel>
       </Border>
     </DataTemplate>
+    <DataTemplate x:Key="LoanBox" x:DataType="vm:LoanBoxViewModel">
+      <Border Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="10" Padding="16">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="2">
+              <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" Foreground="#111827" />
+              <TextBlock Classes="caption" Text="{Binding InterestText}"
+                         IsVisible="{Binding InterestText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+            <WrapPanel Grid.Column="1" x:Name="LoanActions" HorizontalAlignment="Right" MaxWidth="560">
+              <Button Content="{x:Static res:Strings.Card_Edit}" Command="{Binding EditCommand}" Margin="8,0,0,6"
+                      AutomationProperties.Name="{Binding EditLabel}" />
+            </WrapPanel>
+          </Grid>
+          <TextBlock Text="{Binding PrincipalText}" FontWeight="SemiBold" />
+          <TextBlock Classes="caption" Text="{Binding PlanText}" IsVisible="{Binding PlanText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding HasProgress}">
+            <ProgressBar Value="{Binding ProgressPercent}" Minimum="0" Maximum="100" Height="8" Width="320" VerticalAlignment="Center"
+                         Foreground="#15803D" Background="#E5E7EB" AutomationProperties.Name="{Binding ProgressLabel}" />
+            <TextBlock Classes="caption" Text="{Binding ProgressText}" VerticalAlignment="Center" />
+          </StackPanel>
+          <Border Background="#FEF2F2" BorderBrush="#FCA5A5" BorderThickness="1" CornerRadius="8" Padding="12,8"
+                  IsVisible="{Binding OverdueText, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <TextBlock Text="{Binding OverdueText}" Foreground="#7F1D1D" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+          </Border>
+          <TextBlock Text="{Binding Note}" FontSize="13" Foreground="#374151" TextWrapping="Wrap"
+                     IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+    <DataTemplate x:Key="LoanHistoryRow" x:DataType="vm:LoanHistoryRowViewModel">
+      <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+        <TextBlock Text="{Binding Text}" FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap" />
+        <Button Grid.Column="1" Content="{x:Static res:Strings.LoanEditor_DeleteRow}" Command="{Binding DeleteCommand}"
+                IsVisible="{Binding CanDelete}" AutomationProperties.Name="{Binding DeleteLabel}" Foreground="#B91C1C" Background="Transparent" />
+      </Grid>
+    </DataTemplate>
   </UserControl.Resources>
 
   <Panel>
@@ -71,7 +108,38 @@
 
       <ScrollViewer>
         <StackPanel Spacing="10" MaxWidth="1100" HorizontalAlignment="Left">
-          <TextBlock Text="{x:Static res:Strings.Debts_CardsSection}" FontSize="12" FontWeight="Bold" LetterSpacing="1" Foreground="#1E3A5F" />
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{x:Static res:Strings.Debts_LoansSection}" FontSize="12" FontWeight="Bold" LetterSpacing="1"
+                       Foreground="#1E3A5F" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="{x:Static res:Strings.Debts_AddLoan}" Command="{Binding AddLoanCommand}"
+                    Height="32" Padding="12,0" FontSize="13" FontWeight="SemiBold" Foreground="#1E3A5F" Background="White"
+                    BorderBrush="#C3CCD9" BorderThickness="1" CornerRadius="6" VerticalContentAlignment="Center" />
+          </Grid>
+          <TextBlock Text="{x:Static res:Strings.Debts_NoLoans}" IsVisible="{Binding HasNoLoans}" Foreground="#4B5563" />
+          <ItemsControl ItemsSource="{Binding Loans}" ItemTemplate="{StaticResource LoanBox}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Spacing="10" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
+          <StackPanel Spacing="6" IsVisible="{Binding HasClosedLoans}">
+            <Button Content="{Binding ClosedLoansText}" Command="{Binding ToggleClosedLoansCommand}" Background="Transparent"
+                    Foreground="#1E3A5F" FontWeight="SemiBold" Padding="0,4" />
+            <ItemsControl ItemsSource="{Binding ClosedLoans}" IsVisible="{Binding ShowsClosedLoans}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ClosedLoanRowViewModel">
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                      <TextBlock Classes="caption" Text="{Binding Text}" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="{x:Static res:Strings.Card_Edit}" Command="{Binding EditCommand}"
+                            AutomationProperties.Name="{Binding EditLabel}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+          <TextBlock Text="{x:Static res:Strings.Debts_CardsSection}" Margin="0,18,0,0" FontSize="12" FontWeight="Bold" LetterSpacing="1" Foreground="#1E3A5F" />
           <TextBlock Text="{x:Static res:Strings.Debts_NoCards}" IsVisible="{Binding HasNoCards}" Foreground="#4B5563" />
           <ItemsControl ItemsSource="{Binding Cards}">
             <ItemsControl.ItemsPanel>
@@ -517,6 +585,133 @@
           </Border>
         </DataTemplate>
       </ContentControl.ContentTemplate>
+    </ContentControl>
+
+    <!-- Loan dialogs (modal): one slot, one template per dialog -->
+    <ContentControl Content="{Binding LoanDialog}">
+      <ContentControl.DataTemplates>
+        <DataTemplate DataType="vm:LoanEditorViewModel">
+          <Border Background="#73111827">
+            <Border Background="White" CornerRadius="14" MaxWidth="680" Margin="16" Padding="20" VerticalAlignment="Center"
+                    BoxShadow="0 20 50 0 #40000000">
+              <ScrollViewer MaxHeight="840">
+                <StackPanel Spacing="14">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold" Foreground="#111827" />
+                    <Button Grid.Column="1" Content="✕" Width="44" Height="44" Background="Transparent" Command="{Binding CancelCommand}"
+                            AutomationProperties.Name="{x:Static res:Strings.Modal_Close}" HotKey="Escape" />
+                  </Grid>
+
+                  <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                    <StackPanel Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.LoanEditor_Name}" />
+                      <TextBox Text="{Binding NameText}" AutomationProperties.Name="{x:Static res:Strings.LoanEditor_Name}"
+                               AttachedToVisualTree="OnFirstFieldAttached" />
+                      <TextBlock Classes="fieldError" Text="{Binding NameError}" IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Editor_Currency}" />
+                      <AutoCompleteBox Text="{Binding CurrencyText}" ItemsSource="{Binding CurrencyChoices}" FilterMode="Contains"
+                                       IsEnabled="{Binding !IsCurrencyLocked}" AutomationProperties.Name="{x:Static res:Strings.Editor_Currency}" />
+                      <TextBlock Classes="fieldError" Text="{Binding CurrencyError}" IsVisible="{Binding CurrencyError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                      <TextBlock Text="{x:Static res:Strings.CardEditor_LockedHint}" IsVisible="{Binding IsCurrencyLocked}" FontSize="12" Foreground="#4B5563" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.CardEditor_Interest}" />
+                      <TextBox Text="{Binding InterestText}" AutomationProperties.Name="{x:Static res:Strings.CardEditor_Interest}" />
+                      <TextBlock Classes="fieldError" Text="{Binding InterestError}" IsVisible="{Binding InterestError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.CardEditor_InterestPeriod}" />
+                      <ComboBox ItemsSource="{Binding InterestPeriodOptions}" SelectedItem="{Binding SelectedInterestPeriod}"
+                                HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.CardEditor_InterestPeriod}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="2" Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.LoanEditor_Original}" />
+                      <TextBox Text="{Binding OriginalText}" AutomationProperties.Name="{x:Static res:Strings.LoanEditor_Original}" />
+                      <TextBlock Classes="fieldError" Text="{Binding OriginalError}" IsVisible="{Binding OriginalError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="2" Grid.Column="1" Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.LoanEditor_Total}" />
+                      <TextBox Text="{Binding TotalText}" AutomationProperties.Name="{x:Static res:Strings.LoanEditor_Total}" />
+                      <TextBlock Classes="fieldError" Text="{Binding TotalError}" IsVisible="{Binding TotalError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="3" Grid.ColumnSpan="2" Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.DebtEditor_Note}" />
+                      <TextBox Text="{Binding NoteText}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60"
+                               AutomationProperties.Name="{x:Static res:Strings.DebtEditor_Note}" />
+                    </StackPanel>
+                  </Grid>
+
+                  <TextBlock Text="{x:Static res:Strings.LoanEditor_StateToday}" FontSize="12" FontWeight="Bold" LetterSpacing="1" Foreground="#1E3A5F" />
+                  <TextBlock Classes="caption" Text="{x:Static res:Strings.LoanEditor_StartLocked}" IsVisible="{Binding ShowsStartLocked}" TextWrapping="Wrap" />
+                  <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12" IsEnabled="{Binding IncludesStart}">
+                    <StackPanel Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.LoanEditor_Principal}" />
+                      <TextBox Text="{Binding PrincipalText}" AutomationProperties.Name="{x:Static res:Strings.LoanEditor_Principal}" />
+                      <TextBlock Classes="fieldError" Text="{Binding PrincipalError}" IsVisible="{Binding PrincipalError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.LoanEditor_Amount}" />
+                      <TextBox Text="{Binding AmountText}" AutomationProperties.Name="{x:Static res:Strings.LoanEditor_Amount}" />
+                      <TextBlock Classes="fieldError" Text="{Binding AmountError}" IsVisible="{Binding AmountError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.LoanEditor_Count}" />
+                      <TextBox Text="{Binding CountText}" AutomationProperties.Name="{x:Static res:Strings.LoanEditor_Count}" />
+                      <TextBlock Classes="fieldError" Text="{Binding CountError}" IsVisible="{Binding CountError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.LoanEditor_Frequency}" />
+                      <ComboBox ItemsSource="{Binding FrequencyOptions}" SelectedItem="{Binding SelectedFrequency}"
+                                HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.LoanEditor_Frequency}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="2" Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.LoanEditor_NextDate}" />
+                      <CalendarDatePicker SelectedDate="{Binding NextDate}" HorizontalAlignment="Stretch"
+                                          AutomationProperties.Name="{x:Static res:Strings.LoanEditor_NextDate}" />
+                      <TextBlock Classes="fieldError" Text="{Binding NextDateError}" IsVisible="{Binding NextDateError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="2" Grid.Column="1" Spacing="4" IsVisible="{Binding IsMonthly}">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.LoanEditor_PaymentDay}" />
+                      <TextBox Text="{Binding PaymentDayText}" AutomationProperties.Name="{x:Static res:Strings.LoanEditor_PaymentDay}" />
+                      <TextBlock Classes="fieldError" Text="{Binding PaymentDayError}" IsVisible="{Binding PaymentDayError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                  </Grid>
+
+                  <StackPanel Spacing="6" IsVisible="{Binding HasHistory}">
+                    <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.LoanEditor_Segments}" />
+                    <ItemsControl ItemsSource="{Binding Segments}" ItemTemplate="{StaticResource LoanHistoryRow}" />
+                    <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.LoanEditor_Principals}" />
+                    <ItemsControl ItemsSource="{Binding Principals}" ItemTemplate="{StaticResource LoanHistoryRow}" />
+                  </StackPanel>
+
+                  <TextBlock Classes="fieldError" Text="{Binding SaveError}" IsVisible="{Binding SaveError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <StackPanel VerticalAlignment="Center" Spacing="6">
+                      <Button Content="{x:Static res:Strings.LoanEditor_Delete}" Command="{Binding DeleteCommand}" IsVisible="{Binding ShowsDeleteButton}"
+                              Foreground="#B91C1C" Background="Transparent" BorderBrush="#FCA5A5" BorderThickness="1" />
+                      <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding ConfirmingDelete}">
+                        <TextBlock Text="{x:Static res:Strings.LoanEditor_DeleteConfirm}" VerticalAlignment="Center" FontSize="13" TextWrapping="Wrap" />
+                        <Button Content="{x:Static res:Strings.Editor_DeleteConfirmButton}" Command="{Binding ConfirmDeleteCommand}" Background="#B91C1C" Foreground="White" />
+                        <Button Content="{x:Static res:Strings.Editor_Keep}" Command="{Binding CancelDeleteCommand}" />
+                      </StackPanel>
+                      <TextBlock Text="{x:Static res:Strings.LoanEditor_DeleteBlocked}" IsVisible="{Binding ShowsDeleteBlocked}"
+                                 FontSize="12" Foreground="#4B5563" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+                      <Button Content="{x:Static res:Strings.Editor_Cancel}" Command="{Binding CancelCommand}" />
+                      <Button Content="{x:Static res:Strings.Editor_Save}" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}"
+                              Background="#1E3A5F" Foreground="White" FontWeight="SemiBold" IsDefault="True" />
+                    </StackPanel>
+                  </Grid>
+                </StackPanel>
+              </ScrollViewer>
+            </Border>
+          </Border>
+        </DataTemplate>
+      </ContentControl.DataTemplates>
     </ContentControl>
   </Panel>
 </UserControl>

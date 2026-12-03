@@ -1,3 +1,4 @@
+using HomeCoffer.Domain.Loans;
 using HomeCoffer.Domain.Scheduling;
 using HomeCoffer.Domain.Tracking;
 
@@ -36,4 +37,9 @@ public sealed record GroupOption(GroupId? Id, string Label, bool IsNew)
     public override string ToString() => Label;
 
     public bool SameChoice(GroupOption? other) => other is not null && other.Id == Id && other.IsNew == IsNew;
+}
+
+public sealed record LoanFrequencyOption(LoanFrequency Frequency, string Label)
+{
+    public override string ToString() => Label;
 }
