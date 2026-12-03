@@ -91,20 +91,9 @@ public sealed record Card
 
     public bool IsActiveIn(BudgetMonth month) => month >= StartMonth && (ClosedMonth is not { } closed || month <= closed);
 
-    public DateOnly DueDateIn(BudgetMonth month, PeriodCalendar calendar) => DueDate(DueDay, month, calendar);
+    public DateOnly DueDateIn(BudgetMonth month, PeriodCalendar calendar) => DueDays.In(DueDay, month, calendar);
 
     /// <summary>The budget month of the first due date on or after <paramref name="today"/>.</summary>
-    public static BudgetMonth StartMonthFor(int dueDay, DateOnly today, PeriodCalendar calendar)
-    {
-        ArgumentNullException.ThrowIfNull(calendar);
-        var month = calendar.MonthOf(today);
-        return DueDate(dueDay, month, calendar) >= today ? month : month.Next();
-    }
-
-    // Uses the item schedule rule so cards and items agree on due dates (short months, custom month start days).
-    private static DateOnly DueDate(int dueDay, BudgetMonth month, PeriodCalendar calendar) =>
-        Schedule.MonthBased(Frequency.Monthly, month, dueDay, ScheduleEnd.AfterOccurrences(1))
-            .OccurrencesIn(calendar, calendar.YearOf(month))
-            .Single()
-            .DueDate!.Value;
+    public static BudgetMonth StartMonthFor(int dueDay, DateOnly today, PeriodCalendar calendar) =>
+        DueDays.FirstMonthOnOrAfter(dueDay, today, calendar);
 }
