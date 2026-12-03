@@ -120,5 +120,29 @@ internal static class Migrations
         ALTER TABLE sub_entries_v2 RENAME TO sub_entries;
         CREATE INDEX sub_entries_by_cell ON sub_entries (line_id, month, seq);
         """,
+        """
+        CREATE TABLE personal_debts (
+            id TEXT PRIMARY KEY NOT NULL,
+            direction TEXT NOT NULL,
+            counterparty TEXT NOT NULL,
+            currency TEXT NOT NULL,
+            total TEXT NOT NULL,
+            start_remaining TEXT NOT NULL,
+            monthly_amount TEXT NULL,
+            payment_day INTEGER NULL,
+            due_date TEXT NULL,
+            interest_rate TEXT NULL,
+            interest_period TEXT NOT NULL,
+            note TEXT NULL,
+            start_month TEXT NOT NULL,
+            sort_order INTEGER NOT NULL);
+
+        CREATE TABLE debt_increases (
+            id TEXT PRIMARY KEY NOT NULL,
+            debt_id TEXT NOT NULL REFERENCES personal_debts (id) ON DELETE CASCADE,
+            date TEXT NOT NULL,
+            amount TEXT NOT NULL);
+        CREATE INDEX debt_increases_by_debt ON debt_increases (debt_id, date);
+        """,
     ];
 }
