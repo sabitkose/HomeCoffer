@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HomeCoffer.App.Formatting;
@@ -119,9 +118,9 @@ public sealed partial class CardCellDetailsViewModel : ObservableObject
     [RelayCommand]
     private void AddEntry()
     {
-        if (!decimal.TryParse(AmountInput, NumberStyles.Number, CultureInfo.CurrentCulture, out var amount) || amount == 0)
+        if (InputNumber.ParseDecimal(AmountInput, out _) is not { } amount || amount == 0)
         {
-            Error = Strings.Modal_InvalidAmount;
+            Error = InputNumber.ErrorFor(AmountInput, Strings.Modal_InvalidAmount);
             return;
         }
 

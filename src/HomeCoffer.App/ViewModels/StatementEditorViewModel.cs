@@ -110,10 +110,10 @@ public sealed partial class StatementEditorViewModel : ObservableObject
         amount = InputNumber.ParseDecimal(AmountText, out var amountBad);
         minimum = InputNumber.ParseDecimal(MinimumText, out var minimumBad);
         var errors = CardDraft.ValidateStatement(amount, minimum);
-        AmountError = amountBad ? Strings.CardEditor_NotANumber
+        AmountError = amountBad ? InputNumber.ErrorFor(AmountText, Strings.CardEditor_NotANumber)
             : string.IsNullOrEmpty(AmountText) ? null // no "required" nag before typing
             : errors.Any(e => e.Field == CardField.Statement) ? Strings.CardEditor_NotNegative : null;
-        MinimumError = minimumBad ? Strings.CardEditor_NotANumber
+        MinimumError = minimumBad ? InputNumber.ErrorFor(MinimumText, Strings.CardEditor_NotANumber)
             : errors.FirstOrDefault(e => e.Field == CardField.Minimum) is { Field: CardField.Minimum } error
                 ? error.Problem == CardProblem.AboveStatement ? Strings.CardEditor_MinimumAbove : Strings.CardEditor_Positive
                 : null;
