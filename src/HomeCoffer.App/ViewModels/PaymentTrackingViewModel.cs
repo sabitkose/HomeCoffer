@@ -6,6 +6,7 @@ using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
 using HomeCoffer.Domain.Cards;
 using HomeCoffer.Domain.Debts;
+using HomeCoffer.Domain.Loans;
 using HomeCoffer.Domain.Monetary;
 using HomeCoffer.Domain.Periods;
 using HomeCoffer.Domain.Tracking;
@@ -45,7 +46,7 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
     [ObservableProperty]
     public partial bool ShowAll { get; set; }
 
-    /// <summary>The open cell dialog: item, card or personal debt cell details.</summary>
+    /// <summary>The open cell dialog: item, card, personal debt or loan cell details.</summary>
     [ObservableProperty]
     public partial ObservableObject? Details { get; set; }
 
@@ -86,7 +87,9 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
     {
         // The month before the year is loaded too: January's card plan includes December's unpaid part.
         var records = _store.LoadRecords(SelectedYear.First.Previous(), SelectedYear.Last);
-        _grid = PaymentGrid.Build(SelectedYear, _store.LoadItems(), _store.LoadGroups(), records, Today, Calendar, ShowAll);
+        var loanSections = LoanRows.Build(SelectedYear, _store.LoadLoanStates(), Today, Calendar, ShowAll);
+        _grid = PaymentGrid.Build(SelectedYear, _store.LoadItems(), _store.LoadGroups(), records, Today, Calendar, ShowAll,
+            loanSections.InstalmentLines);
         var cardRows = CardRows.Build(SelectedYear, _store.LoadCards(), _store.LoadStatements(), records, Today, Calendar, ShowAll);
         var months = SelectedYear.Months;
 
@@ -99,6 +102,14 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
         Rows.Clear();
         AddSection(Strings.Section_Income, ItemKind.Income, _grid.IncomeRows, months);
         AddSection(Strings.Section_Expense, ItemKind.Expense, _grid.ExpenseRows, months);
+        foreach (var heading in loanSections.Headings)
+        {
+            Rows.Add(LineRowViewModel.ForLoanHeading(heading, loanSections.Headings.Count > 1, months));
+            foreach (var row in heading.Rows)
+            {
+                Rows.Add(LineRowViewModel.ForLoan(row, months, this));
+            }
+        }
         if (cardRows.Count > 0)
         {
             Rows.Add(new NoteSectionRowViewModel(Strings.Section_CardPayments, Strings.Section_NotInTotals));
@@ -109,11 +120,19 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
         }
 
         var debtSections = DebtRows.Build(SelectedYear, _store.LoadDebtStates(), Today, Calendar, ShowAll);
-        if (!debtSections.IsEmpty)
+        if (!debtSections.IsEmpty || loanSections.Movements.Count > 0)
         {
             Rows.Add(new NoteSectionRowViewModel(Strings.Section_Movements, Strings.Section_NotInTotals));
             AddDebtGroup(Strings.Section_PersonalDebtPayments, debtSections.Debts, months);
             AddDebtGroup(Strings.Section_ReceivableCollections, debtSections.Receivables, months);
+            if (loanSections.Movements.Count > 0)
+            {
+                Rows.Add(new SubheadingRowViewModel(Strings.Section_LoanMovements));
+                foreach (var row in loanSections.Movements)
+                {
+                    Rows.Add(LineRowViewModel.ForLoanMovement(row, months, this));
+                }
+            }
         }
 
         Totals.Clear();
@@ -231,6 +250,24 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
             Rebuild();
         }
     }
+
+    internal void OpenLoanDetails(LoanId loan, BudgetMonth month) =>
+        Details = new LoanCellDetailsViewModel(_store, loan, month, this);
+
+    /// <summary>Space on a planned or overdue instalment cell: pay its plan today.</summary>
+    internal void QuickRealizeLoan(LoanId loan, BudgetMonth month)
+    {
+        var state = _store.LoadLoanState(loan);
+        var cell = LoanEvaluator.Evaluate(state, LoanPlan.Instalments(state, Calendar), month, Today, Calendar);
+        if (cell.Status is CellStatus.Planned or CellStatus.Overdue && cell.Planned is { } planned)
+        {
+            _store.AddEntry(loan, month, planned, Today);
+            Rebuild();
+        }
+    }
+
+    internal void OpenLoanMovementDetails(LoanId loan, BudgetMonth month) =>
+        Details = new LoanMovementDetailsViewModel(_store, loan, month, this);
 
     /// <summary>Leaves for the Debts screen (closing any open cell dialog).</summary>
     internal void ShowDebts()

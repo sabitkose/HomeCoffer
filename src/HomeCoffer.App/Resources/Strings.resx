@@ -233,4 +233,17 @@
   <data name="Debt_IncreaseDebtLabel" xml:space="preserve"><value>Add to the debt to {0}</value></data>
   <data name="Debt_IncreaseReceivableLabel" xml:space="preserve"><value>Add to the receivable from {0}</value></data>
   <data name="PaymentEditor_Month" xml:space="preserve"><value>Recorded in {0}.</value></data>
+  <data name="Section_Loans" xml:space="preserve"><value>Loans</value></data>
+  <data name="Section_LoansIn" xml:space="preserve"><value>Loans ({0})</value></data>
+  <data name="Section_LoanMovements" xml:space="preserve"><value>Loan prepayments and payoffs</value></data>
+  <data name="Loan_RowSubtitle" xml:space="preserve"><value>Principal {0}</value></data>
+  <data name="Row_OpenLoan" xml:space="preserve"><value>Open {0} on the Debts screen</value></data>
+  <data name="Loan_PrincipalUpdated" xml:space="preserve"><value>{0} · updated {1}</value></data>
+  <data name="Modal_CurrentPrincipal" xml:space="preserve"><value>Current remaining principal (optional)</value></data>
+  <data name="Modal_Principal" xml:space="preserve"><value>Remaining principal</value></data>
+  <data name="Loan_PaymentPrepayment" xml:space="preserve"><value>Prepayment</value></data>
+  <data name="Loan_PaymentPayoff" xml:space="preserve"><value>Payoff</value></data>
+  <data name="Loan_UndoPaymentLabel" xml:space="preserve"><value>Undo the {0} of {1}</value></data>
+  <data name="Modal_NoPayments" xml:space="preserve"><value>No prepayment or payoff in this month.</value></data>
+  <data name="Modal_Total" xml:space="preserve"><value>Total</value></data>
 </root>

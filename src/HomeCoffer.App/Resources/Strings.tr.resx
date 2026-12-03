@@ -233,4 +233,17 @@
   <data name="Debt_IncreaseDebtLabel" xml:space="preserve"><value>Borcu artır: {0}</value></data>
   <data name="Debt_IncreaseReceivableLabel" xml:space="preserve"><value>Alacağı artır: {0}</value></data>
   <data name="PaymentEditor_Month" xml:space="preserve"><value>{0} ayına yazılır.</value></data>
+  <data name="Section_Loans" xml:space="preserve"><value>Krediler</value></data>
+  <data name="Section_LoansIn" xml:space="preserve"><value>Krediler ({0})</value></data>
+  <data name="Section_LoanMovements" xml:space="preserve"><value>Kredi ara ödemeleri ve kapamaları</value></data>
+  <data name="Loan_RowSubtitle" xml:space="preserve"><value>Kalan anapara {0}</value></data>
+  <data name="Row_OpenLoan" xml:space="preserve"><value>{0} kredisini Borçlar ekranında aç</value></data>
+  <data name="Loan_PrincipalUpdated" xml:space="preserve"><value>{0} · {1} tarihinde güncellendi</value></data>
+  <data name="Modal_CurrentPrincipal" xml:space="preserve"><value>Güncel kalan anapara (isteğe bağlı)</value></data>
+  <data name="Modal_Principal" xml:space="preserve"><value>Kalan anapara</value></data>
+  <data name="Loan_PaymentPrepayment" xml:space="preserve"><value>Ara ödeme</value></data>
+  <data name="Loan_PaymentPayoff" xml:space="preserve"><value>Erken kapama</value></data>
+  <data name="Loan_UndoPaymentLabel" xml:space="preserve"><value>{1} tutarındaki {0} işlemini geri al</value></data>
+  <data name="Modal_NoPayments" xml:space="preserve"><value>Bu ay ara ödeme veya kapama yok.</value></data>
+  <data name="Modal_Total" xml:space="preserve"><value>Toplam</value></data>
 </root>

@@ -1,5 +1,6 @@
 using System.Globalization;
 using HomeCoffer.App.Resources;
+using HomeCoffer.Domain.Loans;
 using HomeCoffer.Domain.Monetary;
 using HomeCoffer.Domain.Periods;
 using HomeCoffer.Domain.Scheduling;
@@ -32,6 +33,13 @@ public static class DisplayText
         CellStatus.Overdue => Strings.Status_Overdue,
         CellStatus.Realized => Strings.Status_Realized,
         _ => Strings.Status_Empty,
+    };
+
+    public static string LoanFrequency(LoanFrequency frequency) => frequency switch
+    {
+        Domain.Loans.LoanFrequency.Weekly => Strings.Frequency_Weekly,
+        Domain.Loans.LoanFrequency.Biweekly => Strings.Frequency_Biweekly,
+        _ => Strings.Frequency_Monthly,
     };
 
     public static string Frequency(Frequency frequency) => frequency switch

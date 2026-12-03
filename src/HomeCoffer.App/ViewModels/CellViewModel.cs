@@ -3,6 +3,7 @@ using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
 using HomeCoffer.Domain.Cards;
 using HomeCoffer.Domain.Debts;
+using HomeCoffer.Domain.Loans;
 using HomeCoffer.Domain.Periods;
 using HomeCoffer.Domain.Tracking;
 
@@ -69,6 +70,41 @@ public sealed class CellViewModel
         {
             OpenCommand = interactive ? new RelayCommand(() => screen.OpenCardDetails(card.Id, month)) : null,
             QuickRealizeCommand = interactive ? new RelayCommand(() => screen.QuickRealizeCard(card.Id, month)) : null,
+        };
+    }
+
+    /// <summary>An instalment cell: an instalment can be entered in any month, so every cell opens its dialog.</summary>
+    public static CellViewModel ForLoan(Loan loan, BudgetMonth month, CellView cell, PaymentTrackingViewModel screen)
+    {
+        ArgumentNullException.ThrowIfNull(loan);
+        ArgumentNullException.ThrowIfNull(cell);
+        var shown = cell.Actual ?? cell.Planned;
+        var text = shown is { } amount ? DisplayText.Amount(amount) : "";
+        var spoken = shown is { } value ? DisplayText.AmountWithCurrency(value) : "";
+        var name = DisplayText.Format(Strings.Cell_Automation, loan.Name, DisplayText.MonthLong(month), DisplayText.Status(cell.Status), spoken);
+        if (cell.AdverseDeviation)
+        {
+            name += ", " + Strings.Cell_AutomationAdverse;
+        }
+
+        return new CellViewModel(text, cell.Status, cell.AdverseDeviation, name)
+        {
+            OpenCommand = new RelayCommand(() => screen.OpenLoanDetails(loan.Id, month)),
+            QuickRealizeCommand = new RelayCommand(() => screen.QuickRealizeLoan(loan.Id, month)),
+        };
+    }
+
+    /// <summary>A movements cell: opens its dialog only when the month has a payment; Space does nothing.</summary>
+    public static CellViewModel ForLoanMovement(Loan loan, BudgetMonth month, LoanMovementCell cell, PaymentTrackingViewModel screen)
+    {
+        ArgumentNullException.ThrowIfNull(loan);
+        ArgumentNullException.ThrowIfNull(cell);
+        var realized = cell.Status == CellStatus.Realized;
+        var name = DisplayText.Format(Strings.Cell_Automation, loan.Name, DisplayText.MonthLong(month), DisplayText.Status(cell.Status),
+            realized ? DisplayText.AmountWithCurrency(cell.Total) : "");
+        return new CellViewModel(realized ? DisplayText.Amount(cell.Total) : "", cell.Status, adverse: false, name)
+        {
+            OpenCommand = realized ? new RelayCommand(() => screen.OpenLoanMovementDetails(loan.Id, month)) : null,
         };
     }
 
