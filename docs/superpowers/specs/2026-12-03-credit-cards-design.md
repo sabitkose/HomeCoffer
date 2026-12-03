@@ -1,6 +1,6 @@
 # Credit cards and the CARD PAYMENTS section — design
 
-Date: 2026-12-03 · Status: approved in conversation, pending written review
+Date: 2026-12-03 · Status: approved; aligned with the implementation plan
 
 ## Goal
 
@@ -95,23 +95,24 @@ the month's single occurrence. Differences from items:
 
 - `LineId` — the identity of a grid line that owns cells: wraps a `Guid`. `ItemId` and the new `CardId` convert to
   it. `CellRecord` is keyed by `LineId` instead of `ItemId` (mechanical rename; item behaviour unchanged).
-- `CellEvaluator` is split into a shared core that takes the month's plan, occurrences, record, today, calendar and
-  a deviation rule, and two thin callers: the existing item evaluation (unchanged results) and card evaluation.
+- `CardEvaluator` evaluates card cells with the same status rules as items (it repeats the two-line overdue rule
+  rather than splitting `CellEvaluator`). `CardCell` is its own record.
 - New in `HomeCoffer.Domain/Cards/`:
   - `Card` (record; fields above), `CardId`, `Statement`.
   - `CardDraft` — validation of the card dialog, like `ItemDraft`.
   - `CardPlan` — the monthly plan rule (statement / estimate / carry-over, start and closed bounds) and the
     preselected statement month.
-  - `CardCellView` — `CellView` plus `CarryOver`, `Minimum`, `BelowMinimum`.
-- `PaymentGrid.Build` takes cards, statements and their records too, and exposes `CardRows`. `MonthTotals` is fed
-  item cells only (unchanged).
+  - `CardCell` — status, plan, actual, deviation plus `CarryOver`, `Minimum`, `BelowMinimum`.
+- `CardRows.Build` builds the CARD PAYMENTS rows next to the unchanged `PaymentGrid`; the grid's records are loaded
+  from the month before the year so January sees December's carry-over. `MonthTotals` is fed item cells only
+  (unchanged).
 
 ### Storage (`HomeCoffer.Data`) — schema version 2
 
 Migration 2, in one transaction:
 
 - `cards (id, name, currency, due_day, estimated_statement, closing_day NULL, credit_limit NULL,
-  future_instalments NULL, interest_rate NULL, interest_period NULL, start_month, closed_month NULL, sort_order)`
+  future_installments NULL, interest_rate NULL, interest_period, start_month, closed_month NULL, sort_order)`
 - `card_statements (card_id REFERENCES cards, month, amount, minimum NULL, PRIMARY KEY (card_id, month))`
 - `cell_records` and `sub_entries` are rebuilt with `line_id` instead of `item_id` and without the foreign key to
   `items` (SQLite cannot drop a foreign key in place): create the new tables, copy every row unchanged, drop the
@@ -120,7 +121,7 @@ Migration 2, in one transaction:
 `BudgetStore` additions: `LoadCards()`, `LoadStatements(...)`, `AddCard(Card, Statement)`, `UpdateCard`,
 `CloseCard(CardId, BudgetMonth)`, `DeleteCard` (refused when it has a realized cell), `SetStatement`,
 `HasRealizedCells(LineId)`. Realization writes (`AddEntry`, `UndoRealization`) take a `LineId`. Each write is one
-transaction with one change-log row: `CardAdded`, `CardUpdated`, `CardClosed`, `CardDeleted`, `StatementSet`
+transaction with one change-log row: `CardAdded`, `CardChanged`, `CardClosed`, `CardDeleted`, `StatementSet`
 (existing kinds keep their names; their payloads keep `itemId` for items, cards use `cardId`).
 
 ### App (`HomeCoffer.App`)
@@ -129,8 +130,8 @@ transaction with one change-log row: `CardAdded`, `CardUpdated`, `CardClosed`, `
 - `DebtsViewModel` / `DebtsView`: header with "+ Add card", one box per open card showing name and interest rate,
   current statement, minimum, due date, future instalments, estimated statement, limit with usage
   (= (current statement + future instalments) / limit, only when a limit exists), the carry-over warning
-  ("X of the April statement was not paid and carried over."), and actions Update statement · Edit ·
-  Close card / Delete.
+  ("X of the April statement was not paid and carried over."), and actions Update statement · Edit on the card box;
+  Close card / Delete in the card dialog.
 - `CardEditorViewModel` (add/edit dialog) and `StatementEditorViewModel` (amount, minimum, month), overlay
   dialogs like the item editor: Esc cancels, Enter saves, Turkish decimal comma accepted, errors under fields.
 - `PaymentTrackingViewModel` shows CARD PAYMENTS after EXPENSES on a grey background, with a heading note that it
@@ -138,7 +139,7 @@ transaction with one change-log row: `CardAdded`, `CardUpdated`, `CardClosed`, `
   "A card payment is not an expense…", the carry-over note, "The unpaid part carries over on the card" for a
   partial payment, the red below-minimum warning, and "Open on the Debts screen". Clicking a card row header goes
   to the Debts screen (cards are not edited with the item editor).
-- `DemoData` seeds one card ("Garanti Bonus") only into an empty database. Existing databases are migrated, never
+- `DemoData` seeds one card ("Credit card" / "Kredi kartı") only into an empty database. Existing databases are migrated, never
   reset.
 - All new strings in `Strings.resx` and `Strings.tr.resx`.
 
