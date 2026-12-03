@@ -181,4 +181,13 @@
   <data name="Nav_Screens" xml:space="preserve"><value>Screens</value></data>
   <data name="Nav_PaymentTracking" xml:space="preserve"><value>Payment tracking</value></data>
   <data name="Nav_Debts" xml:space="preserve"><value>Debts</value></data>
+  <data name="Section_Movements" xml:space="preserve"><value>ASSET, DEBT AND RECEIVABLE MOVEMENTS</value></data>
+  <data name="Section_PersonalDebtPayments" xml:space="preserve"><value>Personal debt payments</value></data>
+  <data name="Section_ReceivableCollections" xml:space="preserve"><value>Receivable collections</value></data>
+  <data name="Debt_RowSubtitle" xml:space="preserve"><value>{0} left</value></data>
+  <data name="Debt_AboveLeft" xml:space="preserve"><value>{0} left; more cannot be entered.</value></data>
+  <data name="Modal_DebtExcluded" xml:space="preserve"><value>Paying back a debt is not an expense: the borrowed money was never counted as income. Not included in the totals.</value></data>
+  <data name="Modal_ReceivableExcluded" xml:space="preserve"><value>Collecting a receivable is not income: the lent money was never counted as an expense. Not included in the totals.</value></data>
+  <data name="Modal_Left" xml:space="preserve"><value>Left</value></data>
+  <data name="Modal_DebtUnpaidStays" xml:space="preserve"><value>The rest stays in what is left; the plan runs longer.</value></data>
 </root>

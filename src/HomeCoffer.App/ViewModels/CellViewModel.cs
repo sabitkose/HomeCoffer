@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.Input;
 using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
 using HomeCoffer.Domain.Cards;
+using HomeCoffer.Domain.Debts;
 using HomeCoffer.Domain.Periods;
 using HomeCoffer.Domain.Tracking;
 
@@ -68,6 +69,25 @@ public sealed class CellViewModel
         {
             OpenCommand = interactive ? new RelayCommand(() => screen.OpenCardDetails(card.Id, month)) : null,
             QuickRealizeCommand = interactive ? new RelayCommand(() => screen.QuickRealizeCard(card.Id, month)) : null,
+        };
+    }
+
+    /// <summary>A payment can be entered in any month, so every debt cell opens its dialog.</summary>
+    public static CellViewModel ForDebt(PersonalDebt debt, BudgetMonth month, DebtCell cell, PaymentTrackingViewModel screen)
+    {
+        var shown = cell.Actual ?? cell.Planned;
+        var text = shown is { } amount ? DisplayText.Amount(amount) : "";
+        var spoken = shown is { } value ? DisplayText.AmountWithCurrency(value) : "";
+        var name = DisplayText.Format(Strings.Cell_Automation, debt.Counterparty, DisplayText.MonthLong(month), DisplayText.Status(cell.Status), spoken);
+        if (cell.AdverseDeviation)
+        {
+            name += ", " + Strings.Cell_AutomationAdverse;
+        }
+
+        return new CellViewModel(text, cell.Status, cell.AdverseDeviation, name)
+        {
+            OpenCommand = new RelayCommand(() => screen.OpenDebtDetails(debt.Id, month)),
+            QuickRealizeCommand = new RelayCommand(() => screen.QuickRealizeDebt(debt.Id, month)),
         };
     }
 
