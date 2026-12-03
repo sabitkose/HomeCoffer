@@ -190,4 +190,37 @@
   <data name="Modal_ReceivableExcluded" xml:space="preserve"><value>Alacak tahsilatı gelir sayılmaz: verilen para gider sayılmamıştı. Toplamlara katılmaz.</value></data>
   <data name="Modal_Left" xml:space="preserve"><value>Kalan</value></data>
   <data name="Modal_DebtUnpaidStays" xml:space="preserve"><value>Kalan kısım borçta durur; plan uzar.</value></data>
+  <data name="Debts_PersonalDebtsSection" xml:space="preserve"><value>KİŞİSEL BORÇLAR</value></data>
+  <data name="Debts_ReceivablesSection" xml:space="preserve"><value>ALACAKLAR</value></data>
+  <data name="Debts_AddDebt" xml:space="preserve"><value>+ Kişisel borç ekle</value></data>
+  <data name="Debts_AddReceivable" xml:space="preserve"><value>+ Alacak ekle</value></data>
+  <data name="Debts_NoPersonalDebts" xml:space="preserve"><value>Kişisel borç yok.</value></data>
+  <data name="Debts_NoReceivables" xml:space="preserve"><value>Alacak yok.</value></data>
+  <data name="Debt_LeftOfTotal" xml:space="preserve"><value>{1} içinden {0} kaldı</value></data>
+  <data name="Debt_PlanMonthly" xml:space="preserve"><value>Aylık {0} · sıradaki {1}</value></data>
+  <data name="Debt_DueOn" xml:space="preserve"><value>Vade {0}</value></data>
+  <data name="Debt_Overdue" xml:space="preserve"><value>{0} gecikmiş</value></data>
+  <data name="DebtEditor_TitleNewDebt" xml:space="preserve"><value>Yeni kişisel borç</value></data>
+  <data name="DebtEditor_TitleNewReceivable" xml:space="preserve"><value>Yeni alacak</value></data>
+  <data name="DebtEditor_TitleEditDebt" xml:space="preserve"><value>Kişisel borcu düzenle</value></data>
+  <data name="DebtEditor_TitleEditReceivable" xml:space="preserve"><value>Alacağı düzenle</value></data>
+  <data name="DebtEditor_PersonDebt" xml:space="preserve"><value>Kime</value></data>
+  <data name="DebtEditor_PersonReceivable" xml:space="preserve"><value>Kimden</value></data>
+  <data name="DebtEditor_Total" xml:space="preserve"><value>Toplam tutar</value></data>
+  <data name="DebtEditor_StartRemaining" xml:space="preserve"><value>Bugün kalan (isteğe bağlı)</value></data>
+  <data name="DebtEditor_SameAsTotal" xml:space="preserve"><value>Toplamla aynı</value></data>
+  <data name="DebtEditor_Monthly" xml:space="preserve"><value>Aylık ödeme (isteğe bağlı)</value></data>
+  <data name="DebtEditor_PaymentDay" xml:space="preserve"><value>Ödeme günü (1–31)</value></data>
+  <data name="DebtEditor_DueDate" xml:space="preserve"><value>Vade tarihi (isteğe bağlı)</value></data>
+  <data name="DebtEditor_Note" xml:space="preserve"><value>Not (isteğe bağlı)</value></data>
+  <data name="DebtEditor_Increases" xml:space="preserve"><value>Artışlar</value></data>
+  <data name="DebtEditor_DeleteIncrease" xml:space="preserve"><value>Sil</value></data>
+  <data name="DebtEditor_DeleteIncreaseLabel" xml:space="preserve"><value>{0} artışını sil</value></data>
+  <data name="DebtEditor_PersonRequired" xml:space="preserve"><value>Bir isim girin.</value></data>
+  <data name="DebtEditor_AboveTotal" xml:space="preserve"><value>Toplamdan fazla olamaz.</value></data>
+  <data name="DebtEditor_BelowPaid" xml:space="preserve"><value>{0} zaten ödendi; en az bu kadar girin.</value></data>
+  <data name="DebtEditor_IncreasePaid" xml:space="preserve"><value>Bu artış zaten ödendi; silinemez.</value></data>
+  <data name="DebtEditor_Delete" xml:space="preserve"><value>Sil</value></data>
+  <data name="DebtEditor_DeleteConfirm" xml:space="preserve"><value>Bu kayıt ve artışları silinsin mi?</value></data>
+  <data name="DebtEditor_DeleteBlocked" xml:space="preserve"><value>Kayıtlı ödemeleri olduğu için silinemez.</value></data>
 </root>
