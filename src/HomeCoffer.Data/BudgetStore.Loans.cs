@@ -3,6 +3,7 @@ using System.Text.Json;
 using HomeCoffer.Domain.Cards;
 using HomeCoffer.Domain.Loans;
 using HomeCoffer.Domain.Monetary;
+using HomeCoffer.Domain.Periods;
 using Microsoft.Data.Sqlite;
 
 namespace HomeCoffer.Data;
@@ -160,6 +161,232 @@ public sealed partial class BudgetStore
             command.ExecuteNonQuery();
         });
     }
+
+    private DateOnly Today => DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
+
+    /// <exception cref="ArgumentException">Not a manual or instalment record, or not in the loan's currency.</exception>
+    /// <exception cref="KeyNotFoundException">No loan has this id.</exception>
+    public void SetPrincipal(PrincipalRecord record)
+    {
+        ArgumentNullException.ThrowIfNull(record);
+        var loan = LoadLoan(record.Loan);
+        if (!record.IsDeletable || record.Payment is not null || record.Amount.Currency != loan.Currency)
+        {
+            throw new ArgumentException($"A principal update of '{loan.Name}' is a manual or instalment record in {loan.Currency}.", nameof(record));
+        }
+
+        Write("LoanPrincipalSet", Payload.Write(w => WritePrincipal(w, record)), transaction => InsertPrincipal(transaction, record));
+    }
+
+    /// <exception cref="KeyNotFoundException">No principal record has this id.</exception>
+    /// <exception cref="InvalidOperationException">The record is the initial one or belongs to a payment.</exception>
+    public void DeletePrincipal(Guid id)
+    {
+        var record = FindLoanRow(PrincipalQuery, "p.id", id, ReadPrincipal) ?? throw new KeyNotFoundException($"No principal record with id {id}.");
+        if (!record.IsDeletable)
+        {
+            throw new InvalidOperationException("Only manual and instalment principal updates can be deleted.");
+        }
+
+        var payload = Payload.Write(w =>
+        {
+            w.WriteString("id", Codec.Id(id));
+            w.WriteString("loanId", Codec.Id(record.Loan.Value));
+        });
+        Write("LoanPrincipalDeleted", payload, transaction =>
+        {
+            using var command = _database.Command("DELETE FROM loan_principals WHERE id = $id;", transaction);
+            Add(command, "$id", Codec.Id(id));
+            command.ExecuteNonQuery();
+        });
+    }
+
+    /// <exception cref="ArgumentException">Not a change segment, or not in the loan's currency.</exception>
+    /// <exception cref="InvalidOperationException">The loan is closed, or the segment does not start at a changeable instalment.</exception>
+    public void ChangeInstalment(PlanSegment segment)
+    {
+        ArgumentNullException.ThrowIfNull(segment);
+        var state = LoadLoanState(segment.Loan);
+        if (segment.Source != SegmentSource.Change || segment.Payment is not null || segment.Amount.Currency != state.Loan.Currency)
+        {
+            throw new ArgumentException($"A plan change of '{state.Loan.Name}' is a change segment in {state.Loan.Currency}.", nameof(segment));
+        }
+
+        var instalments = LoanPlan.Instalments(state, Calendar);
+        if (LoanPlan.IsClosed(state, instalments))
+        {
+            throw new InvalidOperationException($"'{state.Loan.Name}' is closed.");
+        }
+
+        if (!LoanPlan.ChangeableFrom(state, instalments, Today).Any(i => i.Date == segment.Start))
+        {
+            throw new InvalidOperationException("A plan change starts at a future, unpaid instalment not before the latest change.");
+        }
+
+        Write("LoanPlanChanged", Payload.Write(w => WriteSegment(w, segment)), transaction => InsertSegment(transaction, segment));
+    }
+
+    /// <exception cref="KeyNotFoundException">No segment has this id.</exception>
+    /// <exception cref="InvalidOperationException">The segment is not the latest one, or not a plan change.</exception>
+    public void DeletePlanChange(Guid segmentId)
+    {
+        var segment = FindLoanRow(SegmentQuery, "s.id", segmentId, ReadSegment) ?? throw new KeyNotFoundException($"No plan segment with id {segmentId}.");
+        var state = LoadLoanState(segment.Loan);
+        if (segment.Source != SegmentSource.Change || state.Segments[^1].Id != segmentId)
+        {
+            throw new InvalidOperationException("Only the latest plan change can be deleted.");
+        }
+
+        var payload = Payload.Write(w =>
+        {
+            w.WriteString("id", Codec.Id(segmentId));
+            w.WriteString("loanId", Codec.Id(segment.Loan.Value));
+        });
+        Write("LoanPlanChangeDeleted", payload, transaction =>
+        {
+            using var command = _database.Command("DELETE FROM loan_segments WHERE id = $id;", transaction);
+            Add(command, "$id", Codec.Id(segmentId));
+            command.ExecuteNonQuery();
+        });
+    }
+
+    /// <exception cref="ArgumentException">The parts do not belong together, or are not in the loan's currency.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The loan is closed, the amount pays it off, or the new segment starts before the latest one.
+    /// </exception>
+    public void Prepay(Prepayment prepayment)
+    {
+        ArgumentNullException.ThrowIfNull(prepayment);
+        var (payment, principal, segment) = (prepayment.Payment, prepayment.Principal, prepayment.Segment);
+        var state = LoadLoanState(payment.Loan);
+        var currency = state.Loan.Currency;
+        if (payment.Kind != LoanPaymentKind.Prepayment || principal.Source != PrincipalSource.Prepayment || principal.Payment != payment.Id
+            || principal.Loan != payment.Loan || payment.Amount.Currency != currency || principal.Amount.Currency != currency
+            || (segment is not null && (segment.Source != SegmentSource.Prepayment || segment.Payment != payment.Id
+                || segment.Loan != payment.Loan || segment.Amount.Currency != currency)))
+        {
+            throw new ArgumentException("The payment, its principal record and its segment must belong together.", nameof(prepayment));
+        }
+
+        if (LoanPlan.IsClosed(state, LoanPlan.Instalments(state, Calendar)))
+        {
+            throw new InvalidOperationException($"'{state.Loan.Name}' is closed.");
+        }
+
+        if (payment.Amount >= state.LatestPrincipal.Amount)
+        {
+            throw new InvalidOperationException("This amount pays off the loan; use Pay off the loan.");
+        }
+
+        if (segment is not null && segment.Start < state.Segments[^1].Start)
+        {
+            throw new InvalidOperationException("A later plan change exists; delete it first.");
+        }
+
+        Write("LoanPaymentAdded", PaymentPayload(payment, principal, segment), transaction =>
+        {
+            InsertLoanPayment(transaction, payment);
+            InsertPrincipal(transaction, principal);
+            if (segment is not null)
+            {
+                InsertSegment(transaction, segment);
+            }
+        });
+    }
+
+    /// <summary>Records an early payoff with a zero principal record; the plan stops after its date.</summary>
+    /// <exception cref="ArgumentException">Not a payoff, or not in the loan's currency.</exception>
+    /// <exception cref="InvalidOperationException">The loan is already closed.</exception>
+    public void PayOff(LoanPayment payment)
+    {
+        ArgumentNullException.ThrowIfNull(payment);
+        var state = LoadLoanState(payment.Loan);
+        if (payment.Kind != LoanPaymentKind.Payoff || payment.Amount.Currency != state.Loan.Currency)
+        {
+            throw new ArgumentException($"A payoff of '{state.Loan.Name}' is in {state.Loan.Currency}.", nameof(payment));
+        }
+
+        if (LoanPlan.IsClosed(state, LoanPlan.Instalments(state, Calendar)))
+        {
+            throw new InvalidOperationException($"'{state.Loan.Name}' is closed.");
+        }
+
+        var principal = new PrincipalRecord(Guid.NewGuid(), payment.Loan, payment.Date, Money.Zero(state.Loan.Currency), PrincipalSource.Payoff)
+        {
+            Payment = payment.Id,
+        };
+        Write("LoanPaymentAdded", PaymentPayload(payment, principal, null), transaction =>
+        {
+            InsertLoanPayment(transaction, payment);
+            InsertPrincipal(transaction, principal);
+        });
+    }
+
+    /// <summary>Deletes a prepayment or payoff with its segment and principal record.</summary>
+    /// <exception cref="KeyNotFoundException">No loan payment has this id.</exception>
+    public void UndoLoanPayment(Guid paymentId)
+    {
+        var payment = FindLoanRow(LoanPaymentQuery, "p.id", paymentId, ReadLoanPayment)
+            ?? throw new KeyNotFoundException($"No loan payment with id {paymentId}.");
+        var payload = Payload.Write(w =>
+        {
+            w.WriteString("id", Codec.Id(paymentId));
+            w.WriteString("loanId", Codec.Id(payment.Loan.Value));
+            w.WriteString("kind", payment.Kind.ToString());
+        });
+        Write("LoanPaymentUndone", payload, transaction =>
+        {
+            using var command = _database.Command("DELETE FROM loan_payments WHERE id = $id;", transaction); // segment and principal cascade
+            Add(command, "$id", Codec.Id(paymentId));
+            command.ExecuteNonQuery();
+        });
+    }
+
+    /// <summary>The current plan of a month of the loan, as the first instalment entry freezes it.</summary>
+    private Money? LoanPlanOf(LoanId id, BudgetMonth month)
+    {
+        var state = LoadLoanState(id);
+        return LoanPlan.PlanOf(LoanPlan.Instalments(state, Calendar), month, state.Loan.Currency);
+    }
+
+    private T? FindLoanRow<T>(string query, string idColumn, Guid id, Func<SqliteDataReader, T> read)
+        where T : class
+    {
+        using var command = _database.Command($"{query} WHERE {idColumn} = $id;");
+        Add(command, "$id", Codec.Id(id));
+        using var reader = command.ExecuteReader();
+        return reader.Read() ? read(reader) : null;
+    }
+
+    private void InsertLoanPayment(SqliteTransaction transaction, LoanPayment payment)
+    {
+        using var command = _database.Command(
+            "INSERT INTO loan_payments (id, loan_id, kind, date, amount) VALUES ($id, $loan, $kind, $date, $amount);", transaction);
+        Add(command, "$id", Codec.Id(payment.Id));
+        Add(command, "$loan", Codec.Id(payment.Loan.Value));
+        Add(command, "$kind", payment.Kind.ToString());
+        Add(command, "$date", Codec.Date(payment.Date));
+        Add(command, "$amount", Codec.Amount(payment.Amount.Amount));
+        command.ExecuteNonQuery();
+    }
+
+    private static string PaymentPayload(LoanPayment payment, PrincipalRecord principal, PlanSegment? segment) => Payload.Write(w =>
+    {
+        w.WriteString("id", Codec.Id(payment.Id));
+        w.WriteString("loanId", Codec.Id(payment.Loan.Value));
+        w.WriteString("kind", payment.Kind.ToString());
+        w.WriteString("date", Codec.Date(payment.Date));
+        w.WriteString("amount", Codec.Amount(payment.Amount.Amount));
+        w.WriteStartObject("principal");
+        WritePrincipal(w, principal);
+        w.WriteEndObject();
+        if (segment is not null)
+        {
+            w.WriteStartObject("segment");
+            WriteSegment(w, segment);
+            w.WriteEndObject();
+        }
+    });
 
     private Loan? FindLoan(Guid id)
     {
