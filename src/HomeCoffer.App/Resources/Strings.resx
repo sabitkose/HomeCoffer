@@ -284,4 +284,23 @@
   <data name="PrepaymentEditor_PaysOff" xml:space="preserve"><value>This amount pays off the loan; use Pay off the loan.</value></data>
   <data name="PrepaymentEditor_ChangeLater" xml:space="preserve"><value>A later instalment change exists; delete it first.</value></data>
   <data name="PlanChangeEditor_NotChangeable" xml:space="preserve"><value>Choose a future, unpaid instalment.</value></data>
+  <data name="Loan_UpdatePrincipal" xml:space="preserve"><value>Update principal</value></data>
+  <data name="Loan_Prepay" xml:space="preserve"><value>Prepay</value></data>
+  <data name="Loan_ChangeInstalment" xml:space="preserve"><value>Change instalment</value></data>
+  <data name="Loan_PayOff" xml:space="preserve"><value>Pay off the loan</value></data>
+  <data name="Loan_ActionLabel" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="PrincipalEditor_Title" xml:space="preserve"><value>Update principal · {0}</value></data>
+  <data name="PrepaymentEditor_Title" xml:space="preserve"><value>Prepay · {0}</value></data>
+  <data name="PrepaymentEditor_Shorten" xml:space="preserve"><value>Shorten the term</value></data>
+  <data name="PrepaymentEditor_Lower" xml:space="preserve"><value>Lower the instalment</value></data>
+  <data name="PrepaymentEditor_NewCount" xml:space="preserve"><value>Remaining instalments after the payment</value></data>
+  <data name="PrepaymentEditor_NewAmount" xml:space="preserve"><value>New instalment</value></data>
+  <data name="PrepaymentEditor_NewPrincipal" xml:space="preserve"><value>Principal after the payment</value></data>
+  <data name="PrepaymentEditor_FromInstalment" xml:space="preserve"><value>The new plan starts with the instalment of {0}.</value></data>
+  <data name="PlanChangeEditor_Title" xml:space="preserve"><value>Change instalment · {0}</value></data>
+  <data name="PlanChangeEditor_From" xml:space="preserve"><value>From instalment</value></data>
+  <data name="PlanChangeEditor_Count" xml:space="preserve"><value>Remaining instalments (optional)</value></data>
+  <data name="PlanChangeEditor_None" xml:space="preserve"><value>There is no future instalment to change.</value></data>
+  <data name="PayoffEditor_Title" xml:space="preserve"><value>Pay off · {0}</value></data>
+  <data name="PayoffEditor_Hint" xml:space="preserve"><value>The plan stops after this date and the loan closes.</value></data>
 </root>

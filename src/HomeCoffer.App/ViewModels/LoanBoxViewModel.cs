@@ -40,6 +40,14 @@ public sealed class LoanBoxViewModel
         Note = loan.Note;
         EditCommand = new RelayCommand(() => screen.EditLoan(loan.Id));
         EditLabel = DisplayText.Format(Strings.Card_EditLabel, loan.Name);
+        UpdatePrincipalCommand = new RelayCommand(() => screen.UpdatePrincipal(loan.Id));
+        PrepayCommand = new RelayCommand(() => screen.Prepay(loan.Id));
+        ChangeInstalmentCommand = new RelayCommand(() => screen.ChangeInstalment(loan.Id));
+        PayOffCommand = new RelayCommand(() => screen.PayOff(loan.Id));
+        UpdatePrincipalLabel = DisplayText.Format(Strings.Loan_ActionLabel, Strings.Loan_UpdatePrincipal, loan.Name);
+        PrepayLabel = DisplayText.Format(Strings.Loan_ActionLabel, Strings.Loan_Prepay, loan.Name);
+        ChangeInstalmentLabel = DisplayText.Format(Strings.Loan_ActionLabel, Strings.Loan_ChangeInstalment, loan.Name);
+        PayOffLabel = DisplayText.Format(Strings.Loan_ActionLabel, Strings.Loan_PayOff, loan.Name);
     }
 
     public LoanId Id { get; }
@@ -70,6 +78,22 @@ public sealed class LoanBoxViewModel
     public IRelayCommand EditCommand { get; }
 
     public string EditLabel { get; }
+
+    public IRelayCommand UpdatePrincipalCommand { get; }
+
+    public IRelayCommand PrepayCommand { get; }
+
+    public IRelayCommand ChangeInstalmentCommand { get; }
+
+    public IRelayCommand PayOffCommand { get; }
+
+    public string UpdatePrincipalLabel { get; }
+
+    public string PrepayLabel { get; }
+
+    public string ChangeInstalmentLabel { get; }
+
+    public string PayOffLabel { get; }
 }
 
 /// <summary>One closed loan in the collapsed "Closed loans" list: when and how it closed; opens the edit dialog only.</summary>

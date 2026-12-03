@@ -142,6 +142,14 @@ public sealed partial class DebtsViewModel : ObservableObject
 
     internal void EditLoan(LoanId loan) => LoanDialog = LoanEditorViewModel.ForExisting(_store, this, loan);
 
+    internal void UpdatePrincipal(LoanId loan) => LoanDialog = new PrincipalEditorViewModel(_store, this, loan);
+
+    internal void Prepay(LoanId loan) => LoanDialog = new PrepaymentEditorViewModel(_store, this, loan);
+
+    internal void ChangeInstalment(LoanId loan) => LoanDialog = new PlanChangeEditorViewModel(_store, this, loan);
+
+    internal void PayOff(LoanId loan) => LoanDialog = new PayoffEditorViewModel(_store, this, loan);
+
     internal void CloseLoanDialog() => LoanDialog = null;
 
     /// <summary>After a save, payment or delete: close the dialog and redraw.</summary>

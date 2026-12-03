@@ -43,3 +43,14 @@ public sealed record LoanFrequencyOption(LoanFrequency Frequency, string Label)
 {
     public override string ToString() => Label;
 }
+
+public sealed record PrepaymentModeOption(PrepaymentMode Mode, string Label)
+{
+    public override string ToString() => Label;
+}
+
+/// <summary>A planned instalment a plan change can start from.</summary>
+public sealed record InstalmentOption(DateOnly Date, string Label)
+{
+    public override string ToString() => Label;
+}

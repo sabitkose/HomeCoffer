@@ -284,4 +284,23 @@
   <data name="PrepaymentEditor_PaysOff" xml:space="preserve"><value>Bu tutar krediyi kapatıyor; Krediyi kapat'ı kullanın.</value></data>
   <data name="PrepaymentEditor_ChangeLater" xml:space="preserve"><value>Daha sonra başlayan bir taksit değişikliği var; önce onu silin.</value></data>
   <data name="PlanChangeEditor_NotChangeable" xml:space="preserve"><value>Gelecekteki, ödenmemiş bir taksit seçin.</value></data>
+  <data name="Loan_UpdatePrincipal" xml:space="preserve"><value>Anaparayı güncelle</value></data>
+  <data name="Loan_Prepay" xml:space="preserve"><value>Ara ödeme yap</value></data>
+  <data name="Loan_ChangeInstalment" xml:space="preserve"><value>Taksidi değiştir</value></data>
+  <data name="Loan_PayOff" xml:space="preserve"><value>Krediyi kapat</value></data>
+  <data name="Loan_ActionLabel" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="PrincipalEditor_Title" xml:space="preserve"><value>Anaparayı güncelle · {0}</value></data>
+  <data name="PrepaymentEditor_Title" xml:space="preserve"><value>Ara ödeme · {0}</value></data>
+  <data name="PrepaymentEditor_Shorten" xml:space="preserve"><value>Vadeyi kısalt</value></data>
+  <data name="PrepaymentEditor_Lower" xml:space="preserve"><value>Taksiti düşür</value></data>
+  <data name="PrepaymentEditor_NewCount" xml:space="preserve"><value>Ödemeden sonra kalan taksit sayısı</value></data>
+  <data name="PrepaymentEditor_NewAmount" xml:space="preserve"><value>Yeni taksit</value></data>
+  <data name="PrepaymentEditor_NewPrincipal" xml:space="preserve"><value>Ödemeden sonra kalan anapara</value></data>
+  <data name="PrepaymentEditor_FromInstalment" xml:space="preserve"><value>Yeni plan {0} tarihli taksitle başlar.</value></data>
+  <data name="PlanChangeEditor_Title" xml:space="preserve"><value>Taksidi değiştir · {0}</value></data>
+  <data name="PlanChangeEditor_From" xml:space="preserve"><value>Hangi taksitten</value></data>
+  <data name="PlanChangeEditor_Count" xml:space="preserve"><value>Kalan taksit sayısı (isteğe bağlı)</value></data>
+  <data name="PlanChangeEditor_None" xml:space="preserve"><value>Değiştirilecek gelecek taksit yok.</value></data>
+  <data name="PayoffEditor_Title" xml:space="preserve"><value>Krediyi kapat · {0}</value></data>
+  <data name="PayoffEditor_Hint" xml:space="preserve"><value>Plan bu tarihten sonra durur ve kredi kapanır.</value></data>
 </root>
