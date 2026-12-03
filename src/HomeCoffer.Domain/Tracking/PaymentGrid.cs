@@ -31,9 +31,12 @@ public sealed class PaymentGrid
     /// Builds the grid. Within each level, groups come first in the given group order, then items in the
     /// given item order. Rows with nothing planned or realized in the year are hidden unless
     /// <paramref name="showAll"/> is set; a group with no visible rows is hidden too.
+    /// <paramref name="extraExpenseLines"/> are not rows of the grid but enter the month and annual totals
+    /// (loan instalments): each has twelve cells in the year's month order.
     /// </summary>
     public static PaymentGrid Build(BudgetYear year, IReadOnlyList<Item> items, IReadOnlyList<Group> groups,
-        IReadOnlyCollection<CellRecord> records, DateOnly today, PeriodCalendar calendar, bool showAll = false)
+        IReadOnlyCollection<CellRecord> records, DateOnly today, PeriodCalendar calendar, bool showAll = false,
+        IReadOnlyList<IReadOnlyList<CellView>>? extraExpenseLines = null)
     {
         ArgumentNullException.ThrowIfNull(items);
         ArgumentNullException.ThrowIfNull(groups);
@@ -51,10 +54,11 @@ public sealed class PaymentGrid
                 .ToArray());
 
         var builder = new RowBuilder(items, groups, itemCells, showAll);
+        var extra = extraExpenseLines ?? [];
         var monthTotals = months
-            .Select((_, index) => Tracking.MonthTotals.From(items.Select(i => itemCells[i.Id][index])))
+            .Select((_, index) => Tracking.MonthTotals.From(items.Select(i => itemCells[i.Id][index]).Concat(extra.Select(line => line[index]))))
             .ToArray();
-        var annualTotals = Tracking.MonthTotals.From(items.SelectMany(i => itemCells[i.Id]));
+        var annualTotals = Tracking.MonthTotals.From(items.SelectMany(i => itemCells[i.Id]).Concat(extra.SelectMany(line => line)));
 
         return new PaymentGrid(builder.RowsOf(ItemKind.Income), builder.RowsOf(ItemKind.Expense), monthTotals, annualTotals);
     }
@@ -142,18 +146,9 @@ public sealed class PaymentGrid
                     GroupRow sub => (sub.Cells[month].Total, sub.Cells[month].Status),
                     _ => throw new InvalidOperationException("Unknown row type."),
                 }).ToArray();
-                return new GroupCell(Money.Sum(childCells.Select(c => c.Item1), group.Currency), StatusOf(childCells.Select(c => c.Item2)));
+                return new GroupCell(Money.Sum(childCells.Select(c => c.Item1), group.Currency), GroupCell.StatusOf(childCells.Select(c => c.Item2)));
             }).ToArray();
             return new GroupRow(group, cells, children, depth, Money.Sum(cells.Select(c => c.Total), group.Currency));
-        }
-
-        private static CellStatus StatusOf(IEnumerable<CellStatus> statuses)
-        {
-            var set = statuses.ToHashSet();
-            return set.Contains(CellStatus.Overdue) ? CellStatus.Overdue
-                : set.Contains(CellStatus.Planned) ? CellStatus.Planned
-                : set.Contains(CellStatus.Realized) ? CellStatus.Realized
-                : CellStatus.Empty;
         }
     }
 }
