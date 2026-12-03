@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.Input;
 using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
 using HomeCoffer.Domain.Cards;
+using HomeCoffer.Domain.Debts;
 using HomeCoffer.Domain.Periods;
 using HomeCoffer.Domain.Tracking;
 
@@ -75,6 +76,18 @@ public sealed class LineRowViewModel
         {
             EditCommand = new RelayCommand(screen.ShowDebts),
             EditLabel = DisplayText.Format(Strings.Row_OpenDebts, card.Name),
+        };
+    }
+
+    public static LineRowViewModel ForDebt(DebtRow row, IReadOnlyList<BudgetMonth> months, PaymentTrackingViewModel screen)
+    {
+        var debt = row.Debt;
+        var cells = row.Cells.Select((cell, i) => CellViewModel.ForDebt(debt, months[i], cell, screen)).ToArray();
+        var subtitle = DisplayText.Format(Strings.Debt_RowSubtitle, DisplayText.AmountWithCurrency(row.State.Left));
+        return new LineRowViewModel(debt.Counterparty, subtitle, 1, cells, DisplayText.Amount(row.AnnualTotal))
+        {
+            EditCommand = new RelayCommand(screen.ShowDebts),
+            EditLabel = DisplayText.Format(Strings.Row_OpenDebtRecord, debt.Counterparty),
         };
     }
 

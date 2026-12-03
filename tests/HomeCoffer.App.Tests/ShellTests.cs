@@ -1,7 +1,10 @@
 using HomeCoffer.App.Demo;
+using HomeCoffer.App.Formatting;
+using HomeCoffer.App.Resources;
 using HomeCoffer.App.ViewModels;
 using HomeCoffer.Data;
 using HomeCoffer.Domain.Cards;
+using HomeCoffer.Domain.Debts;
 using HomeCoffer.Domain.Monetary;
 using HomeCoffer.Domain.Periods;
 
@@ -69,5 +72,83 @@ public sealed class ShellTests : EditorFixture
 
         var card = Assert.Single(store.LoadCards());
         Assert.True(store.HasRealizedCells(card.Id));
+    }
+
+    private PersonalDebt AddBrother(Money? monthly = null)
+    {
+        var debt = new PersonalDebt(PersonalDebtId.New(), DebtDirection.Debt, "Brother", Try, new Money(12000, Try), new Money(12000, Try),
+            new BudgetMonth(2026, 6)) { MonthlyAmount = monthly, PaymentDay = monthly is null ? null : 15 };
+        Store.AddDebt(debt);
+        return debt;
+    }
+
+    [Fact]
+    public void A_payment_on_debts_shows_in_the_grid_when_switching_back()
+    {
+        var debt = AddBrother();
+        var shell = new ShellViewModel(Store, Time);
+        shell.ShowDebtsCommand.Execute(null);
+
+        shell.Debts.PayDebt(debt.Id);
+        shell.Debts.PaymentEditor!.SaveCommand.Execute(null);
+        shell.ShowPaymentTrackingCommand.Execute(null);
+
+        var row = shell.PaymentTracking.Rows.OfType<LineRowViewModel>().Single(r => r.Label == "Brother");
+        Assert.True(row.Cells[5].IsRealized);
+    }
+
+    [Fact]
+    public void A_payment_in_the_grid_shows_on_debts_when_switching()
+    {
+        var debt = AddBrother(new Money(5000, Try));
+        var shell = new ShellViewModel(Store, Time);
+
+        shell.PaymentTracking.QuickRealizeDebt(debt.Id, new BudgetMonth(2026, 6));
+        shell.ShowDebtsCommand.Execute(null);
+
+        Assert.Equal(DisplayText.Format(Strings.Debt_LeftOfTotal, DisplayText.AmountWithCurrency(new Money(7000, Try)),
+            DisplayText.AmountWithCurrency(new Money(12000, Try))), shell.Debts.PersonalDebts[0].LeftText);
+    }
+
+    [Fact]
+    public void Opening_a_debt_row_header_shows_debts()
+    {
+        AddBrother(new Money(5000, Try));
+        var shell = new ShellViewModel(Store, Time);
+
+        shell.PaymentTracking.Rows.OfType<LineRowViewModel>().Single(r => r.Label == "Brother").EditCommand!.Execute(null);
+
+        Assert.Same(shell.Debts, shell.Current);
+    }
+
+    [Fact]
+    public void Switching_is_ignored_while_a_debt_dialog_is_open()
+    {
+        var debt = AddBrother();
+        var shell = new ShellViewModel(Store, Time);
+        shell.ShowDebtsCommand.Execute(null);
+        shell.Debts.PayDebt(debt.Id);
+
+        shell.ShowPaymentTrackingCommand.Execute(null);
+
+        Assert.Same(shell.Debts, shell.Current);
+    }
+
+    [Fact]
+    public void Demo_data_includes_a_personal_debt_and_a_receivable()
+    {
+        using var database = BudgetDatabase.OpenInMemory();
+        var store = new BudgetStore(database, TimeProvider.System);
+
+        DemoData.Seed(store, new DateOnly(2026, 6, 10));
+
+        var states = store.LoadDebtStates();
+        var debt = Assert.Single(states, s => s.Debt.Direction == DebtDirection.Debt);
+        var receivable = Assert.Single(states, s => s.Debt.Direction == DebtDirection.Receivable);
+        Assert.True(debt.Debt.HasMonthlyPlan);
+        Assert.Equal(5, debt.Records.Count); // January–May
+        Assert.True(debt.Left.Amount > 0);
+        Assert.NotNull(receivable.Debt.DueDate);
+        Assert.Empty(receivable.Records);
     }
 }

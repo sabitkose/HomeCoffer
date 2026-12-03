@@ -3,7 +3,7 @@ using static HomeCoffer.Data.Tests.StoreFixture;
 
 namespace HomeCoffer.Data.Tests;
 
-/// <summary>Opening a version-1 file brings it to version 2 without changing any stored cell.</summary>
+/// <summary>Opening an older file brings it to the latest version without changing any stored cell.</summary>
 public sealed class MigrationTests : IDisposable
 {
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "homecoffer-tests", Guid.NewGuid().ToString("N"));
@@ -44,7 +44,7 @@ public sealed class MigrationTests : IDisposable
         using var database = BudgetDatabase.OpenFile(DbPath);
         var store = NewStore(database);
 
-        Assert.Equal(2L, database.Scalar("PRAGMA user_version;"));
+        Assert.Equal(3L, database.Scalar("PRAGMA user_version;"));
         var record = Assert.Single(store.LoadRecords(new Domain.Periods.BudgetYear(2026, 1)));
         Assert.Equal(item, record.Line.Value);
         Assert.Equal(TL(15000), record.PlannedAtRealization);
@@ -65,6 +65,37 @@ public sealed class MigrationTests : IDisposable
         store.UndoRealization(rent.Id, M(2026, 1));
 
         Assert.Equal(0L, database.Scalar("SELECT COUNT(*) FROM sub_entries;"));
+    }
+
+    [Fact]
+    public void Version_2_cards_and_cells_survive_the_migration_to_version_3()
+    {
+        var card = Guid.NewGuid();
+        Directory.CreateDirectory(_folder);
+        using (var raw = new SqliteConnection($"Data Source={DbPath};Pooling=False"))
+        {
+            raw.Open();
+            Exec(raw, "PRAGMA foreign_keys = ON;");
+            Exec(raw, Migrations.Scripts[0]);
+            Exec(raw, Migrations.Scripts[1]);
+            Exec(raw, "PRAGMA user_version = 2;");
+            Exec(raw, $"""
+                INSERT INTO cards (id, name, currency, due_day, estimated_statement, start_month, closing_day, credit_limit,
+                                   future_installments, interest_rate, interest_period, closed_month, sort_order)
+                VALUES ('{card}', 'Everyday card', 'TRY', 15, '12000', '2026-01', NULL, NULL, NULL, NULL, 'Monthly', NULL, 1);
+                INSERT INTO cell_records (line_id, month, planned_at_realization) VALUES ('{card}', '2026-01', '12000');
+                INSERT INTO sub_entries (id, line_id, month, amount, date, seq)
+                VALUES ('{Guid.NewGuid()}', '{card}', '2026-01', '12000', '2026-01-15', 1);
+                """);
+        }
+
+        using var database = BudgetDatabase.OpenFile(DbPath);
+        var store = NewStore(database);
+
+        Assert.Equal(3L, database.Scalar("PRAGMA user_version;"));
+        Assert.Equal("Everyday card", Assert.Single(store.LoadCards()).Name);
+        Assert.Equal(TL(12000), Assert.Single(store.LoadRecords(new Domain.Periods.BudgetYear(2026, 1))).Actual);
+        Assert.Empty(store.LoadDebts());
     }
 
     private static void Exec(SqliteConnection connection, string sql)

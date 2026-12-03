@@ -5,6 +5,7 @@ using HomeCoffer.Data;
 using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
 using HomeCoffer.Domain.Cards;
+using HomeCoffer.Domain.Debts;
 using HomeCoffer.Domain.Monetary;
 using HomeCoffer.Domain.Periods;
 using HomeCoffer.Domain.Tracking;
@@ -44,7 +45,7 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
     [ObservableProperty]
     public partial bool ShowAll { get; set; }
 
-    /// <summary>The open cell dialog: <see cref="CellDetailsViewModel"/> (item) or <see cref="CardCellDetailsViewModel"/>.</summary>
+    /// <summary>The open cell dialog: item, card or personal debt cell details.</summary>
     [ObservableProperty]
     public partial ObservableObject? Details { get; set; }
 
@@ -107,10 +108,32 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
             }
         }
 
+        var debtSections = DebtRows.Build(SelectedYear, _store.LoadDebtStates(), Today, Calendar, ShowAll);
+        if (!debtSections.IsEmpty)
+        {
+            Rows.Add(new NoteSectionRowViewModel(Strings.Section_Movements, Strings.Section_NotInTotals));
+            AddDebtGroup(Strings.Section_PersonalDebtPayments, debtSections.Debts, months);
+            AddDebtGroup(Strings.Section_ReceivableCollections, debtSections.Receivables, months);
+        }
+
         Totals.Clear();
         foreach (var currency in _grid.AnnualTotals.Currencies)
         {
             AddTotals(currency);
+        }
+    }
+
+    private void AddDebtGroup(string title, IReadOnlyList<DebtRow> rows, IReadOnlyList<BudgetMonth> months)
+    {
+        if (rows.Count == 0)
+        {
+            return;
+        }
+
+        Rows.Add(new SubheadingRowViewModel(title));
+        foreach (var row in rows)
+        {
+            Rows.Add(LineRowViewModel.ForDebt(row, months, this));
         }
     }
 
@@ -195,6 +218,20 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
         }
     }
 
+    internal void OpenDebtDetails(PersonalDebtId debt, BudgetMonth month) =>
+        Details = new DebtCellDetailsViewModel(_store, debt, month, this);
+
+    /// <summary>Space on a planned or overdue debt cell: pay (or collect) its plan today.</summary>
+    internal void QuickRealizeDebt(PersonalDebtId debt, BudgetMonth month)
+    {
+        var cell = DebtEvaluator.Evaluate(_store.LoadDebtState(debt), month, Today, Calendar);
+        if (cell.Status is CellStatus.Planned or CellStatus.Overdue && cell.Planned is { } planned)
+        {
+            _store.AddEntry(debt, month, planned, Today);
+            Rebuild();
+        }
+    }
+
     /// <summary>Leaves for the Debts screen (closing any open cell dialog).</summary>
     internal void ShowDebts()
     {
@@ -258,3 +295,6 @@ public sealed record SectionRowViewModel(string Title, string AddLabel, IRelayCo
 
 /// <summary>A section heading without an add button, with a short note (CARD PAYMENTS · not in the totals).</summary>
 public sealed record NoteSectionRowViewModel(string Title, string Note);
+
+/// <summary>A subgroup heading inside a section (Personal debt payments, Receivable collections).</summary>
+public sealed record SubheadingRowViewModel(string Title);

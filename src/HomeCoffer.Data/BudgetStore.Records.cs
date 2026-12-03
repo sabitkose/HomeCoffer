@@ -1,4 +1,5 @@
 using HomeCoffer.Domain.Cards;
+using HomeCoffer.Domain.Debts;
 using HomeCoffer.Domain.Monetary;
 using HomeCoffer.Domain.Periods;
 using HomeCoffer.Domain.Tracking;
@@ -27,28 +28,34 @@ public sealed partial class BudgetStore
         }).SingleOrDefault();
 
     /// <summary>
-    /// Adds an actual payment or receipt to an item or card cell. The first one realizes the cell and freezes the plan
-    /// valid now (for a card: statement, else estimate plus carry-over); later ones join it in order.
+    /// Adds an actual payment or receipt to an item, card or personal debt cell. The first one realizes the cell and
+    /// freezes the plan valid now (card: statement, else estimate plus carry-over; personal debt: its share of what is
+    /// left); later ones join it in order.
     /// </summary>
-    /// <exception cref="ArgumentException">The amount is not in the line's currency.</exception>
-    /// <exception cref="KeyNotFoundException">No item or card has this id.</exception>
+    /// <exception cref="ArgumentException">
+    /// The amount is not in the line's currency, or is not positive on a personal debt line.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">The amount is more than what is left of the personal debt.</exception>
+    /// <exception cref="KeyNotFoundException">No item, card or personal debt has this id.</exception>
     public void AddEntry(LineId line, BudgetMonth month, Money amount, DateOnly date)
     {
-        var (item, card) = ResolveLine(line);
+        var (item, card, debt) = ResolveLine(line);
+        var state = debt is null ? null : CheckDebtPayment(debt, amount);
         var entry = new SubEntry(amount, date);
         var existing = RecordOf(line, month);
         var realizes = existing is null;
         // Let the domain validate the entry (currency) and decide the frozen plan before anything is written.
         var frozen = existing is not null ? AddForValidation(existing, entry)
             : item is not null ? CellRecord.WithSubEntry(item, month, entry, Calendar).PlannedAtRealization
-            : CellRecord.Start(line, card!.Currency, month,
-                CardPlan.PlanOf(card, month, StatementOf(card.Id, month), RecordOf(line, month.Previous()))?.Amount, entry).PlannedAtRealization;
+            : card is not null ? CellRecord.Start(line, card.Currency, month,
+                CardPlan.PlanOf(card, month, StatementOf(card.Id, month), RecordOf(line, month.Previous()))?.Amount, entry).PlannedAtRealization
+            : CellRecord.Start(line, debt!.Currency, month, DebtPlan.PlanOf(state!, month, Calendar), entry).PlannedAtRealization;
         var planned = frozen is { } plan ? Codec.Amount(plan.Amount) : null;
         var entryId = Codec.Id(Guid.NewGuid());
         var payload = Payload.Write(w =>
         {
             w.WriteString("entryId", entryId);
-            w.WriteString(LineKey(item), Codec.Id(line.Value));
+            w.WriteString(LineKey(item, card), Codec.Id(line.Value));
             w.WriteString("month", Codec.Month(month));
             w.WriteString("amount", Codec.Amount(amount.Amount));
             w.WriteString("currency", amount.Currency.Code);
@@ -88,7 +95,7 @@ public sealed partial class BudgetStore
         });
     }
 
-    /// <summary>Undoes the realization of an item or card cell: the record and all its entries go. Does nothing if the cell is not realized.</summary>
+    /// <summary>Undoes the realization of a cell: the record and all its entries go. Does nothing if the cell is not realized.</summary>
     public void UndoRealization(LineId line, BudgetMonth month)
     {
         if (RecordOf(line, month) is null)
@@ -96,10 +103,10 @@ public sealed partial class BudgetStore
             return;
         }
 
-        var (item, _) = ResolveLine(line);
+        var (item, card, _) = ResolveLine(line);
         var payload = Payload.Write(w =>
         {
-            w.WriteString(LineKey(item), Codec.Id(line.Value));
+            w.WriteString(LineKey(item, card), Codec.Id(line.Value));
             w.WriteString("month", Codec.Month(month));
         });
         Write("RealizationUndone", payload, transaction =>
@@ -111,15 +118,16 @@ public sealed partial class BudgetStore
         });
     }
 
-    /// <summary>The item or the card a line id belongs to.</summary>
-    /// <exception cref="KeyNotFoundException">Neither has this id.</exception>
-    private (Item? Item, Card? Card) ResolveLine(LineId line) =>
-        FindItem(line.Value) is { } item ? (item, null)
-        : FindCard(line.Value) is { } card ? (null, card)
-        : throw new KeyNotFoundException($"No item or card with id {line.Value}.");
+    /// <summary>The item, card or personal debt a line id belongs to.</summary>
+    /// <exception cref="KeyNotFoundException">None has this id.</exception>
+    private (Item? Item, Card? Card, PersonalDebt? Debt) ResolveLine(LineId line) =>
+        FindItem(line.Value) is { } item ? (item, null, null)
+        : FindCard(line.Value) is { } card ? (null, card, null)
+        : FindDebt(line.Value) is { } debt ? (null, null, debt)
+        : throw new KeyNotFoundException($"No item, card or personal debt with id {line.Value}.");
 
-    /// <summary>Change-log payload key of the line: "itemId" for items, "cardId" for cards.</summary>
-    private static string LineKey(Item? item) => item is not null ? "itemId" : "cardId";
+    /// <summary>Change-log payload key of the line: "itemId", "cardId" or "debtId".</summary>
+    private static string LineKey(Item? item, Card? card) => item is not null ? "itemId" : card is not null ? "cardId" : "debtId";
 
     /// <summary>Validates an entry against a loaded (throw-away) copy of the record; returns no plan.</summary>
     private static Money? AddForValidation(CellRecord loadedCopy, SubEntry entry)
@@ -128,13 +136,31 @@ public sealed partial class BudgetStore
         return null;
     }
 
+    /// <summary>A personal debt payment is positive, in its currency and not above what is left.</summary>
+    private DebtState CheckDebtPayment(PersonalDebt debt, Money amount)
+    {
+        if (amount.Currency != debt.Currency || amount.Amount <= 0)
+        {
+            throw new ArgumentException($"A payment on '{debt.Counterparty}' must be a positive amount in {debt.Currency}.", nameof(amount));
+        }
+
+        var state = LoadDebtState(debt.Id);
+        if (amount > state.Left)
+        {
+            throw new InvalidOperationException($"Only {state.Left} is left of '{debt.Counterparty}'; more cannot be entered.");
+        }
+
+        return state;
+    }
+
     private List<CellRecord> ReadRecords(string condition, Action<SqliteCommand> bind)
     {
         using var command = _database.Command(
             $"""
             SELECT c.line_id, c.month, l.currency, c.planned_at_realization, s.amount, s.date
             FROM cell_records c
-            JOIN (SELECT id, currency FROM items UNION ALL SELECT id, currency FROM cards) l ON l.id = c.line_id
+            JOIN (SELECT id, currency FROM items UNION ALL SELECT id, currency FROM cards
+                  UNION ALL SELECT id, currency FROM personal_debts) l ON l.id = c.line_id
             JOIN sub_entries s ON s.line_id = c.line_id AND s.month = c.month
             WHERE {condition}
             ORDER BY c.line_id, c.month, s.seq;

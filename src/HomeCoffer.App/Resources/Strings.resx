@@ -19,6 +19,7 @@
   <data name="Section_NotInTotals" xml:space="preserve"><value>Not included in the totals</value></data>
   <data name="Card_Subtitle" xml:space="preserve"><value>Statement · due day {0} · {1}</value></data>
   <data name="Row_OpenDebts" xml:space="preserve"><value>Open {0} on the Debts screen</value></data>
+  <data name="Row_OpenDebtRecord" xml:space="preserve"><value>Open {0} on the Debts screen</value></data>
   <data name="Modal_CardExcluded" xml:space="preserve"><value>A card payment is not an expense: it pays off the card. The purchases are already counted in EXPENSES, so this section is not part of the totals.</value></data>
   <data name="Modal_CarryOver" xml:space="preserve"><value>{0} carried over from last month is included, interest not included.</value></data>
   <data name="Modal_CardUnpaidCarries" xml:space="preserve"><value>The unpaid part carries over on the card.</value></data>
@@ -181,4 +182,55 @@
   <data name="Nav_Screens" xml:space="preserve"><value>Screens</value></data>
   <data name="Nav_PaymentTracking" xml:space="preserve"><value>Payment tracking</value></data>
   <data name="Nav_Debts" xml:space="preserve"><value>Debts</value></data>
+  <data name="Section_Movements" xml:space="preserve"><value>ASSET, DEBT AND RECEIVABLE MOVEMENTS</value></data>
+  <data name="Section_PersonalDebtPayments" xml:space="preserve"><value>Personal debt payments</value></data>
+  <data name="Section_ReceivableCollections" xml:space="preserve"><value>Receivable collections</value></data>
+  <data name="Debt_RowSubtitle" xml:space="preserve"><value>{0} left</value></data>
+  <data name="Debt_AboveLeft" xml:space="preserve"><value>{0} left; more cannot be entered.</value></data>
+  <data name="Modal_DebtExcluded" xml:space="preserve"><value>Paying back a debt is not an expense: the borrowed money was never counted as income. Not included in the totals.</value></data>
+  <data name="Modal_ReceivableExcluded" xml:space="preserve"><value>Collecting a receivable is not income: the lent money was never counted as an expense. Not included in the totals.</value></data>
+  <data name="Modal_Left" xml:space="preserve"><value>Left</value></data>
+  <data name="Modal_DebtUnpaidStays" xml:space="preserve"><value>The rest stays in what is left; the plan runs longer.</value></data>
+  <data name="Debts_PersonalDebtsSection" xml:space="preserve"><value>PERSONAL DEBTS</value></data>
+  <data name="Debts_ReceivablesSection" xml:space="preserve"><value>RECEIVABLES</value></data>
+  <data name="Debts_AddDebt" xml:space="preserve"><value>+ Add debt</value></data>
+  <data name="Debts_AddReceivable" xml:space="preserve"><value>+ Add receivable</value></data>
+  <data name="Debts_NoPersonalDebts" xml:space="preserve"><value>No personal debts.</value></data>
+  <data name="Debts_NoReceivables" xml:space="preserve"><value>No receivables.</value></data>
+  <data name="Debt_LeftOfTotal" xml:space="preserve"><value>{0} left of {1}</value></data>
+  <data name="Debt_PlanMonthly" xml:space="preserve"><value>{0} monthly · next {1}</value></data>
+  <data name="Debt_DueOn" xml:space="preserve"><value>Due {0}</value></data>
+  <data name="Debt_Overdue" xml:space="preserve"><value>{0} overdue</value></data>
+  <data name="DebtEditor_TitleNewDebt" xml:space="preserve"><value>New personal debt</value></data>
+  <data name="DebtEditor_TitleNewReceivable" xml:space="preserve"><value>New receivable</value></data>
+  <data name="DebtEditor_TitleEditDebt" xml:space="preserve"><value>Edit personal debt</value></data>
+  <data name="DebtEditor_TitleEditReceivable" xml:space="preserve"><value>Edit receivable</value></data>
+  <data name="DebtEditor_PersonDebt" xml:space="preserve"><value>To whom</value></data>
+  <data name="DebtEditor_PersonReceivable" xml:space="preserve"><value>From whom</value></data>
+  <data name="DebtEditor_Total" xml:space="preserve"><value>Total amount</value></data>
+  <data name="DebtEditor_StartRemaining" xml:space="preserve"><value>Left today (optional)</value></data>
+  <data name="DebtEditor_SameAsTotal" xml:space="preserve"><value>Same as the total</value></data>
+  <data name="DebtEditor_Monthly" xml:space="preserve"><value>Monthly payment (optional)</value></data>
+  <data name="DebtEditor_PaymentDay" xml:space="preserve"><value>Payment day (1–31)</value></data>
+  <data name="DebtEditor_DueDate" xml:space="preserve"><value>Due date (optional)</value></data>
+  <data name="DebtEditor_Note" xml:space="preserve"><value>Note (optional)</value></data>
+  <data name="DebtEditor_Increases" xml:space="preserve"><value>Increases</value></data>
+  <data name="DebtEditor_DeleteIncrease" xml:space="preserve"><value>Delete</value></data>
+  <data name="DebtEditor_DeleteIncreaseLabel" xml:space="preserve"><value>Delete the increase of {0}</value></data>
+  <data name="DebtEditor_PersonRequired" xml:space="preserve"><value>Enter a name.</value></data>
+  <data name="DebtEditor_AboveTotal" xml:space="preserve"><value>Cannot be more than the total.</value></data>
+  <data name="DebtEditor_BelowPaid" xml:space="preserve"><value>{0} has already been settled; enter at least that.</value></data>
+  <data name="DebtEditor_IncreasePaid" xml:space="preserve"><value>This increase has already been settled; it cannot be deleted.</value></data>
+  <data name="DebtEditor_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="DebtEditor_DeleteConfirm" xml:space="preserve"><value>Delete this record and its increases?</value></data>
+  <data name="DebtEditor_DeleteBlocked" xml:space="preserve"><value>It has recorded payments, so it cannot be deleted.</value></data>
+  <data name="Debt_Pay" xml:space="preserve"><value>Pay</value></data>
+  <data name="Debt_Collect" xml:space="preserve"><value>Collect</value></data>
+  <data name="Debt_AddToDebt" xml:space="preserve"><value>Add to debt</value></data>
+  <data name="Debt_AddToReceivable" xml:space="preserve"><value>Add to receivable</value></data>
+  <data name="Debt_PayLabel" xml:space="preserve"><value>Pay {0}</value></data>
+  <data name="Debt_CollectLabel" xml:space="preserve"><value>Collect from {0}</value></data>
+  <data name="Debt_IncreaseDebtLabel" xml:space="preserve"><value>Add to the debt to {0}</value></data>
+  <data name="Debt_IncreaseReceivableLabel" xml:space="preserve"><value>Add to the receivable from {0}</value></data>
+  <data name="PaymentEditor_Month" xml:space="preserve"><value>Recorded in {0}.</value></data>
 </root>
