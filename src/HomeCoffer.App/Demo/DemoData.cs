@@ -2,6 +2,7 @@ using System.Globalization;
 using HomeCoffer.Data;
 using HomeCoffer.Domain.Cards;
 using HomeCoffer.Domain.Debts;
+using HomeCoffer.Domain.Loans;
 using HomeCoffer.Domain.Monetary;
 using HomeCoffer.Domain.Scheduling;
 using HomeCoffer.Domain.Tracking;
@@ -11,7 +12,7 @@ namespace HomeCoffer.App.Demo;
 /// <summary>
 /// Fictional family budget written into an empty database on first run, until the setup wizard and item editing
 /// exist. Everything planned before the current month is realized (with some variation); the current month is
-/// partly realized. Delete the database file to start over.
+/// partly realized; a home loan is paid up to last month. Delete the database file to start over.
 /// </summary>
 public static class DemoData
 {
@@ -124,5 +125,25 @@ public static class DemoData
             DueDate = calendar.RangeOf(current.AddMonths(2)).Start.AddDays(19),
         };
         store.AddDebt(friend);
+
+        // A home loan paid on the 10th of every month; last month's bank statement gave the remaining principal.
+        var homeLoan = new Loan(LoanId.New(), N("Home loan", "Konut kredisi"), lira)
+        {
+            InterestRate = 2.79m, InterestPeriod = InterestPeriod.Monthly, OriginalAmount = TL(1500000), TotalInstalments = 180,
+        };
+        store.AddLoan(homeLoan, new LoanStart(
+            new PlanSegment(Guid.NewGuid(), homeLoan.Id, LoanFrequency.Monthly, DueDays.In(10, first, calendar), 10, TL(25000), 120,
+                SegmentSource.Initial),
+            new PrincipalRecord(Guid.NewGuid(), homeLoan.Id, calendar.RangeOf(first).Start, TL(1250000), PrincipalSource.Initial)));
+        for (var month = first; month < current; month = month.Next())
+        {
+            store.AddEntry(homeLoan.Id, month, TL(25000), DueDays.In(10, month, calendar));
+        }
+
+        if (current > first)
+        {
+            store.SetPrincipal(new PrincipalRecord(Guid.NewGuid(), homeLoan.Id, DueDays.In(10, current.Previous(), calendar), TL(1187000),
+                PrincipalSource.Instalment));
+        }
     }
 }
