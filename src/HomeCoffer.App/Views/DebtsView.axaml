@@ -1,0 +1,218 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="using:HomeCoffer.App.Resources"
+             xmlns:vm="using:HomeCoffer.App.ViewModels"
+             x:Class="HomeCoffer.App.Views.DebtsView"
+             x:DataType="vm:DebtsViewModel"
+             FontSize="14" Foreground="#1F2937">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.fieldLabel">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="#374151" />
+    </Style>
+    <Style Selector="TextBlock.fieldError">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="#B91C1C" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.caption">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="#4B5563" />
+    </Style>
+  </UserControl.Styles>
+
+  <Panel>
+    <DockPanel Margin="24" IsEnabled="{Binding !IsDialogOpen}">
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,16">
+        <StackPanel Spacing="4">
+          <TextBlock Text="{x:Static res:Strings.Debts_Title}" FontSize="24" FontWeight="Bold" Foreground="#111827" />
+          <TextBlock Text="{Binding TodayText}" FontSize="13" Foreground="#4B5563" />
+        </StackPanel>
+        <Button Grid.Column="1" Content="{x:Static res:Strings.Debts_AddCard}" Command="{Binding AddCardCommand}" VerticalAlignment="Bottom"
+                Height="36" Padding="14,0" FontWeight="SemiBold" Foreground="White" Background="#1E3A5F" CornerRadius="6"
+                VerticalContentAlignment="Center" />
+      </Grid>
+
+      <ScrollViewer>
+        <StackPanel Spacing="10" MaxWidth="1100" HorizontalAlignment="Left">
+          <TextBlock Text="{x:Static res:Strings.Debts_CardsSection}" FontSize="12" FontWeight="Bold" LetterSpacing="1" Foreground="#1E3A5F" />
+          <TextBlock Text="{x:Static res:Strings.Debts_NoCards}" IsVisible="{Binding HasNoCards}" Foreground="#4B5563" />
+          <ItemsControl ItemsSource="{Binding Cards}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Spacing="10" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:CardBoxViewModel">
+                <Border Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="10" Padding="16">
+                  <StackPanel Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Spacing="2">
+                        <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" Foreground="#111827" />
+                        <TextBlock Classes="caption" Text="{Binding InterestText}"
+                                   IsVisible="{Binding InterestText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" x:Name="Actions">
+                        <Button Content="{x:Static res:Strings.Card_Edit}" Command="{Binding EditCommand}"
+                                AutomationProperties.Name="{Binding EditLabel}" />
+                      </StackPanel>
+                    </Grid>
+                    <WrapPanel>
+                      <StackPanel Spacing="2" Width="200" Margin="0,0,12,8">
+                        <TextBlock Classes="caption" Text="{x:Static res:Strings.Card_CurrentStatement}" />
+                        <TextBlock Text="{Binding CurrentStatementText}" FontWeight="SemiBold" />
+                      </StackPanel>
+                      <StackPanel Spacing="2" Width="200" Margin="0,0,12,8"
+                                  IsVisible="{Binding MinimumText, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <TextBlock Classes="caption" Text="{x:Static res:Strings.Card_Minimum}" />
+                        <TextBlock Text="{Binding MinimumText}" FontWeight="SemiBold" />
+                      </StackPanel>
+                      <StackPanel Spacing="2" Width="200" Margin="0,0,12,8">
+                        <TextBlock Classes="caption" Text="{x:Static res:Strings.Card_DueDate}" />
+                        <TextBlock Text="{Binding DueDateText}" FontWeight="SemiBold" />
+                      </StackPanel>
+                      <StackPanel Spacing="2" Width="200" Margin="0,0,12,8"
+                                  IsVisible="{Binding FutureText, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <TextBlock Classes="caption" Text="{x:Static res:Strings.Card_FutureInstallments}" />
+                        <TextBlock Text="{Binding FutureText}" FontWeight="SemiBold" />
+                      </StackPanel>
+                      <StackPanel Spacing="2" Width="200" Margin="0,0,12,8">
+                        <TextBlock Classes="caption" Text="{x:Static res:Strings.Card_Estimate}" />
+                        <TextBlock Text="{Binding EstimateText}" FontWeight="SemiBold" />
+                      </StackPanel>
+                      <StackPanel Spacing="2" Width="260" Margin="0,0,12,8"
+                                  IsVisible="{Binding LimitText, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <TextBlock Classes="caption" Text="{x:Static res:Strings.Card_Limit}" />
+                        <TextBlock Text="{Binding LimitText}" FontWeight="SemiBold" />
+                      </StackPanel>
+                    </WrapPanel>
+                    <Border Background="#FFF7ED" BorderBrush="#FDBA74" BorderThickness="1" CornerRadius="8" Padding="12,8"
+                            IsVisible="{Binding CarryOverText, Converter={x:Static ObjectConverters.IsNotNull}}">
+                      <TextBlock Text="{Binding CarryOverText}" Foreground="#7C2D12" FontSize="13" TextWrapping="Wrap" />
+                    </Border>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+    </DockPanel>
+
+    <!-- Card dialog (modal) -->
+    <ContentControl Content="{Binding Editor}">
+      <ContentControl.ContentTemplate>
+        <DataTemplate x:DataType="vm:CardEditorViewModel">
+          <Border Background="#73111827">
+            <Border Background="White" CornerRadius="14" MaxWidth="640" Margin="16" Padding="20" VerticalAlignment="Center"
+                    BoxShadow="0 20 50 0 #40000000">
+              <ScrollViewer MaxHeight="820">
+                <StackPanel Spacing="14">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold" Foreground="#111827" />
+                    <Button Grid.Column="1" Content="✕" Width="44" Height="44" Background="Transparent" Command="{Binding CancelCommand}"
+                            AutomationProperties.Name="{x:Static res:Strings.Modal_Close}" HotKey="Escape" />
+                  </Grid>
+
+                  <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                    <StackPanel Spacing="4" Grid.ColumnSpan="2">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.CardEditor_Name}" />
+                      <TextBox Text="{Binding Name}" AutomationProperties.Name="{x:Static res:Strings.CardEditor_Name}"
+                               AttachedToVisualTree="OnFirstFieldAttached" />
+                      <TextBlock Classes="fieldError" Text="{Binding NameError}" IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Editor_Currency}" />
+                      <AutoCompleteBox Text="{Binding CurrencyText}" ItemsSource="{Binding CurrencyChoices}" FilterMode="Contains"
+                                       IsEnabled="{Binding !IsCurrencyLocked}" AutomationProperties.Name="{x:Static res:Strings.Editor_Currency}" />
+                      <TextBlock Classes="fieldError" Text="{Binding CurrencyError}" IsVisible="{Binding CurrencyError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                      <TextBlock Text="{x:Static res:Strings.CardEditor_LockedHint}" IsVisible="{Binding IsCurrencyLocked}" FontSize="12" Foreground="#4B5563" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.CardEditor_DueDay}" />
+                      <TextBox Text="{Binding DueDayText}" AutomationProperties.Name="{x:Static res:Strings.CardEditor_DueDay}" />
+                      <TextBlock Classes="fieldError" Text="{Binding DueDayError}" IsVisible="{Binding DueDayError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2" Spacing="4" IsVisible="{Binding ShowsStatement}">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.CardEditor_Statement}" />
+                      <TextBox Text="{Binding StatementText}" AutomationProperties.Name="{x:Static res:Strings.CardEditor_Statement}" />
+                      <TextBlock Classes="fieldError" Text="{Binding StatementError}" IsVisible="{Binding StatementError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="2" Grid.Column="1" Spacing="4" IsVisible="{Binding ShowsStatement}">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.CardEditor_Minimum}" />
+                      <TextBox Text="{Binding MinimumText}" AutomationProperties.Name="{x:Static res:Strings.CardEditor_Minimum}" />
+                      <TextBlock Classes="fieldError" Text="{Binding MinimumError}" IsVisible="{Binding MinimumError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="3" Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Card_Estimate}" />
+                      <TextBox Text="{Binding EstimateText}" AutomationProperties.Name="{x:Static res:Strings.Card_Estimate}" />
+                      <TextBlock Classes="fieldError" Text="{Binding EstimateError}" IsVisible="{Binding EstimateError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="3" Grid.Column="1" Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.CardEditor_ClosingDay}" />
+                      <TextBox Text="{Binding ClosingDayText}" AutomationProperties.Name="{x:Static res:Strings.CardEditor_ClosingDay}" />
+                      <TextBlock Classes="fieldError" Text="{Binding ClosingDayError}" IsVisible="{Binding ClosingDayError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="4" Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.CardEditor_Limit}" />
+                      <TextBox Text="{Binding LimitText}" AutomationProperties.Name="{x:Static res:Strings.CardEditor_Limit}" />
+                      <TextBlock Classes="fieldError" Text="{Binding LimitError}" IsVisible="{Binding LimitError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="4" Grid.Column="1" Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.CardEditor_Future}" />
+                      <TextBox Text="{Binding FutureText}" AutomationProperties.Name="{x:Static res:Strings.CardEditor_Future}" />
+                      <TextBlock Classes="fieldError" Text="{Binding FutureError}" IsVisible="{Binding FutureError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="5" Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.CardEditor_Interest}" />
+                      <TextBox Text="{Binding InterestText}" AutomationProperties.Name="{x:Static res:Strings.CardEditor_Interest}" />
+                      <TextBlock Classes="fieldError" Text="{Binding InterestError}" IsVisible="{Binding InterestError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="5" Grid.Column="1" Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.CardEditor_InterestPeriod}" />
+                      <ComboBox ItemsSource="{Binding InterestPeriodOptions}" SelectedItem="{Binding SelectedInterestPeriod}"
+                                HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.CardEditor_InterestPeriod}" />
+                    </StackPanel>
+                  </Grid>
+
+                  <TextBlock Classes="fieldError" Text="{Binding SaveError}" IsVisible="{Binding SaveError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <StackPanel VerticalAlignment="Center" Spacing="6">
+                      <Button Content="{x:Static res:Strings.CardEditor_Delete}" Command="{Binding DeleteCommand}" IsVisible="{Binding ShowsDeleteButton}"
+                              Foreground="#B91C1C" Background="Transparent" BorderBrush="#FCA5A5" BorderThickness="1" />
+                      <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding ConfirmingDelete}">
+                        <TextBlock Text="{x:Static res:Strings.CardEditor_DeleteConfirm}" VerticalAlignment="Center" FontSize="13" TextWrapping="Wrap" />
+                        <Button Content="{x:Static res:Strings.Editor_DeleteConfirmButton}" Command="{Binding ConfirmDeleteCommand}" Background="#B91C1C" Foreground="White" />
+                        <Button Content="{x:Static res:Strings.Editor_Keep}" Command="{Binding CancelDeleteCommand}" />
+                      </StackPanel>
+                      <Button Content="{x:Static res:Strings.CardEditor_Close}" Command="{Binding CloseCardCommand}" IsVisible="{Binding ShowsCloseButton}"
+                              Foreground="#B91C1C" Background="Transparent" BorderBrush="#FCA5A5" BorderThickness="1" />
+                      <StackPanel Spacing="8" IsVisible="{Binding ConfirmingClose}">
+                        <TextBlock Text="{x:Static res:Strings.CardEditor_CloseConfirm}" FontSize="13" TextWrapping="Wrap" MaxWidth="320" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <Button Content="{x:Static res:Strings.CardEditor_CloseConfirmButton}" Command="{Binding ConfirmCloseCommand}" Background="#B91C1C" Foreground="White" />
+                          <Button Content="{x:Static res:Strings.Editor_Keep}" Command="{Binding CancelCloseCommand}" />
+                        </StackPanel>
+                      </StackPanel>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+                      <Button Content="{x:Static res:Strings.Editor_Cancel}" Command="{Binding CancelCommand}" />
+                      <Button Content="{x:Static res:Strings.Editor_Save}" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}"
+                              Background="#1E3A5F" Foreground="White" FontWeight="SemiBold" IsDefault="True" />
+                    </StackPanel>
+                  </Grid>
+                </StackPanel>
+              </ScrollViewer>
+            </Border>
+          </Border>
+        </DataTemplate>
+      </ContentControl.ContentTemplate>
+    </ContentControl>
+  </Panel>
+</UserControl>
