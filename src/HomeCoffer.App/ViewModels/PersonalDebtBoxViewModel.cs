@@ -33,6 +33,13 @@ public sealed class PersonalDebtBoxViewModel
         Note = debt.Note;
         EditCommand = new RelayCommand(() => screen.EditDebt(debt.Id));
         EditLabel = DisplayText.Format(Strings.Card_EditLabel, debt.Counterparty);
+        var isDebt = debt.Direction == DebtDirection.Debt;
+        PayText = isDebt ? Strings.Debt_Pay : Strings.Debt_Collect;
+        PayLabel = DisplayText.Format(isDebt ? Strings.Debt_PayLabel : Strings.Debt_CollectLabel, debt.Counterparty);
+        PayCommand = new RelayCommand(() => screen.PayDebt(debt.Id));
+        IncreaseText = isDebt ? Strings.Debt_AddToDebt : Strings.Debt_AddToReceivable;
+        IncreaseLabel = DisplayText.Format(isDebt ? Strings.Debt_IncreaseDebtLabel : Strings.Debt_IncreaseReceivableLabel, debt.Counterparty);
+        IncreaseCommand = new RelayCommand(() => screen.IncreaseDebt(debt.Id));
     }
 
     public PersonalDebtId Id { get; }
@@ -57,4 +64,18 @@ public sealed class PersonalDebtBoxViewModel
     public IRelayCommand EditCommand { get; }
 
     public string EditLabel { get; }
+
+    /// <summary>"Pay" for a debt, "Collect" for a receivable.</summary>
+    public string PayText { get; }
+
+    public string PayLabel { get; }
+
+    public IRelayCommand PayCommand { get; }
+
+    /// <summary>"Add to debt" or "Add to receivable".</summary>
+    public string IncreaseText { get; }
+
+    public string IncreaseLabel { get; }
+
+    public IRelayCommand IncreaseCommand { get; }
 }

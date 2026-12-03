@@ -223,4 +223,13 @@
   <data name="DebtEditor_Delete" xml:space="preserve"><value>Sil</value></data>
   <data name="DebtEditor_DeleteConfirm" xml:space="preserve"><value>Bu kayıt ve artışları silinsin mi?</value></data>
   <data name="DebtEditor_DeleteBlocked" xml:space="preserve"><value>Kayıtlı ödemeleri olduğu için silinemez.</value></data>
+  <data name="Debt_Pay" xml:space="preserve"><value>Öde</value></data>
+  <data name="Debt_Collect" xml:space="preserve"><value>Tahsil et</value></data>
+  <data name="Debt_AddToDebt" xml:space="preserve"><value>Borcu artır</value></data>
+  <data name="Debt_AddToReceivable" xml:space="preserve"><value>Alacağı artır</value></data>
+  <data name="Debt_PayLabel" xml:space="preserve"><value>{0} borcunu öde</value></data>
+  <data name="Debt_CollectLabel" xml:space="preserve"><value>{0} alacağını tahsil et</value></data>
+  <data name="Debt_IncreaseDebtLabel" xml:space="preserve"><value>{0} borcunu artır</value></data>
+  <data name="Debt_IncreaseReceivableLabel" xml:space="preserve"><value>{0} alacağını artır</value></data>
+  <data name="PaymentEditor_Month" xml:space="preserve"><value>{0} ayına yazılır.</value></data>
 </root>

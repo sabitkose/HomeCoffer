@@ -40,7 +40,8 @@ public sealed partial class DebtsViewModel : ObservableObject
     [ObservableProperty]
     public partial StatementEditorViewModel? StatementEditor { get; set; }
 
-    public bool IsDialogOpen => Editor is not null || StatementEditor is not null || DebtEditor is not null;
+    public bool IsDialogOpen =>
+        Editor is not null || StatementEditor is not null || DebtEditor is not null || PaymentEditor is not null || IncreaseEditor is not null;
 
     partial void OnEditorChanged(CardEditorViewModel? value) => OnPropertyChanged(nameof(IsDialogOpen));
 
@@ -67,10 +68,29 @@ public sealed partial class DebtsViewModel : ObservableObject
     [RelayCommand]
     private void AddReceivable() => DebtEditor = PersonalDebtEditorViewModel.ForNew(_store, this, DebtDirection.Receivable);
 
+    [ObservableProperty]
+    public partial DebtPaymentEditorViewModel? PaymentEditor { get; set; }
+
+    [ObservableProperty]
+    public partial DebtIncreaseEditorViewModel? IncreaseEditor { get; set; }
+
+    partial void OnPaymentEditorChanged(DebtPaymentEditorViewModel? value) => OnPropertyChanged(nameof(IsDialogOpen));
+
+    partial void OnIncreaseEditorChanged(DebtIncreaseEditorViewModel? value) => OnPropertyChanged(nameof(IsDialogOpen));
+
+    internal void PayDebt(PersonalDebtId debt) => PaymentEditor = new DebtPaymentEditorViewModel(_store, this, debt);
+
+    internal void IncreaseDebt(PersonalDebtId debt) => IncreaseEditor = new DebtIncreaseEditorViewModel(_store, this, debt);
+
     internal void EditDebt(PersonalDebtId debt) => DebtEditor = PersonalDebtEditorViewModel.ForExisting(_store, this, debt);
 
     /// <summary>Closes whichever personal debt dialog is open.</summary>
-    internal void CloseDebtDialog() => DebtEditor = null;
+    internal void CloseDebtDialog()
+    {
+        DebtEditor = null;
+        PaymentEditor = null;
+        IncreaseEditor = null;
+    }
 
     /// <summary>After a save, payment or delete: close the dialog and redraw.</summary>
     internal void DebtsChanged()

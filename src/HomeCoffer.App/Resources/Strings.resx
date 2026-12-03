@@ -223,4 +223,13 @@
   <data name="DebtEditor_Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="DebtEditor_DeleteConfirm" xml:space="preserve"><value>Delete this record and its increases?</value></data>
   <data name="DebtEditor_DeleteBlocked" xml:space="preserve"><value>It has recorded payments, so it cannot be deleted.</value></data>
+  <data name="Debt_Pay" xml:space="preserve"><value>Pay</value></data>
+  <data name="Debt_Collect" xml:space="preserve"><value>Collect</value></data>
+  <data name="Debt_AddToDebt" xml:space="preserve"><value>Add to debt</value></data>
+  <data name="Debt_AddToReceivable" xml:space="preserve"><value>Add to receivable</value></data>
+  <data name="Debt_PayLabel" xml:space="preserve"><value>Pay {0}</value></data>
+  <data name="Debt_CollectLabel" xml:space="preserve"><value>Collect from {0}</value></data>
+  <data name="Debt_IncreaseDebtLabel" xml:space="preserve"><value>Add to the debt to {0}</value></data>
+  <data name="Debt_IncreaseReceivableLabel" xml:space="preserve"><value>Add to the receivable from {0}</value></data>
+  <data name="PaymentEditor_Month" xml:space="preserve"><value>Recorded in {0}.</value></data>
 </root>
