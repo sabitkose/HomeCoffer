@@ -8,7 +8,7 @@ public class CardDraftTests
 {
     private static readonly CardDraft Valid = CardDraft.New(Try) with
     {
-        Name = " Bonus ", DueDay = 15, EstimatedStatement = 12000m, Statement = 14500m, Minimum = 4350m,
+        Name = " Everyday card ", DueDay = 15, EstimatedStatement = 12000m, Statement = 14500m, Minimum = 4350m,
     };
 
     [Fact]
@@ -18,7 +18,7 @@ public class CardDraftTests
 
         var card = Valid.ToCard(CardId.New(), M(2026, 12));
 
-        Assert.Equal("Bonus", card.Name);
+        Assert.Equal("Everyday card", card.Name);
         Assert.Equal(15, card.DueDay);
         Assert.Equal(TL(12000), card.EstimatedStatement);
         Assert.Equal(M(2026, 12), card.StartMonth);

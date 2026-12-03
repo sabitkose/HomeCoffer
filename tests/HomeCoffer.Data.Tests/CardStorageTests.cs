@@ -10,7 +10,7 @@ public sealed class CardStorageTests : IDisposable
 
     private readonly BudgetDatabase _database = BudgetDatabase.OpenInMemory();
     private readonly BudgetStore _store;
-    private readonly Card _card = new(CardId.New(), "Bonus", Try, 15, TL(12000), M(2026, 6))
+    private readonly Card _card = new(CardId.New(), "Everyday card", Try, 15, TL(12000), M(2026, 6))
     {
         ClosingDay = 5, CreditLimit = TL(100000), FutureInstallments = TL(20000), InterestRate = 4.25m, InterestPeriod = InterestPeriod.Monthly,
     };
@@ -22,6 +22,13 @@ public sealed class CardStorageTests : IDisposable
     }
 
     public void Dispose() => _database.Dispose();
+
+    [Fact]
+    public void A_store_with_a_card_but_no_items_is_not_empty()
+    {
+        Assert.Empty(_store.LoadItems());
+        Assert.False(_store.IsEmpty);
+    }
 
     [Fact]
     public void A_card_and_its_first_statement_round_trip()
@@ -86,8 +93,8 @@ public sealed class CardStorageTests : IDisposable
     [Fact]
     public void Updating_keeps_start_and_close_and_locks_currency_after_a_payment()
     {
-        _store.UpdateCard(_card with { Name = "Bonus Gold", StartMonth = M(2020, 1) });
-        Assert.Equal("Bonus Gold", _store.LoadCard(_card.Id).Name);
+        _store.UpdateCard(_card with { Name = "Everyday card Gold", StartMonth = M(2020, 1) });
+        Assert.Equal("Everyday card Gold", _store.LoadCard(_card.Id).Name);
         Assert.Equal(M(2026, 6), _store.LoadCard(_card.Id).StartMonth);
 
         _store.AddEntry(_card.Id, M(2026, 6), TL(14500), D(2026, 6, 15));

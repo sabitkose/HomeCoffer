@@ -50,14 +50,21 @@ public static class CardPlan
         return month;
     }
 
-    /// <summary>Months a statement may be entered for: unrealized active months from now to 12 months ahead.</summary>
+    /// <summary>Months a statement may be entered for: unrealized active months from the start month to 12 months ahead.</summary>
     public static IReadOnlyList<BudgetMonth> StatementMonths(Card card, BudgetMonth current, Func<BudgetMonth, bool> isRealized)
     {
         ArgumentNullException.ThrowIfNull(card);
         ArgumentNullException.ThrowIfNull(isRealized);
-        return Enumerable.Range(0, StatementMonthsAhead + 1)
-            .Select(current.AddMonths)
-            .Where(m => card.IsActiveIn(m) && !isRealized(m))
-            .ToArray();
+        var last = current.AddMonths(StatementMonthsAhead);
+        var months = new List<BudgetMonth>();
+        for (var m = card.StartMonth; m <= last; m = m.Next())
+        {
+            if (card.IsActiveIn(m) && !isRealized(m))
+            {
+                months.Add(m);
+            }
+        }
+
+        return months;
     }
 }

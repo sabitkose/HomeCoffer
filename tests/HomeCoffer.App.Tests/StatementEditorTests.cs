@@ -12,7 +12,7 @@ public sealed class StatementEditorTests : EditorFixture
 
     public StatementEditorTests()
     {
-        _card = new Card(CardId.New(), "Bonus", Try, 15, new Money(12000, Try), new BudgetMonth(2026, 6));
+        _card = new Card(CardId.New(), "Everyday card", Try, 15, new Money(12000, Try), new BudgetMonth(2026, 6));
         Store.AddCard(_card, new Statement(_card.Id, new BudgetMonth(2026, 6), new Money(14500, Try)));
         _debts = new DebtsViewModel(Store, new FixedTime(new DateTimeOffset(2026, 6, 10, 12, 0, 0, TimeSpan.Zero)));
     }

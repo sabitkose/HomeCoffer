@@ -12,20 +12,20 @@ public sealed class CardPaymentsTests : EditorFixture
 
     public CardPaymentsTests()
     {
-        _card = new Card(CardId.New(), "Bonus", Try, 15, new Money(12000, Try), new BudgetMonth(2026, 5));
+        _card = new Card(CardId.New(), "Everyday card", Try, 15, new Money(12000, Try), new BudgetMonth(2026, 5));
         Store.AddCard(_card, new Statement(_card.Id, new BudgetMonth(2026, 5), new Money(9000, Try)));
         Store.SetStatement(new Statement(_card.Id, new BudgetMonth(2026, 6), new Money(14500, Try), new Money(4350, Try)));
         Screen.Rebuild();
     }
 
-    private LineRowViewModel CardRow => Screen.Rows.OfType<LineRowViewModel>().Single(r => r.Label == "Bonus");
+    private LineRowViewModel CardRow => Screen.Rows.OfType<LineRowViewModel>().Single(r => r.Label == "Everyday card");
 
     [Fact]
     public void The_card_section_comes_after_expenses_with_its_card()
     {
         var sections = Screen.Rows.Select((row, index) => (row, index)).ToArray();
         var cardSection = sections.Single(x => x.row is NoteSectionRowViewModel).index;
-        var cardLine = sections.Single(x => x.row is LineRowViewModel { Label: "Bonus" }).index;
+        var cardLine = sections.Single(x => x.row is LineRowViewModel { Label: "Everyday card" }).index;
 
         Assert.True(cardSection > sections.Last(x => x.row is SectionRowViewModel).index);
         Assert.Equal(cardSection + 1, cardLine);
@@ -87,7 +87,7 @@ public sealed class CardPaymentsTests : EditorFixture
         var opened = 0;
         var screen = new PaymentTrackingViewModel(Store, TimeProvider.System, () => opened++);
         screen.SelectedYear = new BudgetYear(2026, 1); // the card's year, whatever today is
-        var row = screen.Rows.OfType<LineRowViewModel>().Single(r => r.Label == "Bonus");
+        var row = screen.Rows.OfType<LineRowViewModel>().Single(r => r.Label == "Everyday card");
 
         row.EditCommand!.Execute(null);
         screen.OpenCardDetails(_card.Id, new BudgetMonth(2026, 6));

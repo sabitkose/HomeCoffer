@@ -26,24 +26,24 @@ public sealed class ShellTests : EditorFixture
     {
         var shell = new ShellViewModel(Store, TimeProvider.System);
         shell.ShowDebtsCommand.Execute(null);
-        var card = new Card(CardId.New(), "Bonus", Try, 15, new Money(12000, Try), new BudgetMonth(2026, 1));
+        var card = new Card(CardId.New(), "Everyday card", Try, 15, new Money(12000, Try), new BudgetMonth(2026, 1));
         Store.AddCard(card, new Statement(card.Id, new BudgetMonth(2026, 1), new Money(100, Try)));
 
         shell.ShowPaymentTrackingCommand.Execute(null);
         shell.PaymentTracking.SelectedYear = new BudgetYear(2026, 1);
 
-        Assert.Contains(shell.PaymentTracking.Rows, r => r is LineRowViewModel { Label: "Bonus" });
+        Assert.Contains(shell.PaymentTracking.Rows, r => r is LineRowViewModel { Label: "Everyday card" });
     }
 
     [Fact]
     public void Opening_a_card_row_header_shows_debts()
     {
-        var card = new Card(CardId.New(), "Bonus", Try, 15, new Money(12000, Try), new BudgetMonth(2026, 1));
+        var card = new Card(CardId.New(), "Everyday card", Try, 15, new Money(12000, Try), new BudgetMonth(2026, 1));
         Store.AddCard(card, new Statement(card.Id, new BudgetMonth(2026, 1), new Money(100, Try)));
         var shell = new ShellViewModel(Store, TimeProvider.System);
         shell.PaymentTracking.SelectedYear = new BudgetYear(2026, 1);
 
-        shell.PaymentTracking.Rows.OfType<LineRowViewModel>().Single(r => r.Label == "Bonus").EditCommand!.Execute(null);
+        shell.PaymentTracking.Rows.OfType<LineRowViewModel>().Single(r => r.Label == "Everyday card").EditCommand!.Execute(null);
 
         Assert.Same(shell.Debts, shell.Current);
     }

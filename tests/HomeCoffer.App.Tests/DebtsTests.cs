@@ -12,9 +12,9 @@ public sealed class DebtsTests : EditorFixture
 
     private DebtsViewModel NewDebts() => new(Store, June10);
 
-    private Card AddBonus()
+    private Card AddEveryday()
     {
-        var card = new Card(CardId.New(), "Bonus", Try, 15, new Money(12000, Try), new BudgetMonth(2026, 6))
+        var card = new Card(CardId.New(), "Everyday card", Try, 15, new Money(12000, Try), new BudgetMonth(2026, 6))
         {
             CreditLimit = new Money(100000, Try), FutureInstallments = new Money(20000, Try), InterestRate = 4.25m,
         };
@@ -34,11 +34,11 @@ public sealed class DebtsTests : EditorFixture
     [Fact]
     public void A_card_box_shows_statement_minimum_due_date_and_limit_usage()
     {
-        AddBonus();
+        AddEveryday();
 
         var box = Assert.Single(NewDebts().Cards);
 
-        Assert.Equal("Bonus", box.Name);
+        Assert.Equal("Everyday card", box.Name);
         Assert.Contains("14", box.CurrentStatementText, StringComparison.Ordinal);
         Assert.NotNull(box.MinimumText);
         Assert.Contains("15", box.DueDateText, StringComparison.Ordinal);
@@ -50,7 +50,7 @@ public sealed class DebtsTests : EditorFixture
     [Fact]
     public void A_partial_payment_last_month_shows_the_carry_over_warning()
     {
-        var card = AddBonus();
+        var card = AddEveryday();
         Store.AddEntry(card.Id, new BudgetMonth(2026, 6), new Money(5000, Try), new DateOnly(2026, 6, 9));
 
         var box = Assert.Single(NewDebts().Cards);
@@ -62,7 +62,7 @@ public sealed class DebtsTests : EditorFixture
     [Fact]
     public void Closed_cards_leave_the_list()
     {
-        var card = AddBonus();
+        var card = AddEveryday();
         Store.CloseCard(card.Id, new BudgetMonth(2026, 6));
 
         Assert.Empty(NewDebts().Cards);
@@ -75,7 +75,7 @@ public sealed class DebtsTests : EditorFixture
         debts.AddCardCommand.Execute(null);
         var editor = debts.Editor!;
 
-        editor.Name = "Bonus";
+        editor.Name = "Everyday card";
         editor.DueDayText = "15";
         editor.EstimateText = "12000";
         editor.StatementText = "14500";
@@ -96,7 +96,7 @@ public sealed class DebtsTests : EditorFixture
         debts.AddCardCommand.Execute(null);
         var editor = debts.Editor!;
 
-        editor.Name = "Bonus";
+        editor.Name = "Everyday card";
         editor.DueDayText = "40";
         editor.EstimateText = "abc";
         editor.StatementText = "100";
@@ -111,22 +111,22 @@ public sealed class DebtsTests : EditorFixture
     [Fact]
     public void Editing_keeps_the_statement_fields_hidden_and_saves_changes()
     {
-        var card = AddBonus();
+        var card = AddEveryday();
         var debts = NewDebts();
         debts.EditCard(card.Id);
         var editor = debts.Editor!;
 
         Assert.False(editor.ShowsStatement);
-        editor.Name = "Bonus Gold";
+        editor.Name = "Everyday card Gold";
         editor.SaveCommand.Execute(null);
 
-        Assert.Equal("Bonus Gold", Store.LoadCard(card.Id).Name);
+        Assert.Equal("Everyday card Gold", Store.LoadCard(card.Id).Name);
     }
 
     [Fact]
     public void A_card_with_payments_is_closed_not_deleted_and_its_currency_is_locked()
     {
-        var card = AddBonus();
+        var card = AddEveryday();
         Store.AddEntry(card.Id, new BudgetMonth(2026, 6), new Money(14500, Try), new DateOnly(2026, 6, 9));
         var debts = NewDebts();
         debts.EditCard(card.Id);
@@ -145,7 +145,7 @@ public sealed class DebtsTests : EditorFixture
     [Fact]
     public void A_card_without_payments_can_be_deleted()
     {
-        var card = AddBonus();
+        var card = AddEveryday();
         var debts = NewDebts();
         debts.EditCard(card.Id);
 
