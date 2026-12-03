@@ -4,7 +4,7 @@ using HomeCoffer.Domain.Periods;
 namespace HomeCoffer.Domain.Tracking;
 
 /// <summary>
-/// The realized part of one cell (item × budget month): its sub-entries and the planned amount that was
+/// The realized part of one cell (line × budget month): its sub-entries and the planned amount that was
 /// valid when the cell was realized. A cell with no record is either planned (from the schedule) or empty.
 /// Undoing a realization deletes the record: a planned cell shows its plan again (actual back to zero,
 /// plan unchanged) and an unplanned cell becomes empty.
@@ -13,15 +13,16 @@ public sealed class CellRecord
 {
     private readonly List<SubEntry> _subEntries = [];
 
-    private CellRecord(ItemId itemId, Currency currency, BudgetMonth month, Money? plannedAtRealization)
+    private CellRecord(LineId line, Currency currency, BudgetMonth month, Money? plannedAtRealization)
     {
-        ItemId = itemId;
+        Line = line;
         Currency = currency;
         Month = month;
         PlannedAtRealization = plannedAtRealization;
     }
 
-    public ItemId ItemId { get; }
+    /// <summary>The item or card this cell belongs to.</summary>
+    public LineId Line { get; }
 
     public Currency Currency { get; }
 
@@ -42,8 +43,19 @@ public sealed class CellRecord
     public static CellRecord WithSubEntry(Item item, BudgetMonth month, SubEntry first, PeriodCalendar calendar)
     {
         ArgumentNullException.ThrowIfNull(item);
+        return Start(item.Id, item.Currency, month, CellEvaluator.CurrentPlan(item, month, calendar).Planned, first);
+    }
+
+    /// <summary>Realizes a cell of any line with its first sub-entry, freezing <paramref name="plannedNow"/>.</summary>
+    public static CellRecord Start(LineId line, Currency currency, BudgetMonth month, Money? plannedNow, SubEntry first)
+    {
         ArgumentNullException.ThrowIfNull(first);
-        var record = new CellRecord(item.Id, item.Currency, month, CellEvaluator.CurrentPlan(item, month, calendar).Planned);
+        if (plannedNow is { } plan && plan.Currency != currency)
+        {
+            throw new ArgumentException($"The plan must be in {currency}.", nameof(plannedNow));
+        }
+
+        var record = new CellRecord(line, currency, month, plannedNow);
         record.AddSubEntry(first);
         return record;
     }
@@ -52,7 +64,7 @@ public sealed class CellRecord
     /// Rebuilds a stored record exactly as it was realized. The plan is not recomputed: it is the one frozen
     /// at realization, even if the item's plan has changed since.
     /// </summary>
-    public static CellRecord Restore(ItemId itemId, Currency currency, BudgetMonth month, Money? plannedAtRealization,
+    public static CellRecord Restore(LineId line, Currency currency, BudgetMonth month, Money? plannedAtRealization,
         IEnumerable<SubEntry> subEntries)
     {
         ArgumentNullException.ThrowIfNull(subEntries);
@@ -61,7 +73,7 @@ public sealed class CellRecord
             throw new ArgumentException($"The plan must be in {currency}.", nameof(plannedAtRealization));
         }
 
-        var record = new CellRecord(itemId, currency, month, plannedAtRealization);
+        var record = new CellRecord(line, currency, month, plannedAtRealization);
         foreach (var entry in subEntries)
         {
             record.AddSubEntry(entry);

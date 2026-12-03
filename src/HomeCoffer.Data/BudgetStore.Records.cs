@@ -15,10 +15,10 @@ public sealed partial class BudgetStore
             Add(command, "$last", Codec.Month(year.Last));
         });
 
-    public CellRecord? RecordOf(ItemId item, BudgetMonth month) =>
+    public CellRecord? RecordOf(LineId line, BudgetMonth month) =>
         ReadRecords("c.item_id = $item AND c.month = $month", command =>
         {
-            Add(command, "$item", Codec.Id(item.Value));
+            Add(command, "$item", Codec.Id(line.Value));
             Add(command, "$month", Codec.Month(month));
         }).SingleOrDefault();
 
@@ -28,11 +28,11 @@ public sealed partial class BudgetStore
     /// </summary>
     /// <exception cref="ArgumentException">The amount is not in the item's currency.</exception>
     /// <exception cref="KeyNotFoundException">No item has this id.</exception>
-    public void AddEntry(ItemId itemId, BudgetMonth month, Money amount, DateOnly date)
+    public void AddEntry(LineId line, BudgetMonth month, Money amount, DateOnly date)
     {
-        var item = LoadItem(itemId);
+        var item = LoadItem(new ItemId(line.Value));
         var entry = new SubEntry(amount, date);
-        var existing = RecordOf(itemId, month);
+        var existing = RecordOf(line, month);
         var realizes = existing is null;
         // Let the domain validate the entry (currency) and decide the frozen plan before anything is written.
         var frozen = existing is null
@@ -43,7 +43,7 @@ public sealed partial class BudgetStore
         var payload = Payload.Write(w =>
         {
             w.WriteString("entryId", entryId);
-            w.WriteString("itemId", Codec.Id(itemId.Value));
+            w.WriteString("itemId", Codec.Id(line.Value));
             w.WriteString("month", Codec.Month(month));
             w.WriteString("amount", Codec.Amount(amount.Amount));
             w.WriteString("currency", amount.Currency.Code);
@@ -62,7 +62,7 @@ public sealed partial class BudgetStore
                 using var record = _database.Command(
                     "INSERT INTO cell_records (item_id, month, planned_at_realization) VALUES ($item, $month, $planned);",
                     transaction);
-                Add(record, "$item", Codec.Id(itemId.Value));
+                Add(record, "$item", Codec.Id(line.Value));
                 Add(record, "$month", Codec.Month(month));
                 Add(record, "$planned", planned);
                 record.ExecuteNonQuery();
@@ -75,7 +75,7 @@ public sealed partial class BudgetStore
                         (SELECT COALESCE(MAX(seq), 0) + 1 FROM sub_entries WHERE item_id = $item AND month = $month));
                 """, transaction);
             Add(insert, "$id", entryId);
-            Add(insert, "$item", Codec.Id(itemId.Value));
+            Add(insert, "$item", Codec.Id(line.Value));
             Add(insert, "$month", Codec.Month(month));
             Add(insert, "$amount", Codec.Amount(amount.Amount));
             Add(insert, "$date", Codec.Date(date));
@@ -84,22 +84,22 @@ public sealed partial class BudgetStore
     }
 
     /// <summary>Undoes a realization: the record and all its entries go. Does nothing if the cell is not realized.</summary>
-    public void UndoRealization(ItemId itemId, BudgetMonth month)
+    public void UndoRealization(LineId line, BudgetMonth month)
     {
-        if (RecordOf(itemId, month) is null)
+        if (RecordOf(line, month) is null)
         {
             return;
         }
 
         var payload = Payload.Write(w =>
         {
-            w.WriteString("itemId", Codec.Id(itemId.Value));
+            w.WriteString("itemId", Codec.Id(line.Value));
             w.WriteString("month", Codec.Month(month));
         });
         Write("RealizationUndone", payload, transaction =>
         {
             using var command = _database.Command("DELETE FROM cell_records WHERE item_id = $item AND month = $month;", transaction);
-            Add(command, "$item", Codec.Id(itemId.Value));
+            Add(command, "$item", Codec.Id(line.Value));
             Add(command, "$month", Codec.Month(month));
             command.ExecuteNonQuery();
         });
@@ -142,7 +142,7 @@ public sealed partial class BudgetStore
             {
                 var first = cell.First();
                 return CellRecord.Restore(
-                    new ItemId(Guid.Parse(first.Item)),
+                    new LineId(Guid.Parse(first.Item)),
                     first.Currency,
                     Codec.ParseMonth(first.Month),
                     first.Plan is { } plan ? new Money(Codec.ParseAmount(plan), first.Currency) : null,

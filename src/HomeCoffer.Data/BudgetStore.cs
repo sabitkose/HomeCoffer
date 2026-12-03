@@ -206,7 +206,7 @@ public sealed partial class BudgetStore
     }
 
     /// <summary>True when at least one cell of the item is realized.</summary>
-    public bool HasRealizedCells(ItemId id)
+    public bool HasRealizedCells(LineId id)
     {
         using var command = _database.Command("SELECT EXISTS (SELECT 1 FROM cell_records WHERE item_id = $id);");
         Add(command, "$id", Codec.Id(id.Value));

@@ -89,8 +89,8 @@ public sealed class RecordStorageTests : IDisposable
         var records = _store.LoadRecords(new BudgetYear(2026, 1));
 
         Assert.Equal(
-            new[] { (_rent.Id, M(2026, 1)), (_market.Id, M(2026, 12)) }.OrderBy(x => x.Item2),
-            records.Select(r => (r.ItemId, r.Month)).OrderBy(x => x.Month));
+            new[] { ((LineId)_rent.Id, M(2026, 1)), ((LineId)_market.Id, M(2026, 12)) }.OrderBy(x => x.Item2),
+            records.Select(r => (r.Line, r.Month)).OrderBy(x => x.Month));
     }
 
     [Fact]
