@@ -165,6 +165,7 @@
   <data name="CardEditor_Positive" xml:space="preserve"><value>Enter an amount greater than zero.</value></data>
   <data name="CardEditor_NotNegative" xml:space="preserve"><value>Enter zero or more.</value></data>
   <data name="CardEditor_MinimumAbove" xml:space="preserve"><value>The minimum cannot be more than the statement.</value></data>
+  <data name="Input_UseDecimalSeparator" xml:space="preserve"><value>Use &quot;{0}&quot; for decimals, for example 4{0}25.</value></data>
   <data name="CardEditor_NotANumber" xml:space="preserve"><value>Enter a number.</value></data>
   <data name="CardEditor_LockedHint" xml:space="preserve"><value>It has recorded payments, so the currency cannot be changed.</value></data>
   <data name="CardEditor_Delete" xml:space="preserve"><value>Delete card</value></data>

@@ -242,18 +242,18 @@ public sealed partial class CardEditorViewModel : ObservableObject
             IsNew = IsNew,
         };
         var errors = draft.Validate();
-        string? ErrorOf(CardField field, bool notANumber) =>
-            notANumber ? Strings.CardEditor_NotANumber : errors.Where(e => e.Field == field).Select(Message).FirstOrDefault();
+        string? ErrorOf(CardField field, bool notANumber, string? text = null) =>
+            notANumber ? InputNumber.ErrorFor(text, Strings.CardEditor_NotANumber) : errors.Where(e => e.Field == field).Select(Message).FirstOrDefault();
 
         NameError = ErrorOf(CardField.Name, false);
         DueDayError = ErrorOf(CardField.DueDay, dueDayBad);
-        EstimateError = ErrorOf(CardField.EstimatedStatement, estimateBad);
-        StatementError = IsNew ? ErrorOf(CardField.Statement, statementBad) : null;
-        MinimumError = IsNew ? ErrorOf(CardField.Minimum, minimumBad) : null;
+        EstimateError = ErrorOf(CardField.EstimatedStatement, estimateBad, EstimateText);
+        StatementError = IsNew ? ErrorOf(CardField.Statement, statementBad, StatementText) : null;
+        MinimumError = IsNew ? ErrorOf(CardField.Minimum, minimumBad, MinimumText) : null;
         ClosingDayError = ErrorOf(CardField.ClosingDay, closingBad);
-        LimitError = ErrorOf(CardField.CreditLimit, limitBad);
-        FutureError = ErrorOf(CardField.FutureInstallments, futureBad);
-        InterestError = ErrorOf(CardField.InterestRate, interestBad);
+        LimitError = ErrorOf(CardField.CreditLimit, limitBad, LimitText);
+        FutureError = ErrorOf(CardField.FutureInstallments, futureBad, FutureText);
+        InterestError = ErrorOf(CardField.InterestRate, interestBad, InterestText);
 
         // A pristine new dialog shows no "required" errors until the user has typed something.
         if (IsNew && string.IsNullOrEmpty(Name) && string.IsNullOrEmpty(DueDayText) && string.IsNullOrEmpty(EstimateText) && string.IsNullOrEmpty(StatementText))

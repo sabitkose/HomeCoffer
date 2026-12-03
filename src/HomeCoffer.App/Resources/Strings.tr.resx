@@ -165,6 +165,7 @@
   <data name="CardEditor_Positive" xml:space="preserve"><value>Sıfırdan büyük bir tutar girin.</value></data>
   <data name="CardEditor_NotNegative" xml:space="preserve"><value>Sıfır ya da daha büyük bir değer girin.</value></data>
   <data name="CardEditor_MinimumAbove" xml:space="preserve"><value>Asgari ödeme ekstreden büyük olamaz.</value></data>
+  <data name="Input_UseDecimalSeparator" xml:space="preserve"><value>Ondalık için &quot;{0}&quot; kullanın, örneğin 4{0}25.</value></data>
   <data name="CardEditor_NotANumber" xml:space="preserve"><value>Bir sayı girin.</value></data>
   <data name="CardEditor_LockedHint" xml:space="preserve"><value>Kayıtlı ödemesi olduğu için para birimi değiştirilemez.</value></data>
   <data name="CardEditor_Delete" xml:space="preserve"><value>Kartı sil</value></data>

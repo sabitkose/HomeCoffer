@@ -397,9 +397,9 @@ public sealed partial class ItemEditorViewModel : ObservableObject
         ShowsNewGroup = SelectedGroup is { IsNew: true };
 
         CurrencyError = CurrencyCatalog.Find(_currencies, CurrencyText) is null ? Strings.Editor_CurrencyUnknown : null;
-        var amount = ParseDecimal(AmountText, out var amountInvalid);
-        var dueDay = ParseInt(DueDayText, out var dueDayInvalid);
-        var endCount = ParseInt(EndCountText, out var endCountInvalid);
+        var amount = InputNumber.ParseDecimal(AmountText, out var amountInvalid);
+        var dueDay = InputNumber.ParseInt(DueDayText, out var dueDayInvalid);
+        var endCount = InputNumber.ParseInt(EndCountText, out var endCountInvalid);
         StartError = (dayBased ? StartDate is null : StartYear is null) ? Strings.Editor_StartRequired : null;
 
         var draft = new ItemDraft
@@ -423,7 +423,7 @@ public sealed partial class ItemEditorViewModel : ObservableObject
         string? ErrorOf(DraftField field) => errors.Where(e => e.Field == field).Select(Message).FirstOrDefault();
 
         NameError = _nameTouched || !IsNew ? ErrorOf(DraftField.Name) : null;
-        AmountError = amountInvalid ? Strings.Editor_InvalidNumber : ErrorOf(DraftField.PlannedAmount);
+        AmountError = amountInvalid ? InputNumber.ErrorFor(AmountText, Strings.Editor_InvalidNumber) : ErrorOf(DraftField.PlannedAmount);
         DueError = dueDayInvalid && ShowsDueDay ? Strings.Editor_InvalidNumber : ErrorOf(DraftField.Due);
         EndError = endCountInvalid && ShowsEndCount ? Strings.Editor_InvalidNumber : ErrorOf(DraftField.End);
         GroupError = !ShowsNewGroup ? null
@@ -487,38 +487,4 @@ public sealed partial class ItemEditorViewModel : ObservableObject
         (DraftField.End, DraftProblem.BeforeStart) => Strings.Editor_EndBeforeStart,
         _ => Strings.Editor_EndCountPositive,
     };
-
-    private static decimal? ParseDecimal(string text, out bool invalid)
-    {
-        invalid = false;
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return null;
-        }
-
-        if (decimal.TryParse(text, NumberStyles.Number, CultureInfo.CurrentCulture, out var value))
-        {
-            return value;
-        }
-
-        invalid = true;
-        return null;
-    }
-
-    private static int? ParseInt(string text, out bool invalid)
-    {
-        invalid = false;
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return null;
-        }
-
-        if (int.TryParse(text, NumberStyles.Integer, CultureInfo.CurrentCulture, out var value))
-        {
-            return value;
-        }
-
-        invalid = true;
-        return null;
-    }
 }

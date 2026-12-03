@@ -17,10 +17,13 @@ public abstract class EditorFixture : IDisposable
     protected static readonly Currency Try = Currency.Parse("TRY");
     protected static readonly Currency Usd = Currency.Parse("USD");
 
+    /// <summary>The fixture's clock: 10 June 2026.</summary>
+    protected static readonly TimeProvider Time = new FixedTime(new DateTimeOffset(2026, 6, 10, 12, 0, 0, TimeSpan.Zero));
+
     protected EditorFixture()
     {
         Database = BudgetDatabase.OpenInMemory();
-        Store = new BudgetStore(Database, new FixedTime(new DateTimeOffset(2026, 6, 10, 12, 0, 0, TimeSpan.Zero)));
+        Store = new BudgetStore(Database, Time);
         Bills = new Group(GroupId.New(), "Bills", ItemKind.Expense, Try, Parent: null);
         Salary = Monthly("Salary", ItemKind.Income, new Money(50000, Try));
         Rent = Monthly("Rent", ItemKind.Expense, new Money(15000, Try));
@@ -32,7 +35,7 @@ public abstract class EditorFixture : IDisposable
         Store.AddItem(Electricity);
         Store.AddItem(Netflix);
         Store.AddEntry(Rent.Id, new BudgetMonth(2026, 1), new Money(15000, Try), new DateOnly(2026, 1, 5));
-        Screen = new PaymentTrackingViewModel(Store, new FixedTime(new DateTimeOffset(2026, 6, 10, 12, 0, 0, TimeSpan.Zero)));
+        Screen = new PaymentTrackingViewModel(Store, Time);
     }
 
     protected BudgetDatabase Database { get; }
