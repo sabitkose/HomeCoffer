@@ -1,3 +1,4 @@
+using HomeCoffer.Domain.Cards;
 using HomeCoffer.Domain.Monetary;
 using HomeCoffer.Domain.Periods;
 using HomeCoffer.Domain.Tracking;
@@ -26,27 +27,28 @@ public sealed partial class BudgetStore
         }).SingleOrDefault();
 
     /// <summary>
-    /// Adds an actual payment or receipt to a cell. The first one realizes the cell and freezes the plan valid
-    /// now; later ones join it in order.
+    /// Adds an actual payment or receipt to an item or card cell. The first one realizes the cell and freezes the plan
+    /// valid now (for a card: statement, else estimate plus carry-over); later ones join it in order.
     /// </summary>
-    /// <exception cref="ArgumentException">The amount is not in the item's currency.</exception>
-    /// <exception cref="KeyNotFoundException">No item has this id.</exception>
+    /// <exception cref="ArgumentException">The amount is not in the line's currency.</exception>
+    /// <exception cref="KeyNotFoundException">No item or card has this id.</exception>
     public void AddEntry(LineId line, BudgetMonth month, Money amount, DateOnly date)
     {
-        var item = LoadItem(new ItemId(line.Value));
+        var (item, card) = ResolveLine(line);
         var entry = new SubEntry(amount, date);
         var existing = RecordOf(line, month);
         var realizes = existing is null;
         // Let the domain validate the entry (currency) and decide the frozen plan before anything is written.
-        var frozen = existing is null
-            ? CellRecord.WithSubEntry(item, month, entry, Calendar).PlannedAtRealization
-            : AddForValidation(existing, entry);
+        var frozen = existing is not null ? AddForValidation(existing, entry)
+            : item is not null ? CellRecord.WithSubEntry(item, month, entry, Calendar).PlannedAtRealization
+            : CellRecord.Start(line, card!.Currency, month,
+                CardPlan.PlanOf(card, month, StatementOf(card.Id, month), RecordOf(line, month.Previous()))?.Amount, entry).PlannedAtRealization;
         var planned = frozen is { } plan ? Codec.Amount(plan.Amount) : null;
         var entryId = Codec.Id(Guid.NewGuid());
         var payload = Payload.Write(w =>
         {
             w.WriteString("entryId", entryId);
-            w.WriteString("itemId", Codec.Id(line.Value));
+            w.WriteString(LineKey(item), Codec.Id(line.Value));
             w.WriteString("month", Codec.Month(month));
             w.WriteString("amount", Codec.Amount(amount.Amount));
             w.WriteString("currency", amount.Currency.Code);
@@ -86,7 +88,7 @@ public sealed partial class BudgetStore
         });
     }
 
-    /// <summary>Undoes a realization: the record and all its entries go. Does nothing if the cell is not realized.</summary>
+    /// <summary>Undoes the realization of an item or card cell: the record and all its entries go. Does nothing if the cell is not realized.</summary>
     public void UndoRealization(LineId line, BudgetMonth month)
     {
         if (RecordOf(line, month) is null)
@@ -94,9 +96,10 @@ public sealed partial class BudgetStore
             return;
         }
 
+        var (item, _) = ResolveLine(line);
         var payload = Payload.Write(w =>
         {
-            w.WriteString("itemId", Codec.Id(line.Value));
+            w.WriteString(LineKey(item), Codec.Id(line.Value));
             w.WriteString("month", Codec.Month(month));
         });
         Write("RealizationUndone", payload, transaction =>
@@ -107,6 +110,16 @@ public sealed partial class BudgetStore
             command.ExecuteNonQuery();
         });
     }
+
+    /// <summary>The item or the card a line id belongs to.</summary>
+    /// <exception cref="KeyNotFoundException">Neither has this id.</exception>
+    private (Item? Item, Card? Card) ResolveLine(LineId line) =>
+        FindItem(line.Value) is { } item ? (item, null)
+        : FindCard(line.Value) is { } card ? (null, card)
+        : throw new KeyNotFoundException($"No item or card with id {line.Value}.");
+
+    /// <summary>Change-log payload key of the line: "itemId" for items, "cardId" for cards.</summary>
+    private static string LineKey(Item? item) => item is not null ? "itemId" : "cardId";
 
     /// <summary>Validates an entry against a loaded (throw-away) copy of the record; returns no plan.</summary>
     private static Money? AddForValidation(CellRecord loadedCopy, SubEntry entry)

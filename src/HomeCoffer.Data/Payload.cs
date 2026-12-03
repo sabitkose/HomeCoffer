@@ -36,7 +36,7 @@ internal static class Payload
         writer.WriteEndObject();
     }
 
-    private static void WriteNumberOrNull(Utf8JsonWriter writer, string name, int? value)
+    internal static void WriteNumberOrNull(Utf8JsonWriter writer, string name, int? value)
     {
         if (value is { } number)
         {

@@ -205,7 +205,7 @@ public sealed partial class BudgetStore
         });
     }
 
-    /// <summary>True when at least one cell of the item is realized.</summary>
+    /// <summary>True when at least one cell of the item or card is realized.</summary>
     public bool HasRealizedCells(LineId id)
     {
         using var command = _database.Command("SELECT EXISTS (SELECT 1 FROM cell_records WHERE line_id = $id);");
@@ -281,6 +281,13 @@ public sealed partial class BudgetStore
         using var command = _database.Command($"SELECT {ItemColumns} FROM items WHERE id = $id;");
         Add(command, "$id", Codec.Id(id.Value));
         return ReadItems(command).SingleOrDefault() ?? throw new KeyNotFoundException($"No item with id {id.Value}.");
+    }
+
+    private Item? FindItem(Guid id)
+    {
+        using var command = _database.Command($"SELECT {ItemColumns} FROM items WHERE id = $id;");
+        Add(command, "$id", Codec.Id(id));
+        return ReadItems(command).SingleOrDefault();
     }
 
     private static List<Item> ReadItems(SqliteCommand command)
