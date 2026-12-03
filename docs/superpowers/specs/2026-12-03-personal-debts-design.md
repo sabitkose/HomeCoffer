@@ -1,6 +1,6 @@
 # Personal debts and receivables — design
 
-Date: 2026-12-03 · Status: approved in conversation, pending written review
+Date: 2026-12-03 · Status: approved; implemented (see "Changes during implementation")
 
 ## Goal
 
@@ -190,3 +190,18 @@ Each write is one transaction with one change-log row: `DebtAdded`, `DebtChanged
   grid, quick-realize, screen refresh in both directions.
 - **Manual:** a checklist for running the app (back up the database first: the first start migrates it to
   version 3).
+
+## Changes during implementation
+
+- In Turkish the increase actions are "Borcu artır" / "Alacağı artır", and the add buttons "+ Kişisel borç ekle" /
+  "+ Alacak ekle", so increasing a debt cannot be confused with adding a new one. English is unchanged.
+- "Remaining at start" may be left blank in the dialog: it then equals the total.
+- Changing the monthly amount or the payment day of an existing record starts its plan again from the next payment
+  day (the start month is recomputed); other edits keep the start month. `UpdateDebt` stores the start month it is
+  given.
+- The store exposes `LoadDebtState(id)` / `LoadDebtStates()` (a `DebtState` carries the total, what is left, what was
+  paid and the realized cells) instead of a separate `LeftOf`.
+- Cards and personal debts share one due-day rule (`DueDays`, in Scheduling).
+- `AddEntry` refuses an amount of zero or less on a personal debt line; a refund is entered by undoing the payment.
+- The grid row of a record shows what is left under its name; the Pay / Collect dialog says which month the payment is
+  recorded in.
