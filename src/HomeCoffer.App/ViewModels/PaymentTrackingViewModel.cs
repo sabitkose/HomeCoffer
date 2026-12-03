@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using HomeCoffer.Data;
 using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
+using HomeCoffer.Domain.Cards;
 using HomeCoffer.Domain.Monetary;
 using HomeCoffer.Domain.Periods;
 using HomeCoffer.Domain.Tracking;
@@ -15,13 +16,15 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
 {
     private readonly BudgetStore _store;
     private readonly TimeProvider _time;
+    private readonly Action? _showDebts;
     private readonly HashSet<GroupId> _collapsed = [];
     private PaymentGrid? _grid;
 
-    public PaymentTrackingViewModel(BudgetStore store, TimeProvider time)
+    public PaymentTrackingViewModel(BudgetStore store, TimeProvider time, Action? showDebts = null)
     {
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _time = time ?? throw new ArgumentNullException(nameof(time));
+        _showDebts = showDebts;
         var currentYear = Calendar.YearOf(Today);
         Years = [currentYear.Previous(), currentYear, currentYear.Next()];
         SelectedYear = currentYear; // builds the grid
@@ -41,8 +44,9 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
     [ObservableProperty]
     public partial bool ShowAll { get; set; }
 
+    /// <summary>The open cell dialog: <see cref="CellDetailsViewModel"/> (item) or <see cref="CardCellDetailsViewModel"/>.</summary>
     [ObservableProperty]
-    public partial CellDetailsViewModel? Details { get; set; }
+    public partial ObservableObject? Details { get; set; }
 
     [ObservableProperty]
     public partial ItemEditorViewModel? Editor { get; set; }
@@ -63,7 +67,7 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
 
     partial void OnEditorChanged(ItemEditorViewModel? value) => OnPropertyChanged(nameof(IsDialogOpen));
 
-    partial void OnDetailsChanged(CellDetailsViewModel? value) => OnPropertyChanged(nameof(IsDialogOpen));
+    partial void OnDetailsChanged(ObservableObject? value) => OnPropertyChanged(nameof(IsDialogOpen));
 
     partial void OnSelectedYearChanged(BudgetYear value)
     {
@@ -79,7 +83,10 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
 
     internal void Rebuild()
     {
-        _grid = PaymentGrid.Build(SelectedYear, _store.LoadItems(), _store.LoadGroups(), _store.LoadRecords(SelectedYear), Today, Calendar, ShowAll);
+        // The month before the year is loaded too: January's card plan includes December's unpaid part.
+        var records = _store.LoadRecords(SelectedYear.First.Previous(), SelectedYear.Last);
+        _grid = PaymentGrid.Build(SelectedYear, _store.LoadItems(), _store.LoadGroups(), records, Today, Calendar, ShowAll);
+        var cardRows = CardRows.Build(SelectedYear, _store.LoadCards(), _store.LoadStatements(), records, Today, Calendar, ShowAll);
         var months = SelectedYear.Months;
 
         MonthHeaders.Clear();
@@ -91,6 +98,14 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
         Rows.Clear();
         AddSection(Strings.Section_Income, ItemKind.Income, _grid.IncomeRows, months);
         AddSection(Strings.Section_Expense, ItemKind.Expense, _grid.ExpenseRows, months);
+        if (cardRows.Count > 0)
+        {
+            Rows.Add(new NoteSectionRowViewModel(Strings.Section_CardPayments, Strings.Section_NotInTotals));
+            foreach (var row in cardRows)
+            {
+                Rows.Add(LineRowViewModel.ForCard(row, months, this));
+            }
+        }
 
         Totals.Clear();
         foreach (var currency in _grid.AnnualTotals.Currencies)
@@ -164,6 +179,29 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
         }
     }
 
+    internal void OpenCardDetails(CardId card, BudgetMonth month) =>
+        Details = new CardCellDetailsViewModel(_store, card, month, this);
+
+    /// <summary>Space on a planned or overdue card cell: pay its plan today.</summary>
+    internal void QuickRealizeCard(CardId cardId, BudgetMonth month)
+    {
+        var card = _store.LoadCard(cardId);
+        var cell = CardEvaluator.Evaluate(card, month, _store.StatementOf(cardId, month), _store.RecordOf(cardId, month),
+            _store.RecordOf(cardId, month.Previous()), Today, Calendar);
+        if (cell.Status is CellStatus.Planned or CellStatus.Overdue && cell.Planned is { } planned)
+        {
+            _store.AddEntry(cardId, month, planned, Today);
+            Rebuild();
+        }
+    }
+
+    /// <summary>Leaves for the Debts screen (closing any open cell dialog).</summary>
+    internal void ShowDebts()
+    {
+        Details = null;
+        _showDebts?.Invoke();
+    }
+
     internal void CloseDetails()
     {
         Details = null;
@@ -217,3 +255,6 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
 
 /// <summary>A section heading such as INCOME, with its "+ Add item" command.</summary>
 public sealed record SectionRowViewModel(string Title, string AddLabel, IRelayCommand AddCommand);
+
+/// <summary>A section heading without an add button, with a short note (CARD PAYMENTS · not in the totals).</summary>
+public sealed record NoteSectionRowViewModel(string Title, string Note);

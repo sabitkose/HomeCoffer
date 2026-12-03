@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.Input;
 using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
+using HomeCoffer.Domain.Cards;
 using HomeCoffer.Domain.Periods;
 using HomeCoffer.Domain.Tracking;
 
@@ -9,11 +10,12 @@ namespace HomeCoffer.App.ViewModels;
 /// <summary>One grid cell. Status is shown by colour and by icon, never by colour alone.</summary>
 public sealed class CellViewModel
 {
-    private CellViewModel(string text, CellStatus status, bool adverse, string automationName)
+    private CellViewModel(string text, CellStatus status, bool adverse, string automationName, bool belowMinimum = false)
     {
         Text = text;
         Status = status;
         IsAdverse = adverse;
+        IsBelowMinimum = belowMinimum;
         AutomationName = automationName;
     }
 
@@ -29,6 +31,11 @@ public sealed class CellViewModel
 
     public bool IsAdverse { get; }
 
+    /// <summary>A card paid below its statement's minimum: the warning icon turns red.</summary>
+    public bool IsBelowMinimum { get; }
+
+    public bool IsAdverseOnly => IsAdverse && !IsBelowMinimum;
+
     /// <summary>What a screen reader says, e.g. "Rent, June 2026, overdue, 17,000 TRY, due 5 June 2026".</summary>
     public string AutomationName { get; }
 
@@ -39,6 +46,30 @@ public sealed class CellViewModel
     public IRelayCommand? QuickRealizeCommand { get; private init; }
 
     public bool IsInteractive => OpenCommand is not null;
+
+    public static CellViewModel ForCard(Card card, BudgetMonth month, CardCell cell, PaymentTrackingViewModel screen)
+    {
+        var shown = cell.Actual ?? cell.Planned;
+        var text = shown is { } amount ? DisplayText.Amount(amount) : "";
+        var spoken = shown is { } value ? DisplayText.AmountWithCurrency(value) : "";
+        var name = DisplayText.Format(Strings.Cell_Automation, card.Name, DisplayText.MonthLong(month), DisplayText.Status(cell.Status), spoken);
+        if (cell.AdverseDeviation)
+        {
+            name += ", " + Strings.Cell_AutomationAdverse;
+        }
+
+        if (cell.BelowMinimum)
+        {
+            name += ", " + Strings.Cell_AutomationBelowMinimum;
+        }
+
+        var interactive = cell.Status != CellStatus.Empty || card.IsActiveIn(month);
+        return new CellViewModel(text, cell.Status, cell.AdverseDeviation, name, cell.BelowMinimum)
+        {
+            OpenCommand = interactive ? new RelayCommand(() => screen.OpenCardDetails(card.Id, month)) : null,
+            QuickRealizeCommand = interactive ? new RelayCommand(() => screen.QuickRealizeCard(card.Id, month)) : null,
+        };
+    }
 
     public static CellViewModel ForItem(Item item, BudgetMonth month, CellView cell, PaymentTrackingViewModel screen)
     {

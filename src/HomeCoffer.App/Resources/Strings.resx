@@ -15,6 +15,16 @@
   <data name="Column_Annual" xml:space="preserve"><value>Annual</value></data>
   <data name="Section_Income" xml:space="preserve"><value>INCOME</value></data>
   <data name="Section_Expense" xml:space="preserve"><value>EXPENSES</value></data>
+  <data name="Section_CardPayments" xml:space="preserve"><value>CARD PAYMENTS</value></data>
+  <data name="Section_NotInTotals" xml:space="preserve"><value>Not included in the totals</value></data>
+  <data name="Card_Subtitle" xml:space="preserve"><value>Statement · due day {0} · {1}</value></data>
+  <data name="Row_OpenDebts" xml:space="preserve"><value>Open {0} on the Debts screen</value></data>
+  <data name="Modal_CardExcluded" xml:space="preserve"><value>A card payment is not an expense: it pays off the card. The purchases are already counted in EXPENSES, so this section is not part of the totals.</value></data>
+  <data name="Modal_CarryOver" xml:space="preserve"><value>{0} carried over from last month is included, interest not included.</value></data>
+  <data name="Modal_CardUnpaidCarries" xml:space="preserve"><value>The unpaid part carries over on the card.</value></data>
+  <data name="Modal_BelowMinimum" xml:space="preserve"><value>Paid less than the minimum payment ({0}): late interest and credit score risk.</value></data>
+  <data name="Modal_OpenDebts" xml:space="preserve"><value>Open on the Debts screen</value></data>
+  <data name="Cell_AutomationBelowMinimum" xml:space="preserve"><value>below the minimum payment</value></data>
   <data name="Total_Income" xml:space="preserve"><value>Income total ({0})</value></data>
   <data name="Total_Expense" xml:space="preserve"><value>Expense total ({0})</value></data>
   <data name="Total_Difference" xml:space="preserve"><value>Difference ({0})</value></data>

@@ -15,6 +15,16 @@
   <data name="Column_Annual" xml:space="preserve"><value>Yıllık</value></data>
   <data name="Section_Income" xml:space="preserve"><value>GELİRLER</value></data>
   <data name="Section_Expense" xml:space="preserve"><value>GİDERLER</value></data>
+  <data name="Section_CardPayments" xml:space="preserve"><value>KART ÖDEMELERİ</value></data>
+  <data name="Section_NotInTotals" xml:space="preserve"><value>Toplamlara katılmaz</value></data>
+  <data name="Card_Subtitle" xml:space="preserve"><value>Ekstre · son ödeme günü {0} · {1}</value></data>
+  <data name="Row_OpenDebts" xml:space="preserve"><value>{0} kartını Borçlar ekranında aç</value></data>
+  <data name="Modal_CardExcluded" xml:space="preserve"><value>Kart ödemesi gider sayılmaz, kart borcunu kapatır. Harcamalar GİDERLER'de sayıldığı için bu bölüm toplamlara katılmaz.</value></data>
+  <data name="Modal_CarryOver" xml:space="preserve"><value>{0} devreden dahil, faiz hariç.</value></data>
+  <data name="Modal_CardUnpaidCarries" xml:space="preserve"><value>Ödenmeyen kısım kart borcunda devreder.</value></data>
+  <data name="Modal_BelowMinimum" xml:space="preserve"><value>Asgari ödemenin ({0}) altında ödendi: gecikme faizi ve kredi notu riski.</value></data>
+  <data name="Modal_OpenDebts" xml:space="preserve"><value>Borçlar ekranında aç</value></data>
+  <data name="Cell_AutomationBelowMinimum" xml:space="preserve"><value>asgari ödemenin altında</value></data>
   <data name="Total_Income" xml:space="preserve"><value>Gelir toplamı ({0})</value></data>
   <data name="Total_Expense" xml:space="preserve"><value>Gider toplamı ({0})</value></data>
   <data name="Total_Difference" xml:space="preserve"><value>Fark ({0})</value></data>
