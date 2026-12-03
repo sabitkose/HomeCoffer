@@ -8,17 +8,20 @@ namespace HomeCoffer.Data;
 public sealed partial class BudgetStore
 {
     /// <summary>The realized cells whose month falls in the budget year.</summary>
-    public IReadOnlyList<CellRecord> LoadRecords(BudgetYear year) =>
+    public IReadOnlyList<CellRecord> LoadRecords(BudgetYear year) => LoadRecords(year.First, year.Last);
+
+    /// <summary>The realized cells from <paramref name="first"/> through <paramref name="last"/>.</summary>
+    public IReadOnlyList<CellRecord> LoadRecords(BudgetMonth first, BudgetMonth last) =>
         ReadRecords("c.month BETWEEN $first AND $last", command =>
         {
-            Add(command, "$first", Codec.Month(year.First));
-            Add(command, "$last", Codec.Month(year.Last));
+            Add(command, "$first", Codec.Month(first));
+            Add(command, "$last", Codec.Month(last));
         });
 
     public CellRecord? RecordOf(LineId line, BudgetMonth month) =>
-        ReadRecords("c.item_id = $item AND c.month = $month", command =>
+        ReadRecords("c.line_id = $line AND c.month = $month", command =>
         {
-            Add(command, "$item", Codec.Id(line.Value));
+            Add(command, "$line", Codec.Id(line.Value));
             Add(command, "$month", Codec.Month(month));
         }).SingleOrDefault();
 
@@ -60,9 +63,9 @@ public sealed partial class BudgetStore
             if (realizes)
             {
                 using var record = _database.Command(
-                    "INSERT INTO cell_records (item_id, month, planned_at_realization) VALUES ($item, $month, $planned);",
+                    "INSERT INTO cell_records (line_id, month, planned_at_realization) VALUES ($line, $month, $planned);",
                     transaction);
-                Add(record, "$item", Codec.Id(line.Value));
+                Add(record, "$line", Codec.Id(line.Value));
                 Add(record, "$month", Codec.Month(month));
                 Add(record, "$planned", planned);
                 record.ExecuteNonQuery();
@@ -70,12 +73,12 @@ public sealed partial class BudgetStore
 
             using var insert = _database.Command(
                 """
-                INSERT INTO sub_entries (id, item_id, month, amount, date, seq)
-                VALUES ($id, $item, $month, $amount, $date,
-                        (SELECT COALESCE(MAX(seq), 0) + 1 FROM sub_entries WHERE item_id = $item AND month = $month));
+                INSERT INTO sub_entries (id, line_id, month, amount, date, seq)
+                VALUES ($id, $line, $month, $amount, $date,
+                        (SELECT COALESCE(MAX(seq), 0) + 1 FROM sub_entries WHERE line_id = $line AND month = $month));
                 """, transaction);
             Add(insert, "$id", entryId);
-            Add(insert, "$item", Codec.Id(line.Value));
+            Add(insert, "$line", Codec.Id(line.Value));
             Add(insert, "$month", Codec.Month(month));
             Add(insert, "$amount", Codec.Amount(amount.Amount));
             Add(insert, "$date", Codec.Date(date));
@@ -98,8 +101,8 @@ public sealed partial class BudgetStore
         });
         Write("RealizationUndone", payload, transaction =>
         {
-            using var command = _database.Command("DELETE FROM cell_records WHERE item_id = $item AND month = $month;", transaction);
-            Add(command, "$item", Codec.Id(line.Value));
+            using var command = _database.Command("DELETE FROM cell_records WHERE line_id = $line AND month = $month;", transaction);
+            Add(command, "$line", Codec.Id(line.Value));
             Add(command, "$month", Codec.Month(month));
             command.ExecuteNonQuery();
         });
@@ -116,12 +119,12 @@ public sealed partial class BudgetStore
     {
         using var command = _database.Command(
             $"""
-            SELECT c.item_id, c.month, i.currency, c.planned_at_realization, s.amount, s.date
+            SELECT c.line_id, c.month, l.currency, c.planned_at_realization, s.amount, s.date
             FROM cell_records c
-            JOIN items i ON i.id = c.item_id
-            JOIN sub_entries s ON s.item_id = c.item_id AND s.month = c.month
+            JOIN (SELECT id, currency FROM items UNION ALL SELECT id, currency FROM cards) l ON l.id = c.line_id
+            JOIN sub_entries s ON s.line_id = c.line_id AND s.month = c.month
             WHERE {condition}
-            ORDER BY c.item_id, c.month, s.seq;
+            ORDER BY c.line_id, c.month, s.seq;
             """);
         bind(command);
 

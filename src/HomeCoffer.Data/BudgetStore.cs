@@ -208,7 +208,7 @@ public sealed partial class BudgetStore
     /// <summary>True when at least one cell of the item is realized.</summary>
     public bool HasRealizedCells(LineId id)
     {
-        using var command = _database.Command("SELECT EXISTS (SELECT 1 FROM cell_records WHERE item_id = $id);");
+        using var command = _database.Command("SELECT EXISTS (SELECT 1 FROM cell_records WHERE line_id = $id);");
         Add(command, "$id", Codec.Id(id.Value));
         return Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture) == 1;
     }

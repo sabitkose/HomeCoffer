@@ -70,5 +70,55 @@ internal static class Migrations
 
         INSERT INTO settings (key, value) VALUES ('month_start_day', '1'), ('year_start_month', '1');
         """,
+        """
+        CREATE TABLE cards (
+            id TEXT PRIMARY KEY NOT NULL,
+            name TEXT NOT NULL,
+            currency TEXT NOT NULL,
+            due_day INTEGER NOT NULL,
+            estimated_statement TEXT NOT NULL,
+            start_month TEXT NOT NULL,
+            closing_day INTEGER NULL,
+            credit_limit TEXT NULL,
+            future_installments TEXT NULL,
+            interest_rate TEXT NULL,
+            interest_period TEXT NOT NULL,
+            closed_month TEXT NULL,
+            sort_order INTEGER NOT NULL);
+
+        CREATE TABLE card_statements (
+            card_id TEXT NOT NULL REFERENCES cards (id) ON DELETE CASCADE,
+            month TEXT NOT NULL,
+            amount TEXT NOT NULL,
+            minimum TEXT NULL,
+            PRIMARY KEY (card_id, month));
+
+        -- Cells now belong to a line (item or card). SQLite cannot drop the foreign key to items in place,
+        -- so both tables are rebuilt and every row copied unchanged.
+        CREATE TABLE cell_records_v2 (
+            line_id TEXT NOT NULL,
+            month TEXT NOT NULL,
+            planned_at_realization TEXT NULL,
+            PRIMARY KEY (line_id, month));
+        INSERT INTO cell_records_v2 (line_id, month, planned_at_realization)
+            SELECT item_id, month, planned_at_realization FROM cell_records;
+
+        CREATE TABLE sub_entries_v2 (
+            id TEXT PRIMARY KEY NOT NULL,
+            line_id TEXT NOT NULL,
+            month TEXT NOT NULL,
+            amount TEXT NOT NULL,
+            date TEXT NOT NULL,
+            seq INTEGER NOT NULL,
+            FOREIGN KEY (line_id, month) REFERENCES cell_records_v2 (line_id, month) ON DELETE CASCADE);
+        INSERT INTO sub_entries_v2 (id, line_id, month, amount, date, seq)
+            SELECT id, item_id, month, amount, date, seq FROM sub_entries;
+
+        DROP TABLE sub_entries;
+        DROP TABLE cell_records;
+        ALTER TABLE cell_records_v2 RENAME TO cell_records;
+        ALTER TABLE sub_entries_v2 RENAME TO sub_entries;
+        CREATE INDEX sub_entries_by_cell ON sub_entries (line_id, month, seq);
+        """,
     ];
 }
