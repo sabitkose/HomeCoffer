@@ -172,4 +172,9 @@
   <data name="CardEditor_Close" xml:space="preserve"><value>Kartı kapat</value></data>
   <data name="CardEditor_CloseConfirm" xml:space="preserve"><value>Kart kapatılsın mı? Bu aydan sonra ödeme planlanmaz, kayıtlı ödemeler kalır.</value></data>
   <data name="CardEditor_CloseConfirmButton" xml:space="preserve"><value>Kartı kapat</value></data>
+  <data name="Card_UpdateStatement" xml:space="preserve"><value>Ekstreyi güncelle</value></data>
+  <data name="Card_UpdateStatementLabel" xml:space="preserve"><value>{0} ekstresini güncelle</value></data>
+  <data name="StatementEditor_Title" xml:space="preserve"><value>Ekstreyi güncelle · {0}</value></data>
+  <data name="StatementEditor_Month" xml:space="preserve"><value>Ekstre ayı</value></data>
+  <data name="StatementEditor_Amount" xml:space="preserve"><value>Ekstre tutarı</value></data>
 </root>

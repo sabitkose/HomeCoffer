@@ -36,9 +36,24 @@ public sealed partial class DebtsViewModel : ObservableObject
     [ObservableProperty]
     public partial CardEditorViewModel? Editor { get; set; }
 
-    public bool IsDialogOpen => Editor is not null;
+    [ObservableProperty]
+    public partial StatementEditorViewModel? StatementEditor { get; set; }
+
+    public bool IsDialogOpen => Editor is not null || StatementEditor is not null;
 
     partial void OnEditorChanged(CardEditorViewModel? value) => OnPropertyChanged(nameof(IsDialogOpen));
+
+    partial void OnStatementEditorChanged(StatementEditorViewModel? value) => OnPropertyChanged(nameof(IsDialogOpen));
+
+    internal void UpdateStatement(CardId card) => StatementEditor = new StatementEditorViewModel(_store, this, card);
+
+    internal void CloseStatementEditor() => StatementEditor = null;
+
+    internal void StatementSaved()
+    {
+        StatementEditor = null;
+        Refresh();
+    }
 
     internal void Refresh()
     {

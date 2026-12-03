@@ -35,6 +35,8 @@ public sealed class CardBoxViewModel
         CarryOverText = plan is { CarryOver.IsZero: false }
             ? DisplayText.Format(Strings.Card_CarryOverWarning, DisplayText.AmountWithCurrency(plan.CarryOver), DisplayText.MonthLong(previous))
             : null;
+        UpdateStatementCommand = new RelayCommand(() => screen.UpdateStatement(card.Id));
+        UpdateStatementLabel = DisplayText.Format(Strings.Card_UpdateStatementLabel, card.Name);
         EditCommand = new RelayCommand(() => screen.EditCard(card.Id));
         EditLabel = DisplayText.Format(Strings.Card_EditLabel, card.Name);
     }
@@ -56,6 +58,10 @@ public sealed class CardBoxViewModel
     public string? LimitText { get; }
 
     public string? CarryOverText { get; }
+
+    public IRelayCommand UpdateStatementCommand { get; }
+
+    public string UpdateStatementLabel { get; }
 
     public IRelayCommand EditCommand { get; }
 

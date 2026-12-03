@@ -53,6 +53,8 @@
                                    IsVisible="{Binding InterestText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                       </StackPanel>
                       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" x:Name="Actions">
+                        <Button Content="{x:Static res:Strings.Card_UpdateStatement}" Command="{Binding UpdateStatementCommand}"
+                                AutomationProperties.Name="{Binding UpdateStatementLabel}" Background="#1E3A5F" Foreground="White" />
                         <Button Content="{x:Static res:Strings.Card_Edit}" Command="{Binding EditCommand}"
                                 AutomationProperties.Name="{Binding EditLabel}" />
                       </StackPanel>
@@ -209,6 +211,48 @@
                   </Grid>
                 </StackPanel>
               </ScrollViewer>
+            </Border>
+          </Border>
+        </DataTemplate>
+      </ContentControl.ContentTemplate>
+    </ContentControl>
+
+    <!-- Statement dialog (modal) -->
+    <ContentControl Content="{Binding StatementEditor}">
+      <ContentControl.ContentTemplate>
+        <DataTemplate x:DataType="vm:StatementEditorViewModel">
+          <Border Background="#73111827">
+            <Border Background="White" CornerRadius="14" MaxWidth="480" Margin="16" Padding="20" VerticalAlignment="Center"
+                    BoxShadow="0 20 50 0 #40000000">
+              <StackPanel Spacing="14">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold" Foreground="#111827" TextWrapping="Wrap" />
+                  <Button Grid.Column="1" Content="✕" Width="44" Height="44" Background="Transparent" Command="{Binding CancelCommand}"
+                          AutomationProperties.Name="{x:Static res:Strings.Modal_Close}" HotKey="Escape" />
+                </Grid>
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.StatementEditor_Month}" />
+                  <ComboBox ItemsSource="{Binding MonthOptions}" SelectedItem="{Binding SelectedMonth}" HorizontalAlignment="Stretch"
+                            AutomationProperties.Name="{x:Static res:Strings.StatementEditor_Month}" />
+                </StackPanel>
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.StatementEditor_Amount}" />
+                  <TextBox Text="{Binding AmountText}" AutomationProperties.Name="{x:Static res:Strings.StatementEditor_Amount}"
+                           AttachedToVisualTree="OnFirstFieldAttached" />
+                  <TextBlock Classes="fieldError" Text="{Binding AmountError}" IsVisible="{Binding AmountError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.CardEditor_Minimum}" />
+                  <TextBox Text="{Binding MinimumText}" AutomationProperties.Name="{x:Static res:Strings.CardEditor_Minimum}" />
+                  <TextBlock Classes="fieldError" Text="{Binding MinimumError}" IsVisible="{Binding MinimumError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+                <TextBlock Classes="fieldError" Text="{Binding SaveError}" IsVisible="{Binding SaveError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                  <Button Content="{x:Static res:Strings.Editor_Cancel}" Command="{Binding CancelCommand}" />
+                  <Button Content="{x:Static res:Strings.Editor_Save}" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}"
+                          Background="#1E3A5F" Foreground="White" FontWeight="SemiBold" IsDefault="True" />
+                </StackPanel>
+              </StackPanel>
             </Border>
           </Border>
         </DataTemplate>

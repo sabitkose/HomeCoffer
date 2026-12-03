@@ -172,4 +172,9 @@
   <data name="CardEditor_Close" xml:space="preserve"><value>Close card</value></data>
   <data name="CardEditor_CloseConfirm" xml:space="preserve"><value>Close this card? No payment is planned after this month; recorded payments stay.</value></data>
   <data name="CardEditor_CloseConfirmButton" xml:space="preserve"><value>Close card</value></data>
+  <data name="Card_UpdateStatement" xml:space="preserve"><value>Update statement</value></data>
+  <data name="Card_UpdateStatementLabel" xml:space="preserve"><value>Update the statement of {0}</value></data>
+  <data name="StatementEditor_Title" xml:space="preserve"><value>Update statement · {0}</value></data>
+  <data name="StatementEditor_Month" xml:space="preserve"><value>Statement month</value></data>
+  <data name="StatementEditor_Amount" xml:space="preserve"><value>Statement amount</value></data>
 </root>
