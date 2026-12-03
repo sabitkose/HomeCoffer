@@ -160,7 +160,7 @@ public sealed partial class BudgetStore
             SELECT c.line_id, c.month, l.currency, c.planned_at_realization, s.amount, s.date
             FROM cell_records c
             JOIN (SELECT id, currency FROM items UNION ALL SELECT id, currency FROM cards
-                  UNION ALL SELECT id, currency FROM personal_debts) l ON l.id = c.line_id
+                  UNION ALL SELECT id, currency FROM personal_debts UNION ALL SELECT id, currency FROM loans) l ON l.id = c.line_id
             JOIN sub_entries s ON s.line_id = c.line_id AND s.month = c.month
             WHERE {condition}
             ORDER BY c.line_id, c.month, s.seq;

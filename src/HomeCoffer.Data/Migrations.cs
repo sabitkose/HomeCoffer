@@ -144,5 +144,48 @@ internal static class Migrations
             amount TEXT NOT NULL);
         CREATE INDEX debt_increases_by_debt ON debt_increases (debt_id, date);
         """,
+        """
+        CREATE TABLE loans (
+            id TEXT PRIMARY KEY NOT NULL,
+            name TEXT NOT NULL,
+            currency TEXT NOT NULL,
+            interest_rate TEXT NULL,
+            interest_period TEXT NOT NULL,
+            original_amount TEXT NULL,
+            total_instalments INTEGER NULL,
+            note TEXT NULL,
+            sort_order INTEGER NOT NULL);
+
+        CREATE TABLE loan_payments (
+            id TEXT PRIMARY KEY NOT NULL,
+            loan_id TEXT NOT NULL REFERENCES loans (id) ON DELETE CASCADE,
+            kind TEXT NOT NULL,
+            date TEXT NOT NULL,
+            amount TEXT NOT NULL);
+        CREATE INDEX loan_payments_by_loan ON loan_payments (loan_id, date);
+
+        CREATE TABLE loan_segments (
+            id TEXT PRIMARY KEY NOT NULL,
+            loan_id TEXT NOT NULL REFERENCES loans (id) ON DELETE CASCADE,
+            frequency TEXT NOT NULL,
+            start_date TEXT NOT NULL,
+            payment_day INTEGER NULL,
+            amount TEXT NOT NULL,
+            count INTEGER NOT NULL,
+            source TEXT NOT NULL,
+            payment_id TEXT NULL REFERENCES loan_payments (id) ON DELETE CASCADE,
+            seq INTEGER NOT NULL);
+        CREATE INDEX loan_segments_by_loan ON loan_segments (loan_id, start_date, seq);
+
+        CREATE TABLE loan_principals (
+            id TEXT PRIMARY KEY NOT NULL,
+            loan_id TEXT NOT NULL REFERENCES loans (id) ON DELETE CASCADE,
+            date TEXT NOT NULL,
+            amount TEXT NOT NULL,
+            source TEXT NOT NULL,
+            payment_id TEXT NULL REFERENCES loan_payments (id) ON DELETE CASCADE,
+            seq INTEGER NOT NULL);
+        CREATE INDEX loan_principals_by_loan ON loan_principals (loan_id, date, seq);
+        """,
     ];
 }
