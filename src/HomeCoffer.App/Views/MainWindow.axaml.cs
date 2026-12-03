@@ -19,6 +19,6 @@ public partial class MainWindow : Window
             DemoData.Seed(store, DateOnly.FromDateTime(time.GetLocalNow().DateTime));
         }
 
-        PaymentTracking.DataContext = new PaymentTrackingViewModel(store, time);
+        DataContext = new ShellViewModel(store, time);
     }
 }
