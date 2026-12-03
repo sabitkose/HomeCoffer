@@ -1,6 +1,6 @@
 # Loans — design
 
-Date: 2026-12-03 · Status: approved in conversation; awaiting review of this document
+Date: 2026-12-03 · Status: implemented
 
 ## Goal
 
@@ -239,3 +239,20 @@ change-log row: `LoanAdded`, `LoanChanged`, `LoanDeleted`, `LoanPlanChanged`, `L
   field of the instalment dialog, quick-realize, screen refresh in both directions.
 - **Manual:** a checklist for running the app (back up the database first: the first start migrates it to
   version 4).
+
+## Implementation notes
+
+Agreed while planning:
+
+- A new segment (plan change or prepayment) starts on or after the latest segment's start; segments with the same
+  start keep the order they were added in, so the later one replaces the earlier from there. A prepayment whose
+  first instalment after the payment date comes before the latest segment's start is refused ("delete the later
+  plan change first").
+- The state-today fields can be corrected while the loan has no realized instalment, no payment and no plan change.
+  The currency also locks once there is a principal update.
+- The instalment cell dialog saves the optional principal as a separate `SetPrincipal` write after the entry.
+- Extra change-log kinds: `LoanPlanChangeDeleted`, `LoanPrincipalDeleted`.
+- For a monthly loan the dialog asks for the date of the next instalment; the payment day is optional and defaults
+  to that date's day.
+- Loan instalment cells reuse `CellView` (kind Expense, the loan id as the row id); `PaymentGrid.Build` takes them as
+  extra expense lines for the totals.
