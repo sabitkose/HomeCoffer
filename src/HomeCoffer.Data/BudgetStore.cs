@@ -1,6 +1,7 @@
 using System.Globalization;
 using HomeCoffer.Domain.Monetary;
 using HomeCoffer.Domain.Periods;
+using HomeCoffer.Domain.Snapshots;
 using HomeCoffer.Domain.Tracking;
 using Microsoft.Data.Sqlite;
 
@@ -35,7 +36,7 @@ public sealed partial class BudgetStore
 
     public PeriodSettings LoadPeriodSettings()
     {
-        using var command = _database.Command("SELECT key, value FROM settings;");
+        using var command = _database.Command("SELECT key, value FROM settings WHERE key IN ('month_start_day', 'year_start_month');");
         using var reader = command.ExecuteReader();
         var values = new Dictionary<string, int>(StringComparer.Ordinal);
         while (reader.Read())
@@ -62,6 +63,36 @@ public sealed partial class BudgetStore
             SaveSetting(transaction, "year_start_month", settings.YearStartMonth);
         });
         Calendar = new PeriodCalendar(settings);
+    }
+
+    /// <summary>The household's main currency; null until saved with <see cref="SaveUnitSettings"/>.</summary>
+    public Currency? MainCurrency => ReadSetting("main_currency") is { } code ? Currency.Parse(code) : null;
+
+    /// <summary>The units net worth is shown in, in order; null until saved with <see cref="SaveUnitSettings"/>.</summary>
+    public IReadOnlyList<ValuationUnit>? ValuationUnits =>
+        ReadSetting("valuation_units") is { } text ? text.Split(',').Select(ValuationUnit.Parse).ToArray() : null;
+
+    /// <summary>Saves the main currency and the valuation units for the whole household, in one change.</summary>
+    /// <exception cref="ArgumentException">The units leave out the main currency or repeat a unit.</exception>
+    public void SaveUnitSettings(Currency main, IReadOnlyList<ValuationUnit> units)
+    {
+        ArgumentNullException.ThrowIfNull(units);
+        if (!units.Contains(ValuationUnit.Of(main)) || units.Distinct().Count() != units.Count)
+        {
+            throw new ArgumentException("The valuation units include the main currency, and no unit twice.", nameof(units));
+        }
+
+        var codes = string.Join(',', units.Select(u => u.Code));
+        var payload = Payload.Write(w =>
+        {
+            w.WriteString("mainCurrency", main.Code);
+            w.WriteString("valuationUnits", codes);
+        });
+        Write("SettingsChanged", payload, transaction =>
+        {
+            SaveSetting(transaction, "main_currency", main.Code);
+            SaveSetting(transaction, "valuation_units", codes);
+        });
     }
 
     /// <exception cref="InvalidOperationException">
@@ -316,14 +347,24 @@ public sealed partial class BudgetStore
         return items;
     }
 
-    private void SaveSetting(SqliteTransaction transaction, string key, int value)
+    private void SaveSetting(SqliteTransaction transaction, string key, int value) =>
+        SaveSetting(transaction, key, value.ToString(CultureInfo.InvariantCulture));
+
+    private void SaveSetting(SqliteTransaction transaction, string key, string value)
     {
         using var command = _database.Command(
             "INSERT INTO settings (key, value) VALUES ($key, $value) ON CONFLICT (key) DO UPDATE SET value = excluded.value;",
             transaction);
         Add(command, "$key", key);
-        Add(command, "$value", value.ToString(CultureInfo.InvariantCulture));
+        Add(command, "$value", value);
         command.ExecuteNonQuery();
+    }
+
+    private string? ReadSetting(string key)
+    {
+        using var command = _database.Command("SELECT value FROM settings WHERE key = $key;");
+        Add(command, "$key", key);
+        return command.ExecuteScalar() as string;
     }
 
     /// <summary>

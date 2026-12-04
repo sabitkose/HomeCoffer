@@ -44,7 +44,7 @@ public sealed class MigrationTests : IDisposable
         using var database = BudgetDatabase.OpenFile(DbPath);
         var store = NewStore(database);
 
-        Assert.Equal(5L, database.Scalar("PRAGMA user_version;"));
+        Assert.Equal(6L, database.Scalar("PRAGMA user_version;"));
         var record = Assert.Single(store.LoadRecords(new Domain.Periods.BudgetYear(2026, 1)));
         Assert.Equal(item, record.Line.Value);
         Assert.Equal(TL(15000), record.PlannedAtRealization);
@@ -92,7 +92,7 @@ public sealed class MigrationTests : IDisposable
         using var database = BudgetDatabase.OpenFile(DbPath);
         var store = NewStore(database);
 
-        Assert.Equal(5L, database.Scalar("PRAGMA user_version;"));
+        Assert.Equal(6L, database.Scalar("PRAGMA user_version;"));
         Assert.Equal("Everyday card", Assert.Single(store.LoadCards()).Name);
         Assert.Equal(TL(12000), Assert.Single(store.LoadRecords(new Domain.Periods.BudgetYear(2026, 1))).Actual);
         Assert.Empty(store.LoadDebts());
@@ -121,7 +121,7 @@ public sealed class MigrationTests : IDisposable
         using var database = BudgetDatabase.OpenFile(DbPath);
         var store = NewStore(database);
 
-        Assert.Equal(5L, database.Scalar("PRAGMA user_version;"));
+        Assert.Equal(6L, database.Scalar("PRAGMA user_version;"));
         Assert.Equal("Brother", Assert.Single(store.LoadDebts()).Counterparty);
         Assert.Empty(store.LoadLoans());
     }
@@ -149,9 +149,41 @@ public sealed class MigrationTests : IDisposable
         using var database = BudgetDatabase.OpenFile(DbPath);
         var store = NewStore(database);
 
-        Assert.Equal(5L, database.Scalar("PRAGMA user_version;"));
+        Assert.Equal(6L, database.Scalar("PRAGMA user_version;"));
         Assert.Equal("Home loan", Assert.Single(store.LoadLoans()).Name);
         Assert.Empty(store.LoadAssetStates());
+    }
+
+    [Fact]
+    public void Version_5_assets_survive_the_migration_to_version_6()
+    {
+        var gold = Guid.NewGuid();
+        Directory.CreateDirectory(_folder);
+        using (var raw = new SqliteConnection($"Data Source={DbPath};Pooling=False"))
+        {
+            raw.Open();
+            Exec(raw, "PRAGMA foreign_keys = ON;");
+            for (var i = 0; i < 5; i++)
+            {
+                Exec(raw, Migrations.Scripts[i]);
+            }
+
+            Exec(raw, "PRAGMA user_version = 5;");
+            Exec(raw, $"""
+                INSERT INTO asset_accounts (id, name, kind, held_currency, cost_currency, start_quantity, start_value, start_date, sort_order)
+                VALUES ('{gold}', 'Gold', 'Metal', NULL, 'TRY', '20', '60000', '2025-06-01', 1);
+                """);
+        }
+
+        using var database = BudgetDatabase.OpenFile(DbPath);
+        var store = NewStore(database);
+
+        Assert.Equal(6L, database.Scalar("PRAGMA user_version;"));
+        var state = Assert.Single(store.LoadAssetStates());
+        Assert.Equal(gold, state.Asset.Id.Value);
+        Assert.Null(state.Asset.CloseDate);
+        Assert.Equal(0L, database.Scalar("SELECT COUNT(*) FROM snapshots;"));
+        Assert.Equal(0L, database.Scalar("SELECT COUNT(*) FROM pragma_foreign_key_check;"));
     }
 
     private static void Exec(SqliteConnection connection, string sql)
