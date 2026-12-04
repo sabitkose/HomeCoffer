@@ -433,4 +433,14 @@
   <data name="SnapshotEditor_Warning" xml:space="preserve"><value>Alım satımlara göre {0}, bu sayımda {1}</value></data>
   <data name="SnapshotEditor_NoLines" xml:space="preserve"><value>Yok</value></data>
   <data name="Unit_Grams" xml:space="preserve"><value>gr</value></data>
+  <data name="Snapshots_Units" xml:space="preserve"><value>Birimler…</value></data>
+  <data name="UnitsEditor_Title" xml:space="preserve"><value>Birimler</value></data>
+  <data name="UnitsEditor_Main" xml:space="preserve"><value>Ana para birimi</value></data>
+  <data name="UnitsEditor_MainHint" xml:space="preserve"><value>Kurlar ana para biriminde gösterilir ve girilir.</value></data>
+  <data name="UnitsEditor_Units" xml:space="preserve"><value>Net varlık şu birimlerde gösterilir</value></data>
+  <data name="UnitsEditor_Add" xml:space="preserve"><value>Ekle</value></data>
+  <data name="UnitsEditor_AddLabel" xml:space="preserve"><value>Eklenecek birim</value></data>
+  <data name="UnitsEditor_Remove" xml:space="preserve"><value>Kaldır</value></data>
+  <data name="UnitsEditor_RemoveLabel" xml:space="preserve"><value>{0} birimini kaldır</value></data>
+  <data name="Unit_GoldGramsChoice" xml:space="preserve"><value>Gram altın</value></data>
 </root>

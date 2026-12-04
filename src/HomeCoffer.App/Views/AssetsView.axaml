@@ -101,8 +101,11 @@
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock Text="{x:Static res:Strings.Snapshots_Title}" FontSize="12" FontWeight="Bold" LetterSpacing="1" Foreground="#1E3A5F"
                        VerticalAlignment="Center" />
-            <Button Grid.Column="1" Content="{x:Static res:Strings.Snapshots_New}" Command="{Binding NewSnapshotCommand}"
-                    Background="#1E3A5F" Foreground="White" FontWeight="SemiBold" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+              <Button Content="{x:Static res:Strings.Snapshots_Units}" Command="{Binding EditUnitsCommand}" />
+              <Button Content="{x:Static res:Strings.Snapshots_New}" Command="{Binding NewSnapshotCommand}"
+                      Background="#1E3A5F" Foreground="White" FontWeight="SemiBold" />
+            </StackPanel>
           </Grid>
           <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding HasNoSnapshots}">
             <TextBlock Text="{x:Static res:Strings.Snapshots_None}" Foreground="#4B5563" VerticalAlignment="Center" />
@@ -495,6 +498,53 @@
                   </Grid>
                 </StackPanel>
               </ScrollViewer>
+            </Border>
+          </Border>
+        </DataTemplate>
+        <DataTemplate DataType="vm:UnitsEditorViewModel">
+          <Border Background="#73111827">
+            <Border Background="White" CornerRadius="14" MaxWidth="480" Margin="16" Padding="20" VerticalAlignment="Center" BoxShadow="0 20 50 0 #40000000">
+              <StackPanel Spacing="14">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{x:Static res:Strings.UnitsEditor_Title}" FontSize="18" FontWeight="Bold" Foreground="#111827" />
+                  <Button Grid.Column="1" Content="✕" Width="44" Height="44" Background="Transparent" Command="{Binding CancelCommand}"
+                          AutomationProperties.Name="{x:Static res:Strings.Modal_Close}" HotKey="Escape" />
+                </Grid>
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.UnitsEditor_Main}" />
+                  <AutoCompleteBox Text="{Binding MainCurrencyText}" ItemsSource="{Binding CurrencyChoices}" FilterMode="Contains"
+                                   AutomationProperties.Name="{x:Static res:Strings.UnitsEditor_Main}" AttachedToVisualTree="OnFirstFieldAttached" />
+                  <TextBlock Classes="caption" Text="{x:Static res:Strings.UnitsEditor_MainHint}" TextWrapping="Wrap" />
+                  <TextBlock Classes="fieldError" Text="{Binding MainCurrencyError}" IsVisible="{Binding MainCurrencyError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.UnitsEditor_Units}" />
+                  <ItemsControl ItemsSource="{Binding Units}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:UnitRowViewModel">
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                          <TextBlock Text="{Binding Text}" VerticalAlignment="Center" />
+                          <Button Grid.Column="1" Content="{x:Static res:Strings.UnitsEditor_Remove}" Command="{Binding RemoveCommand}"
+                                  IsVisible="{Binding CanRemove}" AutomationProperties.Name="{Binding RemoveLabel}"
+                                  Foreground="#B91C1C" Background="Transparent" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <AutoCompleteBox Text="{Binding AddText}" ItemsSource="{Binding AddChoices}" FilterMode="Contains"
+                                     AutomationProperties.Name="{x:Static res:Strings.UnitsEditor_AddLabel}" />
+                    <Button Grid.Column="1" Content="{x:Static res:Strings.UnitsEditor_Add}" Command="{Binding AddCommand}" />
+                  </Grid>
+                  <TextBlock Classes="fieldError" Text="{Binding AddError}" IsVisible="{Binding AddError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+                <TextBlock Classes="fieldError" Text="{Binding SaveError}" IsVisible="{Binding SaveError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                  <Button Content="{x:Static res:Strings.Editor_Cancel}" Command="{Binding CancelCommand}" />
+                  <Button Content="{x:Static res:Strings.Editor_Save}" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}"
+                          Background="#1E3A5F" Foreground="White" FontWeight="SemiBold" IsDefault="True" />
+                </StackPanel>
+              </StackPanel>
             </Border>
           </Border>
         </DataTemplate>

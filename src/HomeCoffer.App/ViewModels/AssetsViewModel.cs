@@ -96,6 +96,9 @@ public sealed partial class AssetsViewModel : ObservableObject
     private void AddAsset() => Dialog = AssetEditorViewModel.ForNew(_store, this);
 
     [RelayCommand]
+    private void EditUnits() => Dialog = new UnitsEditorViewModel(_store, this);
+
+    [RelayCommand]
     private void NewSnapshot() => Dialog = SnapshotEditorViewModel.ForNew(_store, this);
 
     internal void EditSnapshot(SnapshotId snapshot) => Dialog = SnapshotEditorViewModel.ForExisting(_store, this, snapshot);
