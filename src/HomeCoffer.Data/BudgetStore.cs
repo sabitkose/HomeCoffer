@@ -28,9 +28,9 @@ public sealed partial class BudgetStore
     /// <summary>The budget period calendar of the stored settings.</summary>
     public PeriodCalendar Calendar { get; private set; }
 
-    /// <summary>True while no item, card or personal debt has been stored (a new installation).</summary>
+    /// <summary>True while no item, card, personal debt or loan has been stored (a new installation).</summary>
     public bool IsEmpty => Convert.ToInt64(
-        _database.Scalar("SELECT (SELECT COUNT(*) FROM items) + (SELECT COUNT(*) FROM cards) + (SELECT COUNT(*) FROM personal_debts);"),
+        _database.Scalar("SELECT (SELECT COUNT(*) FROM items) + (SELECT COUNT(*) FROM cards) + (SELECT COUNT(*) FROM personal_debts) + (SELECT COUNT(*) FROM loans);"),
         CultureInfo.InvariantCulture) == 0;
 
     public PeriodSettings LoadPeriodSettings()

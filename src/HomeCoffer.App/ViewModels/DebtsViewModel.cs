@@ -6,11 +6,12 @@ using HomeCoffer.App.Resources;
 using HomeCoffer.Data;
 using HomeCoffer.Domain.Cards;
 using HomeCoffer.Domain.Debts;
+using HomeCoffer.Domain.Loans;
 using HomeCoffer.Domain.Periods;
 
 namespace HomeCoffer.App.ViewModels;
 
-/// <summary>The Debts screen: CREDIT CARDS, PERSONAL DEBTS and RECEIVABLES, one box per open record.</summary>
+/// <summary>The Debts screen: LOANS, CREDIT CARDS, PERSONAL DEBTS and RECEIVABLES, one box per open record.</summary>
 public sealed partial class DebtsViewModel : ObservableObject
 {
     private readonly BudgetStore _store;
@@ -41,7 +42,8 @@ public sealed partial class DebtsViewModel : ObservableObject
     public partial StatementEditorViewModel? StatementEditor { get; set; }
 
     public bool IsDialogOpen =>
-        Editor is not null || StatementEditor is not null || DebtEditor is not null || PaymentEditor is not null || IncreaseEditor is not null;
+        Editor is not null || StatementEditor is not null || DebtEditor is not null || PaymentEditor is not null || IncreaseEditor is not null
+        || LoanDialog is not null;
 
     partial void OnEditorChanged(CardEditorViewModel? value) => OnPropertyChanged(nameof(IsDialogOpen));
 
@@ -109,8 +111,75 @@ public sealed partial class DebtsViewModel : ObservableObject
         Refresh();
     }
 
+    public ObservableCollection<LoanBoxViewModel> Loans { get; } = [];
+
+    public ObservableCollection<ClosedLoanRowViewModel> ClosedLoans { get; } = [];
+
+    [ObservableProperty]
+    public partial bool HasNoLoans { get; private set; }
+
+    [ObservableProperty]
+    public partial bool HasClosedLoans { get; private set; }
+
+    [ObservableProperty]
+    public partial string ClosedLoansText { get; private set; } = "";
+
+    /// <summary>The "Closed loans (n)" list is expanded.</summary>
+    [ObservableProperty]
+    public partial bool ShowsClosedLoans { get; set; }
+
+    /// <summary>The open loan dialog: add / edit, update principal, prepay, change instalment or pay off.</summary>
+    [ObservableProperty]
+    public partial ObservableObject? LoanDialog { get; set; }
+
+    partial void OnLoanDialogChanged(ObservableObject? value) => OnPropertyChanged(nameof(IsDialogOpen));
+
+    [RelayCommand]
+    private void AddLoan() => LoanDialog = LoanEditorViewModel.ForNew(_store, this);
+
+    [RelayCommand]
+    private void ToggleClosedLoans() => ShowsClosedLoans = !ShowsClosedLoans;
+
+    internal void EditLoan(LoanId loan) => LoanDialog = LoanEditorViewModel.ForExisting(_store, this, loan);
+
+    internal void UpdatePrincipal(LoanId loan) => LoanDialog = new PrincipalEditorViewModel(_store, this, loan);
+
+    internal void Prepay(LoanId loan) => LoanDialog = new PrepaymentEditorViewModel(_store, this, loan);
+
+    internal void ChangeInstalment(LoanId loan) => LoanDialog = new PlanChangeEditorViewModel(_store, this, loan);
+
+    internal void PayOff(LoanId loan) => LoanDialog = new PayoffEditorViewModel(_store, this, loan);
+
+    internal void CloseLoanDialog() => LoanDialog = null;
+
+    /// <summary>After a save, payment or delete: close the dialog and redraw.</summary>
+    internal void LoansChanged()
+    {
+        LoanDialog = null;
+        Refresh();
+    }
+
     internal void Refresh()
     {
+        Loans.Clear();
+        ClosedLoans.Clear();
+        foreach (var state in _store.LoadLoanStates())
+        {
+            var instalments = LoanPlan.Instalments(state, _store.Calendar);
+            if (LoanPlan.IsClosed(state, instalments))
+            {
+                ClosedLoans.Add(new ClosedLoanRowViewModel(state, instalments, this));
+            }
+            else
+            {
+                Loans.Add(new LoanBoxViewModel(state, instalments, this, _store.Calendar));
+            }
+        }
+
+        HasNoLoans = Loans.Count == 0;
+        HasClosedLoans = ClosedLoans.Count > 0;
+        ClosedLoansText = DisplayText.Format(Strings.Debts_ClosedLoans, ClosedLoans.Count);
+
         Cards.Clear();
         foreach (var card in _store.LoadCards().Where(c => !c.IsClosed))
         {

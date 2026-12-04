@@ -233,4 +233,79 @@
   <data name="Debt_IncreaseDebtLabel" xml:space="preserve"><value>Add to the debt to {0}</value></data>
   <data name="Debt_IncreaseReceivableLabel" xml:space="preserve"><value>Add to the receivable from {0}</value></data>
   <data name="PaymentEditor_Month" xml:space="preserve"><value>Recorded in {0}.</value></data>
+  <data name="Section_Loans" xml:space="preserve"><value>Loans</value></data>
+  <data name="Section_LoansIn" xml:space="preserve"><value>Loans ({0})</value></data>
+  <data name="Section_LoanMovements" xml:space="preserve"><value>Loan prepayments and payoffs</value></data>
+  <data name="Loan_RowSubtitle" xml:space="preserve"><value>Principal {0}</value></data>
+  <data name="Row_OpenLoan" xml:space="preserve"><value>Open {0} on the Debts screen</value></data>
+  <data name="Loan_PrincipalUpdated" xml:space="preserve"><value>{0} · updated {1}</value></data>
+  <data name="Modal_CurrentPrincipal" xml:space="preserve"><value>Current remaining principal (optional)</value></data>
+  <data name="Modal_Principal" xml:space="preserve"><value>Remaining principal</value></data>
+  <data name="Loan_PaymentPrepayment" xml:space="preserve"><value>Prepayment</value></data>
+  <data name="Loan_PaymentPayoff" xml:space="preserve"><value>Payoff</value></data>
+  <data name="Loan_UndoPrepaymentLabel" xml:space="preserve"><value>Undo the prepayment of {0}</value></data>
+  <data name="Loan_UndoPayoffLabel" xml:space="preserve"><value>Undo the payoff of {0}</value></data>
+  <data name="Modal_NoPayments" xml:space="preserve"><value>No prepayment or payoff in this month.</value></data>
+  <data name="Modal_Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Debts_LoansSection" xml:space="preserve"><value>LOANS</value></data>
+  <data name="Debts_AddLoan" xml:space="preserve"><value>+ Add loan</value></data>
+  <data name="Debts_NoLoans" xml:space="preserve"><value>No loans.</value></data>
+  <data name="Debts_ClosedLoans" xml:space="preserve"><value>Closed loans ({0})</value></data>
+  <data name="Loan_Plan" xml:space="preserve"><value>{0} · next {1} · ends {2}</value></data>
+  <data name="Loan_ProgressLabel" xml:space="preserve"><value>{0} of {1} instalments paid</value></data>
+  <data name="Loan_ClosedPaidOff" xml:space="preserve"><value>Paid off on {0}</value></data>
+  <data name="Loan_ClosedLastInstalment" xml:space="preserve"><value>Last instalment {0}</value></data>
+  <data name="LoanEditor_TitleNew" xml:space="preserve"><value>Add loan</value></data>
+  <data name="LoanEditor_TitleEdit" xml:space="preserve"><value>Edit loan</value></data>
+  <data name="LoanEditor_Name" xml:space="preserve"><value>Loan name</value></data>
+  <data name="LoanEditor_NameRequired" xml:space="preserve"><value>Enter the loan's name.</value></data>
+  <data name="LoanEditor_Original" xml:space="preserve"><value>Original amount (optional)</value></data>
+  <data name="LoanEditor_Total" xml:space="preserve"><value>Total number of instalments (optional)</value></data>
+  <data name="LoanEditor_StateToday" xml:space="preserve"><value>STATE TODAY</value></data>
+  <data name="LoanEditor_Principal" xml:space="preserve"><value>Remaining principal</value></data>
+  <data name="LoanEditor_Amount" xml:space="preserve"><value>Instalment amount</value></data>
+  <data name="LoanEditor_Count" xml:space="preserve"><value>Remaining instalments</value></data>
+  <data name="LoanEditor_Frequency" xml:space="preserve"><value>Frequency</value></data>
+  <data name="LoanEditor_NextDate" xml:space="preserve"><value>Next instalment</value></data>
+  <data name="LoanEditor_PaymentDay" xml:space="preserve"><value>Payment day (optional)</value></data>
+  <data name="LoanEditor_NotOnPaymentDay" xml:space="preserve"><value>The next instalment must fall on the payment day.</value></data>
+  <data name="LoanEditor_StartLocked" xml:space="preserve"><value>The plan now changes only with Change instalment and Prepay.</value></data>
+  <data name="LoanEditor_Segments" xml:space="preserve"><value>Plan</value></data>
+  <data name="LoanEditor_Principals" xml:space="preserve"><value>Principal updates</value></data>
+  <data name="LoanEditor_Delete" xml:space="preserve"><value>Delete loan</value></data>
+  <data name="LoanEditor_DeleteConfirm" xml:space="preserve"><value>Delete this loan? This cannot be undone.</value></data>
+  <data name="LoanEditor_DeleteBlocked" xml:space="preserve"><value>A loan with paid instalments or payments cannot be deleted.</value></data>
+  <data name="LoanEditor_DeleteRow" xml:space="preserve"><value>Delete</value></data>
+  <data name="LoanEditor_DeleteRowLabel" xml:space="preserve"><value>Delete {0}</value></data>
+  <data name="LoanEditor_Closed" xml:space="preserve"><value>This loan is closed.</value></data>
+  <data name="Loan_SourceInitial" xml:space="preserve"><value>Start</value></data>
+  <data name="Loan_SourceChange" xml:space="preserve"><value>Instalment change</value></data>
+  <data name="Loan_SourceManual" xml:space="preserve"><value>Update</value></data>
+  <data name="Loan_SourceInstalment" xml:space="preserve"><value>With an instalment</value></data>
+  <data name="PrepaymentEditor_PaysOff" xml:space="preserve"><value>This amount pays off the loan; use Pay off the loan.</value></data>
+  <data name="PrepaymentEditor_ChangeLater" xml:space="preserve"><value>A later instalment change exists; delete it first.</value></data>
+  <data name="PlanChangeEditor_NotChangeable" xml:space="preserve"><value>Choose a future, unpaid instalment.</value></data>
+  <data name="Loan_UpdatePrincipal" xml:space="preserve"><value>Update principal</value></data>
+  <data name="Loan_Prepay" xml:space="preserve"><value>Prepay</value></data>
+  <data name="Loan_ChangeInstalment" xml:space="preserve"><value>Change instalment</value></data>
+  <data name="Loan_PayOff" xml:space="preserve"><value>Pay off the loan</value></data>
+  <data name="Loan_ActionLabel" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="PrincipalEditor_Title" xml:space="preserve"><value>Update principal · {0}</value></data>
+  <data name="PrepaymentEditor_Title" xml:space="preserve"><value>Prepay · {0}</value></data>
+  <data name="PrepaymentEditor_Shorten" xml:space="preserve"><value>Shorten the term</value></data>
+  <data name="PrepaymentEditor_Lower" xml:space="preserve"><value>Lower the instalment</value></data>
+  <data name="PrepaymentEditor_NewCount" xml:space="preserve"><value>Remaining instalments after the payment</value></data>
+  <data name="PrepaymentEditor_NewAmount" xml:space="preserve"><value>New instalment</value></data>
+  <data name="PrepaymentEditor_NewPrincipal" xml:space="preserve"><value>Principal after the payment</value></data>
+  <data name="PrepaymentEditor_FromInstalment" xml:space="preserve"><value>The new plan starts with the instalment of {0}.</value></data>
+  <data name="PlanChangeEditor_Title" xml:space="preserve"><value>Change instalment · {0}</value></data>
+  <data name="PlanChangeEditor_From" xml:space="preserve"><value>From instalment</value></data>
+  <data name="PlanChangeEditor_Count" xml:space="preserve"><value>Remaining instalments (optional)</value></data>
+  <data name="PlanChangeEditor_None" xml:space="preserve"><value>There is no future instalment to change.</value></data>
+  <data name="PayoffEditor_Title" xml:space="preserve"><value>Pay off · {0}</value></data>
+  <data name="PayoffEditor_Hint" xml:space="preserve"><value>The plan stops after this date and the loan closes.</value></data>
+  <data name="Loan_UndoLater" xml:space="preserve"><value>A later plan change or prepayment exists; undo or delete it first.</value></data>
+  <data name="LoanEditor_DateBeforeStart" xml:space="preserve"><value>The date cannot be before the loan's start.</value></data>
+  <data name="LoanEditor_DateInFuture" xml:space="preserve"><value>The date cannot be in the future.</value></data>
+  <data name="LoanEditor_NextInPast" xml:space="preserve"><value>The next instalment cannot be in the past.</value></data>
 </root>

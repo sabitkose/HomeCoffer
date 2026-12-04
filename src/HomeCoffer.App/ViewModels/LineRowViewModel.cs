@@ -3,6 +3,7 @@ using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
 using HomeCoffer.Domain.Cards;
 using HomeCoffer.Domain.Debts;
+using HomeCoffer.Domain.Loans;
 using HomeCoffer.Domain.Periods;
 using HomeCoffer.Domain.Tracking;
 
@@ -37,6 +38,9 @@ public sealed class LineRowViewModel
 
     public IRelayCommand? ToggleCommand { get; private init; }
 
+    /// <summary>A group line with an expand / collapse button (stored groups; the automatic Loans heading has none).</summary>
+    public bool HasToggle => IsGroup && ToggleCommand is not null;
+
     public bool IsItem => !IsGroup;
 
     /// <summary>Opens the item dialog; null on group lines.</summary>
@@ -49,6 +53,46 @@ public sealed class LineRowViewModel
     public IReadOnlyList<CellViewModel> Cells { get; }
 
     public string AnnualText { get; }
+
+    /// <summary>The automatic "Loans" heading of one currency: a group line without a toggle.</summary>
+    public static LineRowViewModel ForLoanHeading(LoanHeading heading, bool showCurrency, IReadOnlyList<BudgetMonth> months)
+    {
+        ArgumentNullException.ThrowIfNull(heading);
+        var label = showCurrency ? DisplayText.Format(Strings.Section_LoansIn, heading.Currency.Code) : Strings.Section_Loans;
+        var cells = heading.Cells.Select((cell, i) => CellViewModel.ForGroup(label, months[i], cell)).ToArray();
+        return new LineRowViewModel(label, heading.Currency.Code, 0, cells, DisplayText.Amount(heading.AnnualTotal))
+        {
+            IsGroup = true,
+            IsExpanded = true,
+        };
+    }
+
+    public static LineRowViewModel ForLoan(LoanRow row, IReadOnlyList<BudgetMonth> months, PaymentTrackingViewModel screen)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        var loan = row.Loan;
+        var cells = row.Cells.Select((cell, i) => CellViewModel.ForLoan(loan, months[i], cell, screen)).ToArray();
+        return new LineRowViewModel(loan.Name, PrincipalSubtitle(row.State), 1, cells, DisplayText.Amount(row.AnnualTotal))
+        {
+            EditCommand = new RelayCommand(screen.ShowDebts),
+            EditLabel = DisplayText.Format(Strings.Row_OpenLoan, loan.Name),
+        };
+    }
+
+    public static LineRowViewModel ForLoanMovement(LoanMovementRow row, IReadOnlyList<BudgetMonth> months, PaymentTrackingViewModel screen)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        var loan = row.Loan;
+        var cells = row.Cells.Select((cell, i) => CellViewModel.ForLoanMovement(loan, months[i], cell, screen)).ToArray();
+        return new LineRowViewModel(loan.Name, PrincipalSubtitle(row.State), 1, cells, DisplayText.Amount(row.AnnualTotal))
+        {
+            EditCommand = new RelayCommand(screen.ShowDebts),
+            EditLabel = DisplayText.Format(Strings.Row_OpenLoan, loan.Name),
+        };
+    }
+
+    private static string PrincipalSubtitle(LoanState state) =>
+        DisplayText.Format(Strings.Loan_RowSubtitle, DisplayText.AmountWithCurrency(state.LatestPrincipal.Amount));
 
     public static LineRowViewModel ForItem(ItemRow row, IReadOnlyList<BudgetMonth> months, PaymentTrackingViewModel screen)
     {

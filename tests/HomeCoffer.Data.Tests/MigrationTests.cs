@@ -44,7 +44,7 @@ public sealed class MigrationTests : IDisposable
         using var database = BudgetDatabase.OpenFile(DbPath);
         var store = NewStore(database);
 
-        Assert.Equal(3L, database.Scalar("PRAGMA user_version;"));
+        Assert.Equal(4L, database.Scalar("PRAGMA user_version;"));
         var record = Assert.Single(store.LoadRecords(new Domain.Periods.BudgetYear(2026, 1)));
         Assert.Equal(item, record.Line.Value);
         Assert.Equal(TL(15000), record.PlannedAtRealization);
@@ -92,10 +92,38 @@ public sealed class MigrationTests : IDisposable
         using var database = BudgetDatabase.OpenFile(DbPath);
         var store = NewStore(database);
 
-        Assert.Equal(3L, database.Scalar("PRAGMA user_version;"));
+        Assert.Equal(4L, database.Scalar("PRAGMA user_version;"));
         Assert.Equal("Everyday card", Assert.Single(store.LoadCards()).Name);
         Assert.Equal(TL(12000), Assert.Single(store.LoadRecords(new Domain.Periods.BudgetYear(2026, 1))).Actual);
         Assert.Empty(store.LoadDebts());
+    }
+
+    [Fact]
+    public void Version_3_personal_debts_survive_the_migration_to_version_4()
+    {
+        var debt = Guid.NewGuid();
+        Directory.CreateDirectory(_folder);
+        using (var raw = new SqliteConnection($"Data Source={DbPath};Pooling=False"))
+        {
+            raw.Open();
+            Exec(raw, "PRAGMA foreign_keys = ON;");
+            Exec(raw, Migrations.Scripts[0]);
+            Exec(raw, Migrations.Scripts[1]);
+            Exec(raw, Migrations.Scripts[2]);
+            Exec(raw, "PRAGMA user_version = 3;");
+            Exec(raw, $"""
+                INSERT INTO personal_debts (id, direction, counterparty, currency, total, start_remaining, monthly_amount, payment_day,
+                                            due_date, interest_rate, interest_period, note, start_month, sort_order)
+                VALUES ('{debt}', 'Debt', 'Brother', 'TRY', '12000', '12000', NULL, NULL, NULL, NULL, 'Yearly', NULL, '2026-01', 1);
+                """);
+        }
+
+        using var database = BudgetDatabase.OpenFile(DbPath);
+        var store = NewStore(database);
+
+        Assert.Equal(4L, database.Scalar("PRAGMA user_version;"));
+        Assert.Equal("Brother", Assert.Single(store.LoadDebts()).Counterparty);
+        Assert.Empty(store.LoadLoans());
     }
 
     private static void Exec(SqliteConnection connection, string sql)

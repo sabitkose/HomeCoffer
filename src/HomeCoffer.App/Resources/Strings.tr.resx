@@ -233,4 +233,79 @@
   <data name="Debt_IncreaseDebtLabel" xml:space="preserve"><value>Borcu artır: {0}</value></data>
   <data name="Debt_IncreaseReceivableLabel" xml:space="preserve"><value>Alacağı artır: {0}</value></data>
   <data name="PaymentEditor_Month" xml:space="preserve"><value>{0} ayına yazılır.</value></data>
+  <data name="Section_Loans" xml:space="preserve"><value>Krediler</value></data>
+  <data name="Section_LoansIn" xml:space="preserve"><value>Krediler ({0})</value></data>
+  <data name="Section_LoanMovements" xml:space="preserve"><value>Kredi ara ödemeleri ve kapamaları</value></data>
+  <data name="Loan_RowSubtitle" xml:space="preserve"><value>Kalan anapara {0}</value></data>
+  <data name="Row_OpenLoan" xml:space="preserve"><value>{0} kaydını Borçlar ekranında aç</value></data>
+  <data name="Loan_PrincipalUpdated" xml:space="preserve"><value>{0} · {1} tarihinde güncellendi</value></data>
+  <data name="Modal_CurrentPrincipal" xml:space="preserve"><value>Güncel kalan anapara (isteğe bağlı)</value></data>
+  <data name="Modal_Principal" xml:space="preserve"><value>Kalan anapara</value></data>
+  <data name="Loan_PaymentPrepayment" xml:space="preserve"><value>Ara ödeme</value></data>
+  <data name="Loan_PaymentPayoff" xml:space="preserve"><value>Erken kapama</value></data>
+  <data name="Loan_UndoPrepaymentLabel" xml:space="preserve"><value>{0} tutarındaki ara ödemeyi geri al</value></data>
+  <data name="Loan_UndoPayoffLabel" xml:space="preserve"><value>{0} tutarındaki erken kapamayı geri al</value></data>
+  <data name="Modal_NoPayments" xml:space="preserve"><value>Bu ay ara ödeme veya kapama yok.</value></data>
+  <data name="Modal_Total" xml:space="preserve"><value>Toplam</value></data>
+  <data name="Debts_LoansSection" xml:space="preserve"><value>KREDİLER</value></data>
+  <data name="Debts_AddLoan" xml:space="preserve"><value>+ Kredi ekle</value></data>
+  <data name="Debts_NoLoans" xml:space="preserve"><value>Kredi yok.</value></data>
+  <data name="Debts_ClosedLoans" xml:space="preserve"><value>Kapanan krediler ({0})</value></data>
+  <data name="Loan_Plan" xml:space="preserve"><value>{0} · sonraki {1} · bitiş {2}</value></data>
+  <data name="Loan_ProgressLabel" xml:space="preserve"><value>{1} taksitten {0} tanesi ödendi</value></data>
+  <data name="Loan_ClosedPaidOff" xml:space="preserve"><value>{0} tarihinde erken kapatıldı</value></data>
+  <data name="Loan_ClosedLastInstalment" xml:space="preserve"><value>Son taksit {0}</value></data>
+  <data name="LoanEditor_TitleNew" xml:space="preserve"><value>Kredi ekle</value></data>
+  <data name="LoanEditor_TitleEdit" xml:space="preserve"><value>Krediyi düzenle</value></data>
+  <data name="LoanEditor_Name" xml:space="preserve"><value>Kredi adı</value></data>
+  <data name="LoanEditor_NameRequired" xml:space="preserve"><value>Kredinin adını girin.</value></data>
+  <data name="LoanEditor_Original" xml:space="preserve"><value>Çekilen tutar (isteğe bağlı)</value></data>
+  <data name="LoanEditor_Total" xml:space="preserve"><value>Toplam taksit sayısı (isteğe bağlı)</value></data>
+  <data name="LoanEditor_StateToday" xml:space="preserve"><value>BUGÜNKÜ DURUM</value></data>
+  <data name="LoanEditor_Principal" xml:space="preserve"><value>Kalan anapara</value></data>
+  <data name="LoanEditor_Amount" xml:space="preserve"><value>Taksit tutarı</value></data>
+  <data name="LoanEditor_Count" xml:space="preserve"><value>Kalan taksit sayısı</value></data>
+  <data name="LoanEditor_Frequency" xml:space="preserve"><value>Sıklık</value></data>
+  <data name="LoanEditor_NextDate" xml:space="preserve"><value>Sonraki taksit</value></data>
+  <data name="LoanEditor_PaymentDay" xml:space="preserve"><value>Ödeme günü (isteğe bağlı)</value></data>
+  <data name="LoanEditor_NotOnPaymentDay" xml:space="preserve"><value>Sonraki taksit ödeme gününe denk gelmeli.</value></data>
+  <data name="LoanEditor_StartLocked" xml:space="preserve"><value>Plan artık yalnızca Taksidi değiştir ve Ara ödeme ile değişir.</value></data>
+  <data name="LoanEditor_Segments" xml:space="preserve"><value>Plan</value></data>
+  <data name="LoanEditor_Principals" xml:space="preserve"><value>Anapara güncellemeleri</value></data>
+  <data name="LoanEditor_Delete" xml:space="preserve"><value>Krediyi sil</value></data>
+  <data name="LoanEditor_DeleteConfirm" xml:space="preserve"><value>Bu kredi silinsin mi? Bu işlem geri alınamaz.</value></data>
+  <data name="LoanEditor_DeleteBlocked" xml:space="preserve"><value>Ödenmiş taksidi veya ödemesi olan kredi silinemez.</value></data>
+  <data name="LoanEditor_DeleteRow" xml:space="preserve"><value>Sil</value></data>
+  <data name="LoanEditor_DeleteRowLabel" xml:space="preserve"><value>{0} kaydını sil</value></data>
+  <data name="LoanEditor_Closed" xml:space="preserve"><value>Bu kredi kapandı.</value></data>
+  <data name="Loan_SourceInitial" xml:space="preserve"><value>Başlangıç</value></data>
+  <data name="Loan_SourceChange" xml:space="preserve"><value>Taksit değişikliği</value></data>
+  <data name="Loan_SourceManual" xml:space="preserve"><value>Güncelleme</value></data>
+  <data name="Loan_SourceInstalment" xml:space="preserve"><value>Taksitle</value></data>
+  <data name="PrepaymentEditor_PaysOff" xml:space="preserve"><value>Bu tutar krediyi kapatıyor; Krediyi kapat'ı kullanın.</value></data>
+  <data name="PrepaymentEditor_ChangeLater" xml:space="preserve"><value>Daha sonra başlayan bir taksit değişikliği var; önce onu silin.</value></data>
+  <data name="PlanChangeEditor_NotChangeable" xml:space="preserve"><value>Gelecekteki, ödenmemiş bir taksit seçin.</value></data>
+  <data name="Loan_UpdatePrincipal" xml:space="preserve"><value>Anaparayı güncelle</value></data>
+  <data name="Loan_Prepay" xml:space="preserve"><value>Ara ödeme yap</value></data>
+  <data name="Loan_ChangeInstalment" xml:space="preserve"><value>Taksidi değiştir</value></data>
+  <data name="Loan_PayOff" xml:space="preserve"><value>Krediyi kapat</value></data>
+  <data name="Loan_ActionLabel" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="PrincipalEditor_Title" xml:space="preserve"><value>Anaparayı güncelle · {0}</value></data>
+  <data name="PrepaymentEditor_Title" xml:space="preserve"><value>Ara ödeme · {0}</value></data>
+  <data name="PrepaymentEditor_Shorten" xml:space="preserve"><value>Vadeyi kısalt</value></data>
+  <data name="PrepaymentEditor_Lower" xml:space="preserve"><value>Taksidi düşür</value></data>
+  <data name="PrepaymentEditor_NewCount" xml:space="preserve"><value>Ödemeden sonra kalan taksit sayısı</value></data>
+  <data name="PrepaymentEditor_NewAmount" xml:space="preserve"><value>Yeni taksit</value></data>
+  <data name="PrepaymentEditor_NewPrincipal" xml:space="preserve"><value>Ödemeden sonra kalan anapara</value></data>
+  <data name="PrepaymentEditor_FromInstalment" xml:space="preserve"><value>Yeni plan {0} tarihli taksitle başlar.</value></data>
+  <data name="PlanChangeEditor_Title" xml:space="preserve"><value>Taksidi değiştir · {0}</value></data>
+  <data name="PlanChangeEditor_From" xml:space="preserve"><value>Hangi taksitten</value></data>
+  <data name="PlanChangeEditor_Count" xml:space="preserve"><value>Kalan taksit sayısı (isteğe bağlı)</value></data>
+  <data name="PlanChangeEditor_None" xml:space="preserve"><value>Değiştirilecek gelecek taksit yok.</value></data>
+  <data name="PayoffEditor_Title" xml:space="preserve"><value>Krediyi kapat · {0}</value></data>
+  <data name="PayoffEditor_Hint" xml:space="preserve"><value>Plan bu tarihten sonra durur ve kredi kapanır.</value></data>
+  <data name="Loan_UndoLater" xml:space="preserve"><value>Daha sonra yapılmış bir taksit değişikliği veya ara ödeme var; önce onu geri alın ya da silin.</value></data>
+  <data name="LoanEditor_DateBeforeStart" xml:space="preserve"><value>Tarih, kredinin başlangıcından önce olamaz.</value></data>
+  <data name="LoanEditor_DateInFuture" xml:space="preserve"><value>Tarih ileri bir tarih olamaz.</value></data>
+  <data name="LoanEditor_NextInPast" xml:space="preserve"><value>Sonraki taksit geçmiş bir tarihte olamaz.</value></data>
 </root>
