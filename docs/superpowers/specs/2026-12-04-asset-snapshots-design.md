@@ -38,8 +38,8 @@ not appear in snapshots.
 
 There is no main currency setting today (new items default to the most used currency). This design adds one:
 
-- Stored in `settings` under `main_currency`. When missing, it is set on first use to
-  `CurrencyCatalog.DefaultFor(currencies in use)` and saved.
+- Stored in `settings` under `main_currency`. When missing, it is computed as `CurrencyCatalog.DefaultFor(currencies in use)`; it is saved, with the valuation units,
+  the first time a snapshot or the Units dialog is saved (opening a screen writes nothing).
 - Changed in the Units dialog. Changing it changes only how rates are shown and entered; stored rates are USD-based
   and stay as they are.
 - The main currency is always a valuation unit and cannot be removed from the list.
@@ -205,10 +205,10 @@ computed debt lines and fictional rates. An existing database gets nothing.
 - `ValuationUnit`, `RateTable` (USD per unit; conversion; display ↔ stored using the main currency).
 - `Snapshot`, `SnapshotAccountLine`, `SnapshotDebtLine` (`DebtSide`, `DebtSource`).
 - `SnapshotDebts` — computes the debt and receivable lines as of a date from loans, cards, personal debts and items.
-- `SnapshotEligibility` — which accounts a snapshot dated D counts.
 - `SnapshotPrefill` — the figures and rates of a new snapshot.
 - `SnapshotValuation` — subtotals, totals, net worth per unit; quantity warnings.
-- `SnapshotDraft` — dialog validation, like `LoanDraft`.
+- `SnapshotRules` — subtotals, units, which accounts a snapshot dated D counts, quantity on a date, snapshot figures as value records and balances, quantity warnings.
+- `SnapshotChecks` — the rules every saved snapshot keeps (`SnapshotProblem`), run by both the dialog and the store; the dialog parses its own fields.
 - `AssetPosition` (or its caller) takes snapshot figures into account for the current value.
 
 ### Storage (`HomeCoffer.Data`) — schema version 6
@@ -223,7 +223,7 @@ Migration 6 only adds; existing rows are untouched.
 - `settings` keys `main_currency` and `valuation_units`.
 
 `BudgetStore` additions: `LoadSnapshots()`, `AddSnapshot`, `UpdateSnapshot`, `DeleteSnapshot`, `CloseAsset`,
-`ReopenAsset`, `MainCurrency` / `SaveMainCurrency`, `ValuationUnits` / `SaveValuationUnits`. Every write is one
+`ReopenAsset`, `MainCurrency`, `ValuationUnits`, `SaveUnitSettings` (one `SettingsChanged` row), `CountDates`, `IsCounted`. Every write is one
 transaction with one change-log row (`SnapshotAdded`, `SnapshotChanged`, `SnapshotDeleted`, `AssetClosed`,
 `AssetReopened`, `SettingsChanged`) and re-checks the rules, refusing with a `SnapshotRefusedException` (or the
 existing `AssetRefusedException` for account writes) that carries the reason. `IsEmpty` also counts snapshots.
@@ -265,6 +265,20 @@ Dialogs and the store check the same rules; the store's refusal reason is shown 
   Ctrl+3.
 - **Manual:** a checklist for running the app (back up the database first: the first start migrates it to
   version 6).
+
+## Decisions made while planning
+
+- The store requires a rate for every unit the snapshot's figures use; the dialog also asks for the valuation units and the
+  main currency. An older snapshot without a rate for a unit added later shows "—" in that column.
+- A card's line is its latest statement of a month up to the snapshot's month, minus the payments of that month dated on
+  or before the snapshot (a later statement already includes an unpaid earlier one).
+- The overdue-payments lines cover the expense item cells of the snapshot date's budget year.
+- A personal debt or receivable counts from its start month (it has no start date). Lines that compute to 0 are left out.
+- A cash or bank account's close date must be after the latest snapshot that counts it.
+- The balances of open cash and bank accounts (latest snapshot) join the per-currency total at the top of the screen.
+- A trade-based account's kind and held currency also lock once a snapshot counts it.
+- Rates shown in the main currency are rounded to 8 decimals.
+- The Close dialog returns to the screen, also when opened from the account dialog.
 
 ## Out of scope
 

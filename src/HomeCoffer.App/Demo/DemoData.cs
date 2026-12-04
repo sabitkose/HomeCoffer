@@ -1,11 +1,14 @@
 using System.Globalization;
+using HomeCoffer.App.ViewModels;
 using HomeCoffer.Data;
 using HomeCoffer.Domain.Assets;
 using HomeCoffer.Domain.Cards;
 using HomeCoffer.Domain.Debts;
 using HomeCoffer.Domain.Loans;
 using HomeCoffer.Domain.Monetary;
+using HomeCoffer.Domain.Periods;
 using HomeCoffer.Domain.Scheduling;
+using HomeCoffer.Domain.Snapshots;
 using HomeCoffer.Domain.Tracking;
 
 namespace HomeCoffer.App.Demo;
@@ -13,7 +16,7 @@ namespace HomeCoffer.App.Demo;
 /// <summary>
 /// Fictional family budget written into an empty database on first run, until the setup wizard and item editing
 /// exist. Everything planned before the current month is realized (with some variation); the current month is
-/// partly realized; a home loan is paid up to last month; a gold account has a purchase this budget year and a value from last month. Delete the database file to start over.
+/// partly realized; a home loan is paid up to last month; a gold account has a purchase this budget year and a value from last month; a wallet and a bank account are counted, with the gold, in two snapshots (first day of last month and of this month). Delete the database file to start over.
 /// </summary>
 public static class DemoData
 {
@@ -153,5 +156,30 @@ public static class DemoData
         store.AddAsset(gold);
         store.AddTrade(new AssetTrade(Guid.NewGuid(), gold.Id, TradeKind.Buy, calendar.RangeOf(first).Start, 5, TL(17500)));
         store.AddAssetValue(new AssetValue(Guid.NewGuid(), gold.Id, calendar.RangeOf(current.Previous()).Start, TL(90000)));
+
+        // A wallet and a bank account, counted with the gold in two snapshots; debt lines are computed, rates are fictional.
+        var wallet = new Asset(AssetId.New(), N("Wallet", "Cüzdan"), AssetKind.Cash, lira, lira);
+        var bank = new Asset(AssetId.New(), N("Bank account", "Banka hesabı"), AssetKind.BankAccount, lira, lira);
+        store.AddAsset(wallet);
+        store.AddAsset(bank);
+        var tryUnit = ValuationUnit.Of(lira);
+        store.SaveUnitSettings(lira, [tryUnit, ValuationUnit.Usd, ValuationUnit.GoldGram]);
+        var sources = SnapshotData.Sources(store);
+        var goldState = store.LoadAssetState(gold.Id);
+        void AddSnapshot(BudgetMonth month, decimal cash, decimal balance, decimal usd, decimal goldGram)
+        {
+            var date = calendar.RangeOf(month).Start;
+            var goldLine = SnapshotPrefill.Account(goldState, date, [])!;
+            var rates = RateTable.FromShown(tryUnit, new Dictionary<ValuationUnit, decimal>
+            {
+                [ValuationUnit.Usd] = usd, [ValuationUnit.GoldGram] = goldGram,
+            });
+            store.AddSnapshot(new Snapshot(SnapshotId.New(), date, rates,
+                [new SnapshotAccountLine(wallet.Id, cash), new SnapshotAccountLine(bank.Id, balance), goldLine],
+                SnapshotDebts.Compute(sources, date, calendar)));
+        }
+
+        AddSnapshot(current.Previous(), 3500, 42000, 40, 3000);
+        AddSnapshot(current, 4200, 45500, 41, 3100);
     }
 }
