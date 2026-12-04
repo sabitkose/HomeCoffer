@@ -1,0 +1,220 @@
+using HomeCoffer.Domain.Assets;
+using HomeCoffer.Domain.Monetary;
+using Microsoft.Data.Sqlite;
+
+namespace HomeCoffer.Data;
+
+public sealed partial class BudgetStore
+{
+    private const string AssetColumns = "id, name, kind, held_currency, cost_currency, start_quantity, start_value, start_date";
+
+    private const string AssetTradeQuery =
+        "SELECT t.id, t.account_id, t.kind, t.date, t.quantity, t.amount, a.cost_currency FROM asset_trades t JOIN asset_accounts a ON a.id = t.account_id";
+
+    private const string AssetValueQuery = "SELECT v.id, v.account_id, v.date, v.amount, v.currency FROM asset_values v";
+
+    /// <summary>Every asset account, open and closed, with its trades and values, in the order added.</summary>
+    public IReadOnlyList<AssetState> LoadAssetStates()
+    {
+        using var command = _database.Command($"SELECT {AssetColumns} FROM asset_accounts ORDER BY sort_order;");
+        var assets = ReadAssets(command);
+        if (assets.Count == 0)
+        {
+            return [];
+        }
+
+        var trades = ReadAssetRows(AssetTradeQuery, "t", null, ReadTrade);
+        var values = ReadAssetRows(AssetValueQuery, "v", null, ReadValue);
+        return assets.Select(a => AssetState.Of(a, trades, values)).ToArray();
+    }
+
+    /// <exception cref="KeyNotFoundException">No asset account has this id.</exception>
+    public AssetState LoadAssetState(AssetId id)
+    {
+        using var command = _database.Command($"SELECT {AssetColumns} FROM asset_accounts WHERE id = $id;");
+        Add(command, "$id", Codec.Id(id.Value));
+        var assets = ReadAssets(command);
+        if (assets.Count == 0)
+        {
+            throw new KeyNotFoundException($"No asset account with id {id.Value}.");
+        }
+
+        return AssetState.Of(assets[0], ReadAssetRows(AssetTradeQuery, "t", id, ReadTrade),
+            ReadAssetRows(AssetValueQuery, "v", id, ReadValue));
+    }
+
+    /// <exception cref="AssetRefusedException">The start position is dated after today.</exception>
+    public void AddAsset(Asset asset)
+    {
+        ArgumentNullException.ThrowIfNull(asset);
+        CheckHistory(AssetState.Of(asset, [], []));
+        Write("AssetAdded", AssetPayload(asset), transaction =>
+        {
+            using var command = _database.Command(
+                $"""
+                INSERT INTO asset_accounts ({AssetColumns}, sort_order)
+                VALUES ($id, $name, $kind, $held, $cost, $quantity, $value, $date, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM asset_accounts));
+                """, transaction);
+            BindAsset(command, asset);
+            command.ExecuteNonQuery();
+        });
+    }
+
+    /// <summary>Replaces an account's fields and start position; the trades and values must stay valid.</summary>
+    /// <exception cref="KeyNotFoundException">No asset account has this id.</exception>
+    /// <exception cref="AssetRefusedException">
+    /// The kind or a currency changes after a trade (<see cref="AssetProblem.Locked"/>), or the new start breaks the history.
+    /// </exception>
+    public void UpdateAsset(Asset asset)
+    {
+        ArgumentNullException.ThrowIfNull(asset);
+        var state = LoadAssetState(asset.Id);
+        var old = state.Asset;
+        if (asset == old)
+        {
+            return;
+        }
+
+        if (state.HasTrades && (asset.Kind != old.Kind || asset.HeldCurrency != old.HeldCurrency || asset.CostCurrency != old.CostCurrency))
+        {
+            throw new AssetRefusedException(AssetProblem.Locked, $"'{old.Name}' has purchases or sales; its kind and currencies cannot change.");
+        }
+
+        CheckHistory(AssetState.Of(asset, state.Trades, state.Values));
+        Write("AssetChanged", AssetPayload(asset), transaction =>
+        {
+            using var command = _database.Command(
+                """
+                UPDATE asset_accounts
+                SET name = $name, kind = $kind, held_currency = $held, cost_currency = $cost, start_quantity = $quantity,
+                    start_value = $value, start_date = $date
+                WHERE id = $id;
+                """, transaction);
+            BindAsset(command, asset);
+            command.ExecuteNonQuery();
+        });
+    }
+
+    /// <summary>Deletes an account without trades, with its value records.</summary>
+    /// <exception cref="KeyNotFoundException">No asset account has this id.</exception>
+    /// <exception cref="AssetRefusedException">The account has a purchase or a sale (<see cref="AssetProblem.HasTrades"/>).</exception>
+    public void DeleteAsset(AssetId id)
+    {
+        var state = LoadAssetState(id);
+        if (state.HasTrades)
+        {
+            throw new AssetRefusedException(AssetProblem.HasTrades, $"'{state.Asset.Name}' has purchases or sales; it cannot be deleted.");
+        }
+
+        Write("AssetDeleted", Payload.Write(w => w.WriteString("assetId", Codec.Id(id.Value))), transaction =>
+        {
+            using var command = _database.Command("DELETE FROM asset_accounts WHERE id = $id;", transaction); // values cascade
+            Add(command, "$id", Codec.Id(id.Value));
+            command.ExecuteNonQuery();
+        });
+    }
+
+    /// <exception cref="AssetRefusedException">The history breaks a rule of <see cref="AssetLedger.Problem"/>.</exception>
+    private void CheckHistory(AssetState state)
+    {
+        if (AssetLedger.Problem(state, Today) is not { } problem)
+        {
+            return;
+        }
+
+        var name = state.Asset.Name;
+        throw new AssetRefusedException(problem, problem switch
+        {
+            AssetProblem.InFuture => "The date is in the future.",
+            AssetProblem.BeforeStart => $"The date is before the start of '{name}'.",
+            AssetProblem.NoHoldings => $"'{name}' has no start position or purchase yet.",
+            AssetProblem.Oversold => $"'{name}' does not hold that much on that date.",
+            AssetProblem.AlreadyHeld => $"'{name}' is already held.",
+            AssetProblem.AfterClose => $"'{name}' was sold off before that date.",
+            _ => $"The history of '{name}' is not valid.",
+        });
+    }
+
+    private static string AssetPayload(Asset asset) => Payload.Write(w =>
+    {
+        w.WriteString("id", Codec.Id(asset.Id.Value));
+        w.WriteString("name", asset.Name);
+        w.WriteString("kind", asset.Kind.ToString());
+        w.WriteString("heldCurrency", asset.HeldCurrency?.Code);
+        w.WriteString("costCurrency", asset.CostCurrency.Code);
+        if (asset.Start is { } start)
+        {
+            w.WriteStartObject("start");
+            w.WriteString("quantity", Codec.Amount(start.Quantity));
+            w.WriteString("value", Codec.Amount(start.Value));
+            w.WriteString("date", Codec.Date(start.Date));
+            w.WriteEndObject();
+        }
+    });
+
+    private static void BindAsset(SqliteCommand command, Asset asset)
+    {
+        Add(command, "$id", Codec.Id(asset.Id.Value));
+        Add(command, "$name", asset.Name);
+        Add(command, "$kind", asset.Kind.ToString());
+        Add(command, "$held", asset.HeldCurrency?.Code);
+        Add(command, "$cost", asset.CostCurrency.Code);
+        Add(command, "$quantity", asset.Start is { } q ? Codec.Amount(q.Quantity) : null);
+        Add(command, "$value", asset.Start is { } v ? Codec.Amount(v.Value) : null);
+        Add(command, "$date", asset.Start is { } d ? Codec.Date(d.Date) : null);
+    }
+
+    private static List<Asset> ReadAssets(SqliteCommand command)
+    {
+        using var reader = command.ExecuteReader();
+        var assets = new List<Asset>();
+        while (reader.Read())
+        {
+            var start = Text(reader, 5) is { } quantity
+                ? new StartPosition(Codec.ParseAmount(quantity), Codec.ParseAmount(reader.GetString(6)), Codec.ParseDate(reader.GetString(7)))
+                : null;
+            assets.Add(new Asset(new AssetId(Guid.Parse(reader.GetString(0))), reader.GetString(1), Codec.ParseEnum<AssetKind>(reader.GetString(2)),
+                Text(reader, 3) is { } held ? Currency.Parse(held) : null, Currency.Parse(reader.GetString(4)), start));
+        }
+
+        return assets;
+    }
+
+    private static AssetTrade ReadTrade(SqliteDataReader reader) =>
+        new(Guid.Parse(reader.GetString(0)), new AssetId(Guid.Parse(reader.GetString(1))), Codec.ParseEnum<TradeKind>(reader.GetString(2)),
+            Codec.ParseDate(reader.GetString(3)), Codec.ParseAmount(reader.GetString(4)),
+            new Money(Codec.ParseAmount(reader.GetString(5)), Currency.Parse(reader.GetString(6))));
+
+    private static AssetValue ReadValue(SqliteDataReader reader) =>
+        new(Guid.Parse(reader.GetString(0)), new AssetId(Guid.Parse(reader.GetString(1))), Codec.ParseDate(reader.GetString(2)),
+            new Money(Codec.ParseAmount(reader.GetString(3)), Currency.Parse(reader.GetString(4))));
+
+    /// <summary>Trade or value rows of one account (or of all accounts) by date and entry order; <paramref name="alias"/> is the query's table alias.</summary>
+    private List<T> ReadAssetRows<T>(string query, string alias, AssetId? asset, Func<SqliteDataReader, T> read)
+    {
+        var filter = asset is null ? "" : $" WHERE {alias}.account_id = $asset";
+        using var command = _database.Command($"{query}{filter} ORDER BY {alias}.date, {alias}.seq;");
+        if (asset is { } id)
+        {
+            Add(command, "$asset", Codec.Id(id.Value));
+        }
+
+        using var reader = command.ExecuteReader();
+        var rows = new List<T>();
+        while (reader.Read())
+        {
+            rows.Add(read(reader));
+        }
+
+        return rows;
+    }
+
+    private T? FindAssetRow<T>(string query, string idColumn, Guid id, Func<SqliteDataReader, T> read)
+        where T : class
+    {
+        using var command = _database.Command($"{query} WHERE {idColumn} = $id;");
+        Add(command, "$id", Codec.Id(id));
+        using var reader = command.ExecuteReader();
+        return reader.Read() ? read(reader) : null;
+    }
+}
