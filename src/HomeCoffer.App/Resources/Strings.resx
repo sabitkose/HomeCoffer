@@ -243,7 +243,8 @@
   <data name="Modal_Principal" xml:space="preserve"><value>Remaining principal</value></data>
   <data name="Loan_PaymentPrepayment" xml:space="preserve"><value>Prepayment</value></data>
   <data name="Loan_PaymentPayoff" xml:space="preserve"><value>Payoff</value></data>
-  <data name="Loan_UndoPaymentLabel" xml:space="preserve"><value>Undo the {0} of {1}</value></data>
+  <data name="Loan_UndoPrepaymentLabel" xml:space="preserve"><value>Undo the prepayment of {0}</value></data>
+  <data name="Loan_UndoPayoffLabel" xml:space="preserve"><value>Undo the payoff of {0}</value></data>
   <data name="Modal_NoPayments" xml:space="preserve"><value>No prepayment or payoff in this month.</value></data>
   <data name="Modal_Total" xml:space="preserve"><value>Total</value></data>
   <data name="Debts_LoansSection" xml:space="preserve"><value>LOANS</value></data>

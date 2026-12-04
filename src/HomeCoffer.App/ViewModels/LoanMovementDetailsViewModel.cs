@@ -49,12 +49,14 @@ public sealed partial class LoanMovementDetailsViewModel : ObservableObject
         var blocked = false;
         foreach (var payment in cell.Payments)
         {
-            var kind = payment.Kind == LoanPaymentKind.Prepayment ? Strings.Loan_PaymentPrepayment : Strings.Loan_PaymentPayoff;
+            var prepayment = payment.Kind == LoanPaymentKind.Prepayment;
+            var kind = prepayment ? Strings.Loan_PaymentPrepayment : Strings.Loan_PaymentPayoff;
             var amount = DisplayText.AmountWithCurrency(payment.Amount);
+            var undoLabel = DisplayText.Format(prepayment ? Strings.Loan_UndoPrepaymentLabel : Strings.Loan_UndoPayoffLabel, amount);
             var undoable = LoanPlan.IsUndoable(state, payment.Id);
             blocked |= !undoable;
             Payments.Add(new LoanPaymentRowViewModel($"{DisplayText.Date(payment.Date)}   {kind}   {amount}",
-                new RelayCommand(() => Undo(payment.Id), () => undoable), DisplayText.Format(Strings.Loan_UndoPaymentLabel, kind, amount)));
+                new RelayCommand(() => Undo(payment.Id), () => undoable), undoLabel));
         }
 
         TotalText = DisplayText.AmountWithCurrency(cell.Total);
