@@ -8,11 +8,13 @@ namespace HomeCoffer.Domain.Debts;
 /// <summary>A personal debt with what changes it: increases and recorded payments (its realized cells).</summary>
 public sealed record DebtState
 {
-    private DebtState(PersonalDebt debt, Money total, Money paid, IReadOnlyDictionary<BudgetMonth, CellRecord> records)
+    private DebtState(PersonalDebt debt, Money total, Money paid, IReadOnlyList<DebtIncrease> increases,
+        IReadOnlyDictionary<BudgetMonth, CellRecord> records)
     {
         Debt = debt;
         Total = total;
         Paid = paid;
+        Increases = increases;
         Records = records;
     }
 
@@ -23,6 +25,9 @@ public sealed record DebtState
 
     /// <summary>Every recorded payment, in any month.</summary>
     public Money Paid { get; }
+
+    /// <summary>This record's increases, by date.</summary>
+    public IReadOnlyList<DebtIncrease> Increases { get; }
 
     /// <summary>The realized cells of this debt by month.</summary>
     public IReadOnlyDictionary<BudgetMonth, CellRecord> Records { get; }
@@ -43,9 +48,10 @@ public sealed record DebtState
         ArgumentNullException.ThrowIfNull(records);
         LineId line = debt.Id;
         var own = records.Where(r => r.Line == line).ToDictionary(r => r.Month);
-        var added = Money.Sum(increases.Where(i => i.Debt == debt.Id).Select(i => i.Amount), debt.Currency);
+        var ownIncreases = increases.Where(i => i.Debt == debt.Id).OrderBy(i => i.Date).ToArray();
+        var added = Money.Sum(ownIncreases.Select(i => i.Amount), debt.Currency);
         var paid = Money.Sum(own.Values.Select(r => r.Actual), debt.Currency);
-        return new DebtState(debt, debt.Total + added, paid, own);
+        return new DebtState(debt, debt.Total + added, paid, ownIncreases, own);
     }
 }
 
