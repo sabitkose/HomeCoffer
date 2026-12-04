@@ -1,0 +1,85 @@
+using HomeCoffer.App.Formatting;
+using HomeCoffer.App.Resources;
+using HomeCoffer.Domain.Assets;
+using HomeCoffer.Domain.Monetary;
+
+namespace HomeCoffer.App.ViewModels;
+
+/// <summary>The open accounts of one kind group on the Assets screen.</summary>
+public sealed record AssetGroupViewModel(string Title, IReadOnlyList<AssetBoxViewModel> Boxes);
+
+/// <summary>One open asset account: holdings, value, cost and results.</summary>
+public sealed class AssetBoxViewModel
+{
+    public AssetBoxViewModel(AssetState state, AssetPosition position, AssetsViewModel screen)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(position);
+        ArgumentNullException.ThrowIfNull(screen);
+        var asset = state.Asset;
+        var counted = asset.Kind.HasQuantity();
+        Id = asset.Id;
+        Kind = asset.Kind;
+        Name = asset.Name;
+        QuantityText = counted ? AssetText.Quantity(asset, position.Quantity) : null;
+        ValueText = position.CurrentValue is { } value
+            ? DisplayText.Format(Strings.Asset_Value, DisplayText.AmountWithCurrency(value.Amount), DisplayText.Date(value.Date))
+            : Strings.Asset_NoValue;
+        AverageCostText = counted && position.AverageCost is { } average
+            ? DisplayText.Format(Strings.Asset_AverageCost, DisplayText.AmountWithCurrency(average))
+            : null;
+        CostText = DisplayText.Format(Strings.Asset_Cost, DisplayText.AmountWithCurrency(position.Cost));
+        UnrealizedText = position.Unrealized is { } unrealized ? DisplayText.Format(Strings.Asset_Unrealized, AssetText.WithSign(unrealized)) : null;
+        RealizedText = position.HasSale ? DisplayText.Format(Strings.Asset_Realized, AssetText.WithSign(position.Realized)) : null;
+        StartText = asset.Start is { } start
+            ? DisplayText.Format(Strings.Asset_StartCost, DisplayText.AmountWithCurrency(new Money(start.Value, asset.CostCurrency)),
+                DisplayText.Date(start.Date))
+            : null;
+    }
+
+    public AssetId Id { get; }
+
+    public AssetKind Kind { get; }
+
+    public string Name { get; }
+
+    /// <summary>"25 g"; null for home, car and other.</summary>
+    public string? QuantityText { get; }
+
+    /// <summary>"Value: 90,000 TRY (01.05.2026)" or "No value entered".</summary>
+    public string ValueText { get; }
+
+    public string? AverageCostText { get; }
+
+    public string CostText { get; }
+
+    public string? UnrealizedText { get; }
+
+    /// <summary>Shown once the account has a sale.</summary>
+    public string? RealizedText { get; }
+
+    /// <summary>"Cost: 60,000 TRY (01.06.2025)" when the account has a start position.</summary>
+    public string? StartText { get; }
+}
+
+/// <summary>One sold-off account in the collapsed "Closed assets" list.</summary>
+public sealed class ClosedAssetRowViewModel
+{
+    public ClosedAssetRowViewModel(AssetState state, AssetPosition position, AssetsViewModel screen)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(position);
+        ArgumentNullException.ThrowIfNull(screen);
+        var closedOn = position.ClosedOn ?? throw new ArgumentException("The asset is not closed.", nameof(position));
+        Id = state.Asset.Id;
+        Name = state.Asset.Name;
+        Text = DisplayText.Format(Strings.Asset_Closed, DisplayText.Date(closedOn), AssetText.WithSign(position.Realized));
+    }
+
+    public AssetId Id { get; }
+
+    public string Name { get; }
+
+    /// <summary>"Sold off on 10.05.2026 · realized +17,500 TRY".</summary>
+    public string Text { get; }
+}

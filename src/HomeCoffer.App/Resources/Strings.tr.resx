@@ -325,4 +325,17 @@
   <data name="AssetGroup_Other" xml:space="preserve"><value>DİĞER</value></data>
   <data name="Asset_Grams" xml:space="preserve"><value>{0} g</value></data>
   <data name="Asset_Units" xml:space="preserve"><value>{0} adet</value></data>
+  <data name="Nav_Assets" xml:space="preserve"><value>Varlıklar</value></data>
+  <data name="Assets_Title" xml:space="preserve"><value>Varlıklar</value></data>
+  <data name="Assets_None" xml:space="preserve"><value>Varlık yok.</value></data>
+  <data name="Assets_Total" xml:space="preserve"><value>Toplam: {0}</value></data>
+  <data name="Assets_Closed" xml:space="preserve"><value>Kapanan varlıklar ({0})</value></data>
+  <data name="Asset_Value" xml:space="preserve"><value>Değer: {0} ({1})</value></data>
+  <data name="Asset_NoValue" xml:space="preserve"><value>Değer girilmedi</value></data>
+  <data name="Asset_AverageCost" xml:space="preserve"><value>Ortalama maliyet: {0}</value></data>
+  <data name="Asset_Cost" xml:space="preserve"><value>Kalan maliyet: {0}</value></data>
+  <data name="Asset_Unrealized" xml:space="preserve"><value>Gerçekleşmemiş kâr/zarar: {0}</value></data>
+  <data name="Asset_Realized" xml:space="preserve"><value>Gerçekleşen kâr/zarar: {0}</value></data>
+  <data name="Asset_StartCost" xml:space="preserve"><value>Maliyet: {0} ({1})</value></data>
+  <data name="Asset_Closed" xml:space="preserve"><value>{0} tarihinde satıldı · gerçekleşen {1}</value></data>
 </root>

@@ -325,4 +325,17 @@
   <data name="AssetGroup_Other" xml:space="preserve"><value>OTHER</value></data>
   <data name="Asset_Grams" xml:space="preserve"><value>{0} g</value></data>
   <data name="Asset_Units" xml:space="preserve"><value>{0} units</value></data>
+  <data name="Nav_Assets" xml:space="preserve"><value>Assets</value></data>
+  <data name="Assets_Title" xml:space="preserve"><value>Assets</value></data>
+  <data name="Assets_None" xml:space="preserve"><value>No assets.</value></data>
+  <data name="Assets_Total" xml:space="preserve"><value>Total: {0}</value></data>
+  <data name="Assets_Closed" xml:space="preserve"><value>Closed assets ({0})</value></data>
+  <data name="Asset_Value" xml:space="preserve"><value>Value: {0} ({1})</value></data>
+  <data name="Asset_NoValue" xml:space="preserve"><value>No value entered</value></data>
+  <data name="Asset_AverageCost" xml:space="preserve"><value>Average cost: {0}</value></data>
+  <data name="Asset_Cost" xml:space="preserve"><value>Remaining cost: {0}</value></data>
+  <data name="Asset_Unrealized" xml:space="preserve"><value>Unrealized profit or loss: {0}</value></data>
+  <data name="Asset_Realized" xml:space="preserve"><value>Realized profit or loss: {0}</value></data>
+  <data name="Asset_StartCost" xml:space="preserve"><value>Cost: {0} ({1})</value></data>
+  <data name="Asset_Closed" xml:space="preserve"><value>Sold off on {0} · realized {1}</value></data>
 </root>
