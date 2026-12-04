@@ -61,6 +61,23 @@ public sealed class LoanDialogTests : EditorFixture
     }
 
     [Fact]
+    public void Prepay_defaults_follow_the_date_until_edited()
+    {
+        Box.PrepayCommand.Execute(null);
+        var editor = (PrepaymentEditorViewModel)_screen.LoanDialog!;
+
+        editor.Date = new DateTime(2026, 5, 15);
+        Assert.Equal(Number(7), editor.CountText); // June–December
+        Assert.Equal(Number(25000), editor.NewAmountText);
+        editor.CountText = "4";
+        editor.NewAmountText = "20000";
+        editor.Date = new DateTime(2026, 6, 10);
+
+        Assert.Equal("4", editor.CountText);
+        Assert.Equal("20000", editor.NewAmountText);
+    }
+
+    [Fact]
     public void An_edited_principal_is_kept_and_a_payoff_amount_is_refused()
     {
         Box.PrepayCommand.Execute(null);

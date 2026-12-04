@@ -99,7 +99,8 @@ public sealed partial class PrincipalEditorViewModel : ObservableObject
 
 /// <summary>
 /// Prepay: amount and date, then shorten the term (new count) or lower the instalment (new amount), and the principal
-/// after the payment (filled with current principal − amount until the user edits it).
+/// after the payment (filled with current principal − amount until the user edits it). The count and amount follow the
+/// date's defaults until the user edits them.
 /// </summary>
 public sealed partial class PrepaymentEditorViewModel : ObservableObject
 {
@@ -109,6 +110,9 @@ public sealed partial class PrepaymentEditorViewModel : ObservableObject
     private readonly bool _ready;
     private bool _principalEdited;
     private bool _fillingPrincipal;
+    private bool _countEdited;
+    private bool _newAmountEdited;
+    private bool _fillingDefaults;
     private PrepaymentDraft? _draft;
 
     public PrepaymentEditorViewModel(BudgetStore store, DebtsViewModel screen, LoanId id)
@@ -120,10 +124,7 @@ public sealed partial class PrepaymentEditorViewModel : ObservableObject
         CurrentPrincipalText = DisplayText.AmountWithCurrency(_state.LatestPrincipal.Amount);
         ModeOptions = [new(PrepaymentMode.ShortenTerm, Strings.PrepaymentEditor_Shorten), new(PrepaymentMode.LowerInstalment, Strings.PrepaymentEditor_Lower)];
         SelectedMode = ModeOptions[0];
-        Date = screen.Today.ToDateTime(TimeOnly.MinValue);
-        var defaults = PrepaymentDraft.For(_state, screen.Today, store.Calendar);
-        CountText = defaults.Count?.ToString(CultureInfo.CurrentCulture) ?? "";
-        NewAmountText = defaults.NewAmount?.ToString(CultureInfo.CurrentCulture) ?? "";
+        Date = screen.Today.ToDateTime(TimeOnly.MinValue); // fills the date's defaults
         _ready = true;
         Validate();
     }
@@ -171,6 +172,30 @@ public sealed partial class PrepaymentEditorViewModel : ObservableObject
         {
             _principalEdited = true;
         }
+    }
+
+    partial void OnDateChanged(DateTime? value) => FillDefaults();
+
+    partial void OnCountTextChanged(string value) => _countEdited |= !_fillingDefaults;
+
+    partial void OnNewAmountTextChanged(string value) => _newAmountEdited |= !_fillingDefaults;
+
+    /// <summary>The date's default count and amount, in the fields the user has not edited.</summary>
+    private void FillDefaults()
+    {
+        var defaults = PrepaymentDraft.For(_state, Day, _store.Calendar);
+        _fillingDefaults = true;
+        if (!_countEdited)
+        {
+            CountText = defaults.Count?.ToString(CultureInfo.CurrentCulture) ?? "";
+        }
+
+        if (!_newAmountEdited)
+        {
+            NewAmountText = defaults.NewAmount?.ToString(CultureInfo.CurrentCulture) ?? "";
+        }
+
+        _fillingDefaults = false;
     }
 
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
