@@ -23,6 +23,9 @@
   </UserControl.Styles>
 
   <UserControl.Resources>
+    <DataTemplate x:Key="TextLine" x:DataType="x:String">
+      <TextBlock Text="{Binding}" FontSize="13" TextWrapping="Wrap" />
+    </DataTemplate>
     <DataTemplate x:Key="AssetBox" x:DataType="vm:AssetBoxViewModel">
       <Border Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="10" Padding="16">
         <StackPanel Spacing="8">
@@ -80,6 +83,74 @@
 
       <ScrollViewer>
         <StackPanel Spacing="10" MaxWidth="1100" HorizontalAlignment="Left">
+          <TextBlock Text="{x:Static res:Strings.Snapshots_Title}" FontSize="12" FontWeight="Bold" LetterSpacing="1" Foreground="#1E3A5F" />
+          <TextBlock Text="{x:Static res:Strings.Snapshots_None}" IsVisible="{Binding HasNoSnapshots}" Foreground="#4B5563" />
+          <Border Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="10" Padding="12" IsVisible="{Binding !HasNoSnapshots}">
+            <StackPanel Spacing="4">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{x:Static res:Strings.Snapshots_Date}" Width="140" Classes="fieldLabel" />
+                <ItemsControl ItemsSource="{Binding UnitHeaders}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" Width="170" TextAlignment="Right" Classes="fieldLabel" /></DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+              <ItemsControl ItemsSource="{Binding SnapshotRows}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:SnapshotRowViewModel">
+                    <StackPanel>
+                      <Button Command="{Binding ToggleCommand}" Background="Transparent" Padding="0,6" HorizontalAlignment="Stretch"
+                              AutomationProperties.Name="{Binding OpenLabel}">
+                        <StackPanel Orientation="Horizontal">
+                          <TextBlock Text="{Binding DateText}" Width="140" FontWeight="SemiBold" />
+                          <ItemsControl ItemsSource="{Binding Cells}">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" Width="170" TextAlignment="Right" /></DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </StackPanel>
+                      </Button>
+                      <Border IsVisible="{Binding IsOpen}" Background="#F9FAFB" CornerRadius="8" Padding="12" Margin="0,0,0,8">
+                        <StackPanel Spacing="6">
+                          <ItemsControl ItemsSource="{Binding TotalLines}">
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="vm:SnapshotTotalLine">
+                                <Grid ColumnDefinitions="160,*">
+                                  <TextBlock Text="{Binding Label}" FontSize="13" FontWeight="SemiBold" />
+                                  <TextBlock Grid.Column="1" Text="{Binding Values}" FontSize="13" TextWrapping="Wrap" />
+                                </Grid>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                          <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Snapshot_Accounts}" />
+                          <ItemsControl ItemsSource="{Binding AccountLines}" ItemTemplate="{StaticResource TextLine}" />
+                          <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Snapshot_Debts}" />
+                          <ItemsControl ItemsSource="{Binding DebtLines}" ItemTemplate="{StaticResource TextLine}" />
+                          <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Subtotal_Receivables}" />
+                          <ItemsControl ItemsSource="{Binding ReceivableLines}" ItemTemplate="{StaticResource TextLine}" />
+                          <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Snapshot_Rates}" />
+                          <ItemsControl ItemsSource="{Binding RateLines}" ItemTemplate="{StaticResource TextLine}" />
+                          <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Snapshot_Warnings}" IsVisible="{Binding HasWarnings}" />
+                          <ItemsControl ItemsSource="{Binding WarningLines}" ItemTemplate="{StaticResource TextLine}" IsVisible="{Binding HasWarnings}" />
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="{x:Static res:Strings.Snapshot_Delete}" Command="{Binding DeleteCommand}" IsVisible="{Binding !ConfirmingDelete}"
+                                    Foreground="#B91C1C" Background="Transparent" BorderBrush="#FCA5A5" BorderThickness="1" />
+                            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding ConfirmingDelete}">
+                              <TextBlock Text="{x:Static res:Strings.Snapshot_DeleteConfirm}" VerticalAlignment="Center" FontSize="13" />
+                              <Button Content="{x:Static res:Strings.Editor_DeleteConfirmButton}" Command="{Binding ConfirmDeleteCommand}" Background="#B91C1C" Foreground="White" />
+                              <Button Content="{x:Static res:Strings.Editor_Keep}" Command="{Binding CancelDeleteCommand}" />
+                            </StackPanel>
+                          </StackPanel>
+                        </StackPanel>
+                      </Border>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
           <TextBlock Text="{Binding TotalText}" FontSize="16" FontWeight="SemiBold" Foreground="#111827"
                      IsVisible="{Binding TotalText, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <TextBlock Text="{x:Static res:Strings.Assets_None}" IsVisible="{Binding HasNoAssets}" Foreground="#4B5563" />

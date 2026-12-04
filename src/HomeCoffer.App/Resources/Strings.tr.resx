@@ -392,4 +392,34 @@
   <data name="AssetEditor_CountedLocked" xml:space="preserve"><value>Bir sayım bu hesabı sayıyor; türü ve para birimi değiştirilemez.</value></data>
   <data name="AssetEditor_CountedDeleteBlocked" xml:space="preserve"><value>Bir sayım bu hesabı sayıyor; silinemez.</value></data>
   <data name="AssetEditor_Reopen" xml:space="preserve"><value>Yeniden aç</value></data>
+  <data name="Snapshots_Title" xml:space="preserve"><value>Sayımlar</value></data>
+  <data name="Snapshots_None" xml:space="preserve"><value>Henüz sayım yok.</value></data>
+  <data name="Snapshots_Date" xml:space="preserve"><value>Tarih</value></data>
+  <data name="Snapshots_Missing" xml:space="preserve"><value>—</value></data>
+  <data name="Snapshot_OpenLabel" xml:space="preserve"><value>{0} sayımını aç</value></data>
+  <data name="Unit_GoldGrams" xml:space="preserve"><value>gr altın</value></data>
+  <data name="Unit_GoldAmount" xml:space="preserve"><value>{0} gr altın</value></data>
+  <data name="Snapshot_Rate" xml:space="preserve"><value>1 {0} = {1} {2}</value></data>
+  <data name="Snapshot_Line" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Snapshot_Overdue" xml:space="preserve"><value>Geciken ödemeler</value></data>
+  <data name="Snapshot_Corrected" xml:space="preserve"><value>{0} (elle düzeltildi)</value></data>
+  <data name="Subtotal_MoneyAssets" xml:space="preserve"><value>Para varlıkları</value></data>
+  <data name="Subtotal_Investments" xml:space="preserve"><value>Yatırımlar</value></data>
+  <data name="Subtotal_Valuables" xml:space="preserve"><value>Değerli varlıklar</value></data>
+  <data name="Subtotal_Receivables" xml:space="preserve"><value>Alacaklar</value></data>
+  <data name="Snapshot_TotalAssets" xml:space="preserve"><value>Toplam varlık</value></data>
+  <data name="Snapshot_TotalDebt" xml:space="preserve"><value>Toplam borç</value></data>
+  <data name="Snapshot_NetWorth" xml:space="preserve"><value>Net varlık</value></data>
+  <data name="Snapshot_Accounts" xml:space="preserve"><value>Hesaplar</value></data>
+  <data name="Snapshot_Debts" xml:space="preserve"><value>Borçlar</value></data>
+  <data name="Snapshot_Rates" xml:space="preserve"><value>Kurlar</value></data>
+  <data name="Snapshot_Warnings" xml:space="preserve"><value>Alım satımlarla farklar</value></data>
+  <data name="Snapshot_Warning" xml:space="preserve"><value>{0}: alım satımlara göre {1}, bu sayımda {2}</value></data>
+  <data name="Snapshot_Delete" xml:space="preserve"><value>Sayımı sil</value></data>
+  <data name="Snapshot_DeleteConfirm" xml:space="preserve"><value>Bu sayım silinsin mi?</value></data>
+  <data name="Snapshot_DateTaken" xml:space="preserve"><value>Bu tarihte zaten bir sayım var.</value></data>
+  <data name="Snapshot_NotEligible" xml:space="preserve"><value>Bir hesap bu tarihte elde değildi.</value></data>
+  <data name="Snapshot_Negative" xml:space="preserve"><value>Yalnızca banka bakiyesi eksi olabilir.</value></data>
+  <data name="Snapshot_RateRequired" xml:space="preserve"><value>Kur gerekli</value></data>
+  <data name="Snapshot_Changed" xml:space="preserve"><value>Hesaplar bu arada değişti. Pencereyi kapatıp yeniden deneyin.</value></data>
 </root>

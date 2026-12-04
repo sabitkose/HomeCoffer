@@ -28,6 +28,34 @@ public sealed partial class AssetsViewModel : ObservableObject
     /// <summary>Every snapshot by date, as loaded by the last <see cref="Refresh"/>.</summary>
     public IReadOnlyList<Snapshot> Snapshots { get; private set; } = [];
 
+    /// <summary>The main currency as a unit; rates are shown in it.</summary>
+    public ValuationUnit MainUnit { get; private set; } = ValuationUnit.Usd;
+
+    /// <summary>The valuation units: the table's columns.</summary>
+    public IReadOnlyList<ValuationUnit> Units { get; private set; } = [];
+
+    public ObservableCollection<string> UnitHeaders { get; } = [];
+
+    /// <summary>Newest first.</summary>
+    public ObservableCollection<SnapshotRowViewModel> SnapshotRows { get; } = [];
+
+    [ObservableProperty]
+    public partial bool HasNoSnapshots { get; private set; }
+
+    internal void DeleteSnapshot(SnapshotId id)
+    {
+        try
+        {
+            _store.DeleteSnapshot(id);
+        }
+        catch (KeyNotFoundException)
+        {
+            // Already gone: the refresh below shows the table as stored.
+        }
+
+        Refresh();
+    }
+
     internal void CloseAsset(AssetId asset) => Dialog = new CloseAssetViewModel(_store, this, asset);
 
     public string TodayText => DisplayText.Format(Strings.PaymentTracking_Today, DisplayText.LongDate(Today));
@@ -108,7 +136,8 @@ public sealed partial class AssetsViewModel : ObservableObject
         var positions = new List<AssetPosition>();
         var balances = new List<Money>();
         var open = new List<AssetBoxViewModel>();
-        foreach (var stored in _store.LoadAssetStates())
+        var states = _store.LoadAssetStates();
+        foreach (var stored in states)
         {
             // Snapshot figures of valued accounts count as value records; on the same date the snapshot wins (it comes last).
             var asset = stored.Asset;
@@ -144,5 +173,23 @@ public sealed partial class AssetsViewModel : ObservableObject
         HasNoAssets = open.Count == 0;
         HasClosedAssets = ClosedAssets.Count > 0;
         ClosedAssetsText = DisplayText.Format(Strings.Assets_Closed, ClosedAssets.Count);
+
+        var main = UnitSettings.Main(_store);
+        MainUnit = ValuationUnit.Of(main);
+        Units = UnitSettings.Units(_store, main);
+        UnitHeaders.Clear();
+        foreach (var unit in Units)
+        {
+            UnitHeaders.Add(SnapshotText.Unit(unit));
+        }
+
+        var byId = states.ToDictionary(s => s.Asset.Id);
+        SnapshotRows.Clear();
+        foreach (var snapshot in Snapshots.OrderByDescending(s => s.Date))
+        {
+            SnapshotRows.Add(new SnapshotRowViewModel(snapshot, Units, MainUnit, byId, this));
+        }
+
+        HasNoSnapshots = Snapshots.Count == 0;
     }
 }

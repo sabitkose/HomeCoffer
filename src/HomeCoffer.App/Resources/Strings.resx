@@ -392,4 +392,34 @@
   <data name="AssetEditor_CountedLocked" xml:space="preserve"><value>A snapshot counts it, so the kind and currency cannot be changed.</value></data>
   <data name="AssetEditor_CountedDeleteBlocked" xml:space="preserve"><value>A snapshot counts this account, so it cannot be deleted.</value></data>
   <data name="AssetEditor_Reopen" xml:space="preserve"><value>Reopen</value></data>
+  <data name="Snapshots_Title" xml:space="preserve"><value>Snapshots</value></data>
+  <data name="Snapshots_None" xml:space="preserve"><value>No snapshots yet.</value></data>
+  <data name="Snapshots_Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Snapshots_Missing" xml:space="preserve"><value>—</value></data>
+  <data name="Snapshot_OpenLabel" xml:space="preserve"><value>Open the snapshot of {0}</value></data>
+  <data name="Unit_GoldGrams" xml:space="preserve"><value>g gold</value></data>
+  <data name="Unit_GoldAmount" xml:space="preserve"><value>{0} g gold</value></data>
+  <data name="Snapshot_Rate" xml:space="preserve"><value>1 {0} = {1} {2}</value></data>
+  <data name="Snapshot_Line" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Snapshot_Overdue" xml:space="preserve"><value>Overdue payments</value></data>
+  <data name="Snapshot_Corrected" xml:space="preserve"><value>{0} (corrected by hand)</value></data>
+  <data name="Subtotal_MoneyAssets" xml:space="preserve"><value>Money assets</value></data>
+  <data name="Subtotal_Investments" xml:space="preserve"><value>Investments</value></data>
+  <data name="Subtotal_Valuables" xml:space="preserve"><value>Valuables</value></data>
+  <data name="Subtotal_Receivables" xml:space="preserve"><value>Receivables</value></data>
+  <data name="Snapshot_TotalAssets" xml:space="preserve"><value>Total assets</value></data>
+  <data name="Snapshot_TotalDebt" xml:space="preserve"><value>Total debt</value></data>
+  <data name="Snapshot_NetWorth" xml:space="preserve"><value>Net worth</value></data>
+  <data name="Snapshot_Accounts" xml:space="preserve"><value>Accounts</value></data>
+  <data name="Snapshot_Debts" xml:space="preserve"><value>Debts</value></data>
+  <data name="Snapshot_Rates" xml:space="preserve"><value>Rates</value></data>
+  <data name="Snapshot_Warnings" xml:space="preserve"><value>Differences from purchases and sales</value></data>
+  <data name="Snapshot_Warning" xml:space="preserve"><value>{0}: purchases and sales say {1}, this snapshot says {2}</value></data>
+  <data name="Snapshot_Delete" xml:space="preserve"><value>Delete snapshot</value></data>
+  <data name="Snapshot_DeleteConfirm" xml:space="preserve"><value>Delete this snapshot?</value></data>
+  <data name="Snapshot_DateTaken" xml:space="preserve"><value>There is already a snapshot on this date.</value></data>
+  <data name="Snapshot_NotEligible" xml:space="preserve"><value>An account was not held on this date.</value></data>
+  <data name="Snapshot_Negative" xml:space="preserve"><value>Only a bank balance can be negative.</value></data>
+  <data name="Snapshot_RateRequired" xml:space="preserve"><value>Rate required</value></data>
+  <data name="Snapshot_Changed" xml:space="preserve"><value>The accounts changed meanwhile. Close the dialog and try again.</value></data>
 </root>
