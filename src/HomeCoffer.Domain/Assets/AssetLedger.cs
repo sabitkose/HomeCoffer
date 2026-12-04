@@ -62,7 +62,7 @@ public sealed record AssetState
         ArgumentNullException.ThrowIfNull(asset);
         ArgumentNullException.ThrowIfNull(trades);
         ArgumentNullException.ThrowIfNull(values);
-        var ownTrades = trades.Where(t => t.Asset == asset.Id).OrderBy(t => t.Date).ThenBy(t => t.Kind).ToArray(); // OrderBy is stable
+        var ownTrades = trades.Where(t => t.Asset == asset.Id).OrderBy(t => t.Date).ThenBy(t => t.Kind).ToArray(); // OrderBy is stable; Kind order relies on TradeKind.Buy before Sell
         if (ownTrades.Any(t => t.Amount.Currency != asset.CostCurrency))
         {
             throw new ArgumentException($"Every trade of '{asset.Name}' is in {asset.CostCurrency}.", nameof(trades));
@@ -96,7 +96,10 @@ public sealed record AssetPosition(decimal Quantity, Money Cost, Money Realized,
 
 public static class AssetLedger
 {
-    /// <summary>Applies the start position and the trades in order: purchases add to the cost, sales remove their share of it.</summary>
+    /// <summary>
+    /// Applies the start position and the trades in order: purchases add to the cost, sales remove their share of it.
+    /// Callers must check <see cref="Problem"/> first: an oversold history is clamped to 0 here, not reported.
+    /// </summary>
     public static AssetPosition Position(AssetState state)
     {
         ArgumentNullException.ThrowIfNull(state);

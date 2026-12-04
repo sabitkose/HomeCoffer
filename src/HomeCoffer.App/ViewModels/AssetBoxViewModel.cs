@@ -38,6 +38,7 @@ public sealed class AssetBoxViewModel
             : null;
         EditCommand = new RelayCommand(() => screen.EditAsset(asset.Id));
         EditLabel = DisplayText.Format(Strings.Asset_EditLabel, asset.Name);
+        CanBuy = counted || position.Quantity == 0;
         CanSell = position.Quantity > 0;
         CanUpdateValue = position.Start is not null;
         AddPurchaseCommand = new RelayCommand(() => screen.AddPurchase(asset.Id));
@@ -75,6 +76,9 @@ public sealed class AssetBoxViewModel
     public IRelayCommand EditCommand { get; }
 
     public string EditLabel { get; }
+
+    /// <summary>A purchase can be entered: always for counted assets, for home, car and other only while none is held.</summary>
+    public bool CanBuy { get; }
 
     /// <summary>Something is held, so a sale can be entered.</summary>
     public bool CanSell { get; }

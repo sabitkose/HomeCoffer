@@ -211,3 +211,4 @@ change-log row: `AssetAdded`, `AssetChanged`, `AssetDeleted`, `TradeAdded`, `Tra
   closes the asset.
 - Add sale is disabled while nothing is held, and Update value while the account has neither a start position nor a
   purchase.
+- Existing tests asserting schema version 4 now assert 5.

@@ -59,6 +59,9 @@ public sealed class CellViewModel
     /// <summary>The cell takes the pointer: it opens something or has a tooltip.</summary>
     public bool IsHoverable => IsInteractive || Tip is not null;
 
+    /// <summary>The cell only shows a tooltip: no click, so it must not look clickable.</summary>
+    public bool IsTipOnly => Tip is not null && !IsInteractive;
+
     public static CellViewModel ForCard(Card card, BudgetMonth month, CardCell cell, PaymentTrackingViewModel screen)
     {
         var shown = cell.Actual ?? cell.Planned;

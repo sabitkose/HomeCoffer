@@ -110,12 +110,23 @@ public sealed class AssetDialogTests : EditorFixture
     }
 
     [Fact]
+    public void A_held_car_cannot_be_offered_a_purchase_but_a_held_metal_can()
+    {
+        Car();
+        Gold();
+
+        Assert.False(Box("Car").CanBuy);
+        Assert.True(Box("Gold").CanBuy);
+    }
+
+    [Fact]
     public void An_empty_asset_can_be_bought_but_not_sold_or_valued()
     {
         Add(new Asset(AssetId.New(), "Fund", AssetKind.Investment, null, Try));
 
         var box = Box("Fund");
 
+        Assert.True(box.CanBuy);
         Assert.False(box.CanSell);
         Assert.False(box.CanUpdateValue);
         Assert.Equal(DisplayText.Format(Strings.Loan_ActionLabel, Strings.Asset_AddPurchase, "Fund"), box.AddPurchaseLabel);

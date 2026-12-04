@@ -72,6 +72,13 @@
     <Style Selector="Button.cell:pointerover /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Opacity" Value="0.85" />
     </Style>
+    <!-- Tooltip-only cells (asset trades) are not clickable: no hover or pressed look. -->
+    <Style Selector="Button.cell.tip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Button.cell.tip:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="RenderTransform" Value="none" />
+    </Style>
     <Style Selector="Button.cell:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="BorderBrush" Value="#1E3A5F" />
       <Setter Property="BorderThickness" Value="2" />
@@ -271,6 +278,7 @@
                                               Classes.realized="{Binding IsRealized}"
                                               Classes.overdue="{Binding IsOverdue}"
                                               Classes.group="{Binding IsGroup}"
+                                              Classes.tip="{Binding IsTipOnly}"
                                               Command="{Binding OpenCommand}"
                                               SpaceCommand="{Binding QuickRealizeCommand}"
                                               IsHitTestVisible="{Binding IsHoverable}"

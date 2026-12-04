@@ -33,7 +33,7 @@
                          IsVisible="{Binding QuantityText, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>
             <WrapPanel Grid.Column="1" HorizontalAlignment="Right" MaxWidth="560">
-              <Button Content="{x:Static res:Strings.Asset_AddPurchase}" Command="{Binding AddPurchaseCommand}" Margin="8,0,0,6"
+              <Button Content="{x:Static res:Strings.Asset_AddPurchase}" Command="{Binding AddPurchaseCommand}" IsEnabled="{Binding CanBuy}" Margin="8,0,0,6"
                       AutomationProperties.Name="{Binding AddPurchaseLabel}" Background="#1E3A5F" Foreground="White" />
               <Button Content="{x:Static res:Strings.Asset_AddSale}" Command="{Binding AddSaleCommand}" IsEnabled="{Binding CanSell}"
                       Margin="8,0,0,6" AutomationProperties.Name="{Binding AddSaleLabel}" />
@@ -146,7 +146,7 @@
                 </StackPanel>
                 <StackPanel Spacing="4">
                   <TextBlock Classes="fieldLabel" Text="{Binding AmountLabel}" />
-                  <TextBox Text="{Binding AmountText}" AutomationProperties.Name="{Binding AmountLabel}" />
+                  <TextBox Text="{Binding AmountText}" AutomationProperties.Name="{Binding AmountLabel}" AttachedToVisualTree="OnTradeAmountAttached" />
                   <TextBlock Classes="fieldError" Text="{Binding AmountError}" IsVisible="{Binding AmountError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </StackPanel>
                 <TextBlock Classes="fieldError" Text="{Binding SaveError}" IsVisible="{Binding SaveError, Converter={x:Static ObjectConverters.IsNotNull}}" />

@@ -24,6 +24,28 @@ public sealed class AssetGridTests : EditorFixture
         Store.AddTrade(_sale);
     }
 
+    [Fact]
+    public void Quantities_keep_every_significant_decimal()
+    {
+        var separator = System.Globalization.CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator;
+        var group = System.Globalization.CultureInfo.CurrentCulture.NumberFormat.NumberGroupSeparator;
+
+        Assert.Equal($"0{separator}00012345", AssetText.Number(0.00012345m));
+        Assert.Equal($"1{group}234{separator}5", AssetText.Number(1234.5m));
+        Assert.Equal($"1{group}200", AssetText.Number(1200m));
+    }
+
+    [Fact]
+    public void A_tip_only_cell_is_not_interactive()
+    {
+        Screen.Rebuild();
+
+        var march = GoldRow(Screen).Cells.Single(c => c.Tip is not null);
+
+        Assert.True(march.IsTipOnly);
+        Assert.False(march.IsInteractive);
+    }
+
     private static LineRowViewModel GoldRow(PaymentTrackingViewModel screen) =>
         screen.Rows.OfType<LineRowViewModel>().Single(r => r.Label == "Gold");
 

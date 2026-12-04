@@ -28,8 +28,8 @@ public static class AssetText
         _ => Strings.AssetGroup_Other,
     };
 
-    /// <summary>A quantity, grouped, up to four decimals (30,5 or 1.200).</summary>
-    public static string Number(decimal value) => value.ToString("#,0.####", CultureInfo.CurrentCulture);
+    /// <summary>A quantity, grouped, with every significant decimal and no trailing zeros (30,5 or 1.200 or 0,00012).</summary>
+    public static string Number(decimal value) => value.ToString("#,0.############################", CultureInfo.CurrentCulture);
 
     /// <summary>"30 g", "1,200 USD", "150 units"; home, car and other show the bare number.</summary>
     public static string Quantity(Asset asset, decimal quantity)
