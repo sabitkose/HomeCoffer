@@ -52,8 +52,9 @@ internal static class AssetMessages
 }
 
 /// <summary>
-/// Add or edit an asset account. Kind and currencies lock once it has a trade; the start position can change while the
-/// stored history stays valid. Editing lists the trades and values; each can be edited (in its own dialog, which returns here) or deleted.
+/// Add or edit an asset account. Kind and currencies lock once it has a trade or a snapshot counts it; the start position
+/// can change while the stored history stays valid. Cash and bank accounts have only a name and a currency, and are closed
+/// (or reopened) instead of deleted once counted. Editing lists the trades and values; each can be edited (in its own dialog, which returns here) or deleted.
 /// </summary>
 public sealed partial class AssetEditorViewModel : ObservableObject
 {
@@ -76,7 +77,8 @@ public sealed partial class AssetEditorViewModel : ObservableObject
         IsNew = state is null;
         Title = IsNew ? Strings.AssetEditor_TitleNew : Strings.AssetEditor_TitleEdit;
         CurrencyChoices = _currencies.Select(c => c.Display).ToArray();
-        KindOptions = Enum.GetValues<AssetKind>().Select(k => new AssetKindOption(k, AssetText.Kind(k))).ToArray();
+        KindOptions = Enum.GetValues<AssetKind>().OrderBy(k => k.IsBalance() ? 0 : 1)
+            .Select(k => new AssetKindOption(k, AssetText.Kind(k))).ToArray();
         NameText = draft.Name;
         SelectedKind = KindOptions.Single(o => o.Kind == draft.Kind);
         HeldCurrencyText = draft.HeldCurrency is { } held ? Display(held) : "";
@@ -114,7 +116,14 @@ public sealed partial class AssetEditorViewModel : ObservableObject
 
     public IReadOnlyList<AssetKindOption> KindOptions { get; }
 
-    public bool IsCurrencyKind => SelectedKind.Kind == AssetKind.Currency;
+    /// <summary>The kind holds one currency (currency, cash and bank accounts).</summary>
+    public bool HasHeldCurrency => SelectedKind.Kind.HoldsCurrency();
+
+    /// <summary>A cash or bank account: only name and currency.</summary>
+    public bool IsBalanceKind => SelectedKind.Kind.IsBalance();
+
+    /// <summary>The kind has a cost currency, a start position, trades and values.</summary>
+    public bool IsTradedKind => !IsBalanceKind;
 
     /// <summary>The kind counts a quantity (metal, currency, investment).</summary>
     public bool HasQuantity => SelectedKind.Kind.HasQuantity();
@@ -123,9 +132,27 @@ public sealed partial class AssetEditorViewModel : ObservableObject
 
     public ObservableCollection<AssetHistoryRowViewModel> Values { get; } = [];
 
-    /// <summary>The account has a trade: kind and currencies cannot change and it cannot be deleted.</summary>
+    /// <summary>The account has a trade or is counted by a snapshot: kind and currencies cannot change and it cannot be deleted.</summary>
     [ObservableProperty]
     public partial bool IsLocked { get; private set; }
+
+    /// <summary>A snapshot counts the account.</summary>
+    [ObservableProperty]
+    public partial bool IsCounted { get; private set; }
+
+    [ObservableProperty]
+    public partial string LockedText { get; private set; } = "";
+
+    [ObservableProperty]
+    public partial string DeleteBlockedText { get; private set; } = "";
+
+    /// <summary>An open, counted cash or bank account: Close replaces Delete.</summary>
+    [ObservableProperty]
+    public partial bool ShowsClose { get; private set; }
+
+    /// <summary>A closed cash or bank account.</summary>
+    [ObservableProperty]
+    public partial bool ShowsReopen { get; private set; }
 
     [ObservableProperty]
     public partial bool CanDelete { get; private set; }
@@ -189,7 +216,9 @@ public sealed partial class AssetEditorViewModel : ObservableObject
         base.OnPropertyChanged(e);
         if (e.PropertyName == nameof(SelectedKind))
         {
-            OnPropertyChanged(nameof(IsCurrencyKind));
+            OnPropertyChanged(nameof(HasHeldCurrency));
+            OnPropertyChanged(nameof(IsBalanceKind));
+            OnPropertyChanged(nameof(IsTradedKind));
             OnPropertyChanged(nameof(HasQuantity));
         }
 
@@ -239,6 +268,34 @@ public sealed partial class AssetEditorViewModel : ObservableObject
 
     [RelayCommand]
     private void Cancel() => _screen.CloseDialog();
+
+    [RelayCommand]
+    private void Close()
+    {
+        if (_id is { } id)
+        {
+            _screen.CloseAsset(id);
+        }
+    }
+
+    [RelayCommand]
+    private void Reopen()
+    {
+        if (_id is not { } id)
+        {
+            return;
+        }
+
+        try
+        {
+            _store.ReopenAsset(id);
+            _screen.CloseDialog(changed: true);
+        }
+        catch (InvalidOperationException)
+        {
+            SaveError = Strings.Editor_SaveFailed;
+        }
+    }
 
     [RelayCommand]
     private void Delete() => ConfirmingDelete = true;
@@ -300,9 +357,15 @@ public sealed partial class AssetEditorViewModel : ObservableObject
 
         var state = _store.LoadAssetState(id);
         _state = state;
-        IsLocked = state.HasTrades;
-        CanDelete = !state.HasTrades;
-        ShowsDeleteBlocked = state.HasTrades;
+        var asset = state.Asset;
+        IsCounted = _store.IsCounted(id);
+        IsLocked = state.HasTrades || IsCounted;
+        LockedText = state.HasTrades ? Strings.AssetEditor_Locked : Strings.AssetEditor_CountedLocked;
+        CanDelete = !IsLocked;
+        DeleteBlockedText = state.HasTrades ? Strings.AssetEditor_DeleteBlocked : Strings.AssetEditor_CountedDeleteBlocked;
+        ShowsDeleteBlocked = !CanDelete && !asset.Kind.IsBalance();
+        ShowsClose = asset.Kind.IsBalance() && asset.CloseDate is null && IsCounted;
+        ShowsReopen = asset.Kind.IsBalance() && asset.CloseDate is not null;
         foreach (var trade in state.Trades)
         {
             var text = AssetText.Trade(state.Asset, trade);
@@ -332,16 +395,18 @@ public sealed partial class AssetEditorViewModel : ObservableObject
         var cost = CurrencyCatalog.Find(_currencies, CostCurrencyText)?.Currency;
         var quantity = InputNumber.ParseDecimal(StartQuantityText, out var quantityBad);
         var value = InputNumber.ParseDecimal(StartValueText, out var valueBad);
+        var balance = IsBalanceKind;
         quantityBad &= HasQuantity;
+        valueBad &= !balance;
         var draft = new AssetDraft
         {
             Name = NameText,
             Kind = SelectedKind.Kind,
-            HeldCurrency = IsCurrencyKind ? held : null,
-            CostCurrency = cost ?? CurrencyCatalog.DefaultFor([]),
+            HeldCurrency = HasHeldCurrency ? held : null,
+            CostCurrency = (balance ? held : cost) ?? CurrencyCatalog.DefaultFor([]),
             StartQuantity = HasQuantity ? quantity : null,
-            StartValue = value,
-            StartDate = StartDate is { } date ? DateOnly.FromDateTime(date) : null,
+            StartValue = balance ? null : value,
+            StartDate = !balance && StartDate is { } date ? DateOnly.FromDateTime(date) : null,
         };
         var errors = draft.Validate(_screen.Today);
 
@@ -350,14 +415,14 @@ public sealed partial class AssetEditorViewModel : ObservableObject
         string? ErrorOf(AssetField field) =>
             errors.Where(e => e.Field == field && !(pristine && e.Problem == AssetProblem.Required)).Select(AssetMessages.For).FirstOrDefault();
         NameError = ErrorOf(AssetField.Name);
-        HeldCurrencyError = IsCurrencyKind && held is null && !string.IsNullOrWhiteSpace(HeldCurrencyText)
+        HeldCurrencyError = HasHeldCurrency && held is null && !string.IsNullOrWhiteSpace(HeldCurrencyText)
             ? Strings.Editor_CurrencyUnknown
             : ErrorOf(AssetField.HeldCurrency);
-        CostCurrencyError = cost is null ? Strings.Editor_CurrencyUnknown : null;
+        CostCurrencyError = !balance && cost is null ? Strings.Editor_CurrencyUnknown : null;
         StartQuantityError = quantityBad ? InputNumber.ErrorFor(StartQuantityText, Strings.CardEditor_NotANumber) : ErrorOf(AssetField.StartQuantity);
         StartValueError = valueBad ? InputNumber.ErrorFor(StartValueText, Strings.CardEditor_NotANumber) : ErrorOf(AssetField.StartValue);
         StartDateError = ErrorOf(AssetField.StartDate);
-        var valid = errors.Count == 0 && cost is not null && !quantityBad && !valueBad;
+        var valid = errors.Count == 0 && (balance || cost is not null) && !quantityBad && !valueBad;
         if (valid && _state is { } state && HistoryProblem(draft, state) is { } problem)
         {
             // The new start would break the stored trades or values: say so under the start fields.
@@ -379,13 +444,15 @@ public sealed partial class AssetEditorViewModel : ObservableObject
 
     private AssetProblem? HistoryProblem(AssetDraft draft, AssetState state)
     {
-        if (state.HasTrades && (draft.Kind != state.Asset.Kind || draft.CostCurrency != state.Asset.CostCurrency
-            || draft.HeldCurrency != state.Asset.HeldCurrency))
+        var kindOrHeldChanged = draft.Kind != state.Asset.Kind || draft.HeldCurrency != state.Asset.HeldCurrency;
+        if ((state.HasTrades && (kindOrHeldChanged || draft.CostCurrency != state.Asset.CostCurrency)) || (IsCounted && kindOrHeldChanged))
         {
             return AssetProblem.Locked;
         }
 
-        return AssetLedger.Problem(AssetState.Of(draft.ToAsset(state.Asset.Id), state.Trades, state.Values), _screen.Today);
+        var asset = draft.ToAsset(state.Asset.Id);
+        asset = asset.Kind.IsBalance() ? asset with { CloseDate = state.Asset.CloseDate } : asset;
+        return AssetLedger.Problem(AssetState.Of(asset, state.Trades, state.Values), _screen.Today);
     }
 
     private string Display(Currency currency) => _currencies.FirstOrDefault(c => c.Currency == currency)?.Display ?? currency.Code;

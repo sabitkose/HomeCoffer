@@ -50,7 +50,7 @@ public sealed class AssetEditorTests : EditorFixture
         Assert.False(editor.CanSave);
         Assert.Equal(AssetKind.Metal, editor.SelectedKind.Kind);
         Assert.True(editor.HasQuantity);
-        Assert.False(editor.IsCurrencyKind);
+        Assert.False(editor.HasHeldCurrency);
         Assert.Equal(CurrencyCatalog.Find(CurrencyCatalog.Options([Try]), "TRY")!.Display, editor.CostCurrencyText);
         Assert.True(_screen.IsDialogOpen);
     }
@@ -78,7 +78,7 @@ public sealed class AssetEditorTests : EditorFixture
         editor.NameText = "Dollar account";
         editor.SelectedKind = Kind(editor, AssetKind.Currency);
 
-        Assert.True(editor.IsCurrencyKind);
+        Assert.True(editor.HasHeldCurrency);
         Assert.Equal(Strings.CardEditor_Required, editor.HeldCurrencyError);
         editor.HeldCurrencyText = "XYZ";
         Assert.Equal(Strings.Editor_CurrencyUnknown, editor.HeldCurrencyError);

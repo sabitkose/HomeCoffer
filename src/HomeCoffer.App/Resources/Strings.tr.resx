@@ -389,4 +389,7 @@
   <data name="Asset_CloseBeforeSnapshot" xml:space="preserve"><value>Bir sayım bu hesabı o gün ya da sonrasında sayıyor; daha sonraki bir tarih seçin.</value></data>
   <data name="CloseAsset_Title" xml:space="preserve"><value>{0} hesabını kapat</value></data>
   <data name="CloseAsset_Hint" xml:space="preserve"><value>En son {0} tarihinde sayıldı.</value></data>
+  <data name="AssetEditor_CountedLocked" xml:space="preserve"><value>Bir sayım bu hesabı sayıyor; türü ve para birimi değiştirilemez.</value></data>
+  <data name="AssetEditor_CountedDeleteBlocked" xml:space="preserve"><value>Bir sayım bu hesabı sayıyor; silinemez.</value></data>
+  <data name="AssetEditor_Reopen" xml:space="preserve"><value>Yeniden aç</value></data>
 </root>

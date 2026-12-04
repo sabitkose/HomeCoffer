@@ -389,4 +389,7 @@
   <data name="Asset_CloseBeforeSnapshot" xml:space="preserve"><value>A snapshot counts this account on or after that day; pick a later date.</value></data>
   <data name="CloseAsset_Title" xml:space="preserve"><value>Close {0}</value></data>
   <data name="CloseAsset_Hint" xml:space="preserve"><value>Last counted on {0}.</value></data>
+  <data name="AssetEditor_CountedLocked" xml:space="preserve"><value>A snapshot counts it, so the kind and currency cannot be changed.</value></data>
+  <data name="AssetEditor_CountedDeleteBlocked" xml:space="preserve"><value>A snapshot counts this account, so it cannot be deleted.</value></data>
+  <data name="AssetEditor_Reopen" xml:space="preserve"><value>Reopen</value></data>
 </root>
