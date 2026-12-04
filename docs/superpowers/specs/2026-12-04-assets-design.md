@@ -190,3 +190,24 @@ change-log row: `AssetAdded`, `AssetChanged`, `AssetDeleted`, `TradeAdded`, `Tra
   tooltips, Ctrl+3, screen refresh.
 - **Manual:** a checklist for running the app (back up the database first: the first start migrates it to
   version 5).
+
+## Agreed deviations (implementation plan)
+
+- On the same date, purchases are applied before sales (instead of entry order), so the order of a history never
+  depends on when rows were typed. Value records keep their entry order on the same date.
+- The demo start position is dated one year before the first day of the budget year, the demo purchase is on the
+  first day of the budget year, and the demo value on the first day of last month (valid for any clock and period
+  setting).
+- Type names: `AssetId` and `Asset` (here `AssetAccountId`, `AssetAccount`); the history rules live in
+  `AssetLedger.Problem` rather than on `AssetPosition`; the screen switcher is `ShellViewModel` (here
+  `MainWindowViewModel`).
+- The add / edit asset dialog checks a changed start position against the stored purchases, sales and values and
+  shows the problem under the start fields.
+- Editing a purchase, sale or value from the asset dialog opens its own dialog; saving or cancelling it returns to a
+  freshly loaded asset dialog (field changes not yet saved there are dropped).
+- Grid cells of the asset subgroup with trades take the pointer (for the tooltip) but not the keyboard focus; their
+  screen-reader name lists the trades.
+- Home, car and other assets have no quantity field, so the sale dialog has nothing to suggest; it says that the sale
+  closes the asset.
+- Add sale is disabled while nothing is held, and Update value while the account has neither a start position nor a
+  purchase.

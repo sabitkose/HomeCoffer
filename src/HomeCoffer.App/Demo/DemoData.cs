@@ -1,5 +1,6 @@
 using System.Globalization;
 using HomeCoffer.Data;
+using HomeCoffer.Domain.Assets;
 using HomeCoffer.Domain.Cards;
 using HomeCoffer.Domain.Debts;
 using HomeCoffer.Domain.Loans;
@@ -12,7 +13,7 @@ namespace HomeCoffer.App.Demo;
 /// <summary>
 /// Fictional family budget written into an empty database on first run, until the setup wizard and item editing
 /// exist. Everything planned before the current month is realized (with some variation); the current month is
-/// partly realized; a home loan is paid up to last month. Delete the database file to start over.
+/// partly realized; a home loan is paid up to last month; a gold account has a purchase this budget year and a value from last month. Delete the database file to start over.
 /// </summary>
 public static class DemoData
 {
@@ -145,5 +146,12 @@ public static class DemoData
             store.SetPrincipal(new PrincipalRecord(Guid.NewGuid(), homeLoan.Id, DueDays.In(10, current.Previous(), calendar), TL(1187000),
                 PrincipalSource.Instalment));
         }
+
+        // A gold account: 20 g held from a year before the budget year, 5 g bought on its first day, valued last month.
+        var gold = new Asset(AssetId.New(), N("Gold", "Altın"), AssetKind.Metal, null, lira,
+            new StartPosition(20, 60000, calendar.RangeOf(first).Start.AddYears(-1)));
+        store.AddAsset(gold);
+        store.AddTrade(new AssetTrade(Guid.NewGuid(), gold.Id, TradeKind.Buy, calendar.RangeOf(first).Start, 5, TL(17500)));
+        store.AddAssetValue(new AssetValue(Guid.NewGuid(), gold.Id, calendar.RangeOf(current.Previous()).Start, TL(90000)));
     }
 }

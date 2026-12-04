@@ -1,5 +1,6 @@
 using HomeCoffer.App.Demo;
 using HomeCoffer.Data;
+using HomeCoffer.Domain.Assets;
 using HomeCoffer.Domain.Loans;
 using HomeCoffer.Domain.Monetary;
 using HomeCoffer.Domain.Periods;
@@ -22,6 +23,28 @@ public sealed class DemoDataTests
         Assert.Equal(PrincipalSource.Instalment, state.LatestPrincipal.Source);
         Assert.Equal(new Money(1187000, Currency.Parse("TRY")), state.LatestPrincipal.Amount);
         Assert.False(store.IsEmpty);
+    }
+
+    [Fact]
+    public void The_demo_budget_has_a_gold_account_with_a_purchase_and_a_value()
+    {
+        using var database = BudgetDatabase.OpenInMemory();
+        var today = new DateOnly(2026, 6, 10);
+        var store = new BudgetStore(database, TimeProvider.System);
+
+        DemoData.Seed(store, today);
+
+        var state = Assert.Single(store.LoadAssetStates());
+        var lira = Currency.Parse("TRY");
+        Assert.Equal(AssetKind.Metal, state.Asset.Kind);
+        Assert.Equal(lira, state.Asset.CostCurrency);
+        var position = AssetLedger.Position(state);
+        Assert.Equal(25m, position.Quantity);
+        Assert.Equal(new Money(77500, lira), position.Cost);
+        Assert.Equal(new Money(90000, lira), position.CurrentValue!.Amount);
+        Assert.Equal(store.Calendar.RangeOf(store.Calendar.MonthOf(today).Previous()).Start, position.CurrentValue.Date);
+        Assert.Equal(store.Calendar.RangeOf(store.Calendar.YearOf(today).First).Start, Assert.Single(state.Trades).Date);
+        Assert.Null(AssetLedger.Problem(state, today));
     }
 
     /// <summary>The months of the budget year before the current one.</summary>
