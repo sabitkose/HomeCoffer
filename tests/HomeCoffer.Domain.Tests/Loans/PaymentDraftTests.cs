@@ -35,6 +35,19 @@ public sealed class PaymentDraftTests
     }
 
     [Fact]
+    public void A_prepayment_segment_starts_after_an_instalment_already_paid()
+    {
+        var loan = NewLoan();
+        var state = State(loan, records: [Paid(loan, M(2026, 3), TL(25000))]); // the 10 March instalment was paid early
+        var draft = PrepaymentDraft.For(state, D(2026, 3, 5), Calendar);
+
+        Assert.Equal(9, draft.Count); // April–December
+        var segment = (draft with { Amount = 50000, Principal = 205000 }).ToPrepayment(state, Calendar).Segment!;
+
+        Assert.Equal((D(2026, 4, 10), 9), (segment.Start, segment.Count));
+    }
+
+    [Fact]
     public void Lowering_the_instalment_keeps_the_count()
     {
         var state = State(NewLoan());

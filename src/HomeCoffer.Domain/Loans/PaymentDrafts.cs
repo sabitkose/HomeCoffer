@@ -9,7 +9,7 @@ public enum PrepaymentMode
     LowerInstalment,
 }
 
-/// <summary>What a prepayment stores: the payment, its principal record and (if an instalment follows) its segment.</summary>
+/// <summary>What a prepayment stores: the payment, its principal record and (if an unpaid instalment follows) its segment.</summary>
 public sealed record Prepayment(LoanPayment Payment, PrincipalRecord Principal, PlanSegment? Segment);
 
 /// <summary>The values of the Prepay dialog as entered.</summary>
@@ -30,12 +30,15 @@ public sealed record PrepaymentDraft
     /// <summary>The principal after the payment.</summary>
     public decimal? Principal { get; init; }
 
-    /// <summary>Defaults on <paramref name="date"/>: shorten the term; the count and amount the plan has after that date.</summary>
+    /// <summary>
+    /// Defaults on <paramref name="date"/>: shorten the term; the count and amount the plan has from the first unpaid
+    /// instalment after that date.
+    /// </summary>
     public static PrepaymentDraft For(LoanState state, DateOnly date, PeriodCalendar calendar)
     {
         ArgumentNullException.ThrowIfNull(state);
         var instalments = LoanPlan.Instalments(state, calendar);
-        var next = LoanPlan.FirstAfter(instalments, date);
+        var next = LoanPlan.FirstUnpaidAfter(state, instalments, date);
         return new PrepaymentDraft
         {
             Date = date,
@@ -70,7 +73,7 @@ public sealed record PrepaymentDraft
             Add(LoanField.Amount, LoanProblem.PaysOff);
         }
 
-        if (LoanPlan.FirstAfter(instalments, Date) is { } next && next.Date < state.Segments[^1].Start)
+        if (LoanPlan.FirstUnpaidAfter(state, instalments, Date) is { } next && next.Date < state.Segments[^1].Start)
         {
             Add(LoanField.Date, LoanProblem.ChangeLater);
         }
@@ -121,7 +124,7 @@ public sealed record PrepaymentDraft
         var principal = new PrincipalRecord(Guid.NewGuid(), loan.Id, Date, M(Principal!.Value), PrincipalSource.Prepayment) { Payment = payment.Id };
         var instalments = LoanPlan.Instalments(state, calendar);
         PlanSegment? segment = null;
-        if (LoanPlan.FirstAfter(instalments, Date) is { } next)
+        if (LoanPlan.FirstUnpaidAfter(state, instalments, Date) is { } next)
         {
             var current = LoanPlan.SegmentAt(state, next.Date);
             segment = new PlanSegment(Guid.NewGuid(), loan.Id, current.Frequency, next.Date, current.PaymentDay,

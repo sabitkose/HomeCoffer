@@ -224,7 +224,7 @@ public sealed partial class PrepaymentEditorViewModel : ObservableObject
         CountError = IsShorten ? ErrorOf(LoanField.Count, countBad) : null;
         NewAmountError = IsLower ? ErrorOf(LoanField.NewAmount, newBad, NewAmountText) : null;
         PrincipalError = ErrorOf(LoanField.Principal, principalBad, PrincipalText);
-        FromText = LoanPlan.FirstAfter(LoanPlan.Instalments(_state, _store.Calendar), Day) is { } next
+        FromText = LoanPlan.FirstUnpaidAfter(_state, LoanPlan.Instalments(_state, _store.Calendar), Day) is { } next
             ? DisplayText.Format(Strings.PrepaymentEditor_FromInstalment, DisplayText.Date(next.Date))
             : null;
 

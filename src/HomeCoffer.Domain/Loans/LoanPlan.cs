@@ -183,6 +183,17 @@ public static class LoanPlan
         return instalments.FirstOrDefault(i => i.Date > date);
     }
 
+    /// <summary>
+    /// The first instalment dated after <paramref name="date"/> whose month is not realized: where a prepayment's segment
+    /// starts (an instalment already paid keeps the plan it was paid under).
+    /// </summary>
+    public static Instalment? FirstUnpaidAfter(LoanState state, IReadOnlyList<Instalment> instalments, DateOnly date)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(instalments);
+        return instalments.FirstOrDefault(i => i.Date > date && state.RecordOf(i.Month) is null);
+    }
+
     /// <summary>The segment in force on <paramref name="date"/>: the last one starting on or before it, else the first.</summary>
     public static PlanSegment SegmentAt(LoanState state, DateOnly date)
     {
