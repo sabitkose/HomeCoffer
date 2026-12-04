@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.Input;
 using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
+using HomeCoffer.Domain.Assets;
 using HomeCoffer.Domain.Cards;
 using HomeCoffer.Domain.Debts;
 using HomeCoffer.Domain.Loans;
@@ -88,6 +89,20 @@ public sealed class LineRowViewModel
         {
             EditCommand = new RelayCommand(screen.ShowDebts),
             EditLabel = DisplayText.Format(Strings.Row_OpenLoan, loan.Name),
+        };
+    }
+
+    /// <summary>A read-only asset movements row; its header switches to the Assets screen.</summary>
+    public static LineRowViewModel ForAssetMovement(AssetMovementRow row, IReadOnlyList<BudgetMonth> months, PaymentTrackingViewModel screen)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        var asset = row.Asset;
+        var cells = row.Cells.Select((cell, i) => CellViewModel.ForAssetMovement(asset, months[i], cell)).ToArray();
+        return new LineRowViewModel(asset.Name, $"{AssetText.Kind(asset.Kind)} · {asset.CostCurrency.Code}", 1, cells,
+            DisplayText.Amount(row.AnnualTotal))
+        {
+            EditCommand = new RelayCommand(screen.ShowAssets),
+            EditLabel = DisplayText.Format(Strings.Row_OpenAsset, asset.Name),
         };
     }
 

@@ -308,4 +308,21 @@
   <data name="LoanEditor_DateBeforeStart" xml:space="preserve"><value>The date cannot be before the loan's start.</value></data>
   <data name="LoanEditor_DateInFuture" xml:space="preserve"><value>The date cannot be in the future.</value></data>
   <data name="LoanEditor_NextInPast" xml:space="preserve"><value>The next instalment cannot be in the past.</value></data>
+  <data name="Section_AssetMovements" xml:space="preserve"><value>Asset purchases and sales</value></data>
+  <data name="Row_OpenAsset" xml:space="preserve"><value>Open {0} on the Assets screen</value></data>
+  <data name="Trade_Buy" xml:space="preserve"><value>Purchase</value></data>
+  <data name="Trade_Sell" xml:space="preserve"><value>Sale</value></data>
+  <data name="AssetKind_Metal" xml:space="preserve"><value>Metal</value></data>
+  <data name="AssetKind_Currency" xml:space="preserve"><value>Currency</value></data>
+  <data name="AssetKind_Investment" xml:space="preserve"><value>Investment</value></data>
+  <data name="AssetKind_Home" xml:space="preserve"><value>Home</value></data>
+  <data name="AssetKind_Car" xml:space="preserve"><value>Car</value></data>
+  <data name="AssetKind_Other" xml:space="preserve"><value>Other</value></data>
+  <data name="AssetGroup_Metals" xml:space="preserve"><value>METALS</value></data>
+  <data name="AssetGroup_Currency" xml:space="preserve"><value>CURRENCY</value></data>
+  <data name="AssetGroup_Investments" xml:space="preserve"><value>INVESTMENTS</value></data>
+  <data name="AssetGroup_HomeAndCar" xml:space="preserve"><value>HOME AND CAR</value></data>
+  <data name="AssetGroup_Other" xml:space="preserve"><value>OTHER</value></data>
+  <data name="Asset_Grams" xml:space="preserve"><value>{0} g</value></data>
+  <data name="Asset_Units" xml:space="preserve"><value>{0} units</value></data>
 </root>

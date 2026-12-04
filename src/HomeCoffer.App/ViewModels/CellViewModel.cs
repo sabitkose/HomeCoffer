@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.Input;
 using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
+using HomeCoffer.Domain.Assets;
 using HomeCoffer.Domain.Cards;
 using HomeCoffer.Domain.Debts;
 using HomeCoffer.Domain.Loans;
@@ -48,6 +49,15 @@ public sealed class CellViewModel
     public IRelayCommand? QuickRealizeCommand { get; private init; }
 
     public bool IsInteractive => OpenCommand is not null;
+
+    /// <summary>Hover text: the trades of an asset movements month; null elsewhere.</summary>
+    public string? Tip { get; private init; }
+
+    /// <summary>A group total: drawn in semibold.</summary>
+    public bool IsGroup { get; private init; }
+
+    /// <summary>The cell takes the pointer: it opens something or has a tooltip.</summary>
+    public bool IsHoverable => IsInteractive || Tip is not null;
 
     public static CellViewModel ForCard(Card card, BudgetMonth month, CardCell cell, PaymentTrackingViewModel screen)
     {
@@ -108,6 +118,26 @@ public sealed class CellViewModel
         };
     }
 
+    /// <summary>An asset movements cell: the month's net (sales − purchases); its trades in the tooltip. Opens nothing.</summary>
+    public static CellViewModel ForAssetMovement(Asset asset, BudgetMonth month, AssetMovementCell cell)
+    {
+        ArgumentNullException.ThrowIfNull(asset);
+        ArgumentNullException.ThrowIfNull(cell);
+        var realized = cell.Status == CellStatus.Realized;
+        var trades = cell.Trades.Select(t => AssetText.Trade(asset, t)).ToArray();
+        var name = DisplayText.Format(Strings.Cell_Automation, asset.Name, DisplayText.MonthLong(month), DisplayText.Status(cell.Status),
+            realized ? DisplayText.AmountWithCurrency(cell.Net) : "");
+        if (trades.Length > 0)
+        {
+            name += ", " + string.Join("; ", trades);
+        }
+
+        return new CellViewModel(realized ? DisplayText.Amount(cell.Net) : "", cell.Status, adverse: false, name)
+        {
+            Tip = trades.Length > 0 ? string.Join("\n", trades) : null,
+        };
+    }
+
     /// <summary>A payment can be entered in any month, so every debt cell opens its dialog.</summary>
     public static CellViewModel ForDebt(PersonalDebt debt, BudgetMonth month, DebtCell cell, PaymentTrackingViewModel screen)
     {
@@ -150,6 +180,6 @@ public sealed class CellViewModel
         var text = cell.Status == CellStatus.Empty ? "" : DisplayText.Amount(cell.Total);
         var name = DisplayText.Format(Strings.Cell_Automation, groupName, DisplayText.MonthLong(month), DisplayText.Status(cell.Status),
             cell.Status == CellStatus.Empty ? "" : DisplayText.AmountWithCurrency(cell.Total));
-        return new CellViewModel(text, cell.Status, adverse: false, name);
+        return new CellViewModel(text, cell.Status, adverse: false, name) { IsGroup = true };
     }
 }

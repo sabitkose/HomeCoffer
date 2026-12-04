@@ -270,10 +270,11 @@
                                               Classes.planned="{Binding IsPlanned}"
                                               Classes.realized="{Binding IsRealized}"
                                               Classes.overdue="{Binding IsOverdue}"
-                                              Classes.group="{Binding !IsInteractive}"
+                                              Classes.group="{Binding IsGroup}"
                                               Command="{Binding OpenCommand}"
                                               SpaceCommand="{Binding QuickRealizeCommand}"
-                                              IsHitTestVisible="{Binding IsInteractive}"
+                                              IsHitTestVisible="{Binding IsHoverable}"
+                                              ToolTip.Tip="{Binding Tip}"
                                               Focusable="{Binding IsInteractive}"
                                               AutomationProperties.Name="{Binding AutomationName}">
                               <Panel>

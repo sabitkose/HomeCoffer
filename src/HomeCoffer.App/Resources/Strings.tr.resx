@@ -308,4 +308,21 @@
   <data name="LoanEditor_DateBeforeStart" xml:space="preserve"><value>Tarih, kredinin başlangıcından önce olamaz.</value></data>
   <data name="LoanEditor_DateInFuture" xml:space="preserve"><value>Tarih ileri bir tarih olamaz.</value></data>
   <data name="LoanEditor_NextInPast" xml:space="preserve"><value>Sonraki taksit geçmiş bir tarihte olamaz.</value></data>
+  <data name="Section_AssetMovements" xml:space="preserve"><value>Varlık alım-satımları</value></data>
+  <data name="Row_OpenAsset" xml:space="preserve"><value>{0} varlığını Varlıklar ekranında aç</value></data>
+  <data name="Trade_Buy" xml:space="preserve"><value>Alış</value></data>
+  <data name="Trade_Sell" xml:space="preserve"><value>Satış</value></data>
+  <data name="AssetKind_Metal" xml:space="preserve"><value>Maden</value></data>
+  <data name="AssetKind_Currency" xml:space="preserve"><value>Döviz</value></data>
+  <data name="AssetKind_Investment" xml:space="preserve"><value>Yatırım</value></data>
+  <data name="AssetKind_Home" xml:space="preserve"><value>Ev</value></data>
+  <data name="AssetKind_Car" xml:space="preserve"><value>Araba</value></data>
+  <data name="AssetKind_Other" xml:space="preserve"><value>Diğer</value></data>
+  <data name="AssetGroup_Metals" xml:space="preserve"><value>MADENLER</value></data>
+  <data name="AssetGroup_Currency" xml:space="preserve"><value>DÖVİZ</value></data>
+  <data name="AssetGroup_Investments" xml:space="preserve"><value>YATIRIMLAR</value></data>
+  <data name="AssetGroup_HomeAndCar" xml:space="preserve"><value>EV VE ARABA</value></data>
+  <data name="AssetGroup_Other" xml:space="preserve"><value>DİĞER</value></data>
+  <data name="Asset_Grams" xml:space="preserve"><value>{0} g</value></data>
+  <data name="Asset_Units" xml:space="preserve"><value>{0} adet</value></data>
 </root>
