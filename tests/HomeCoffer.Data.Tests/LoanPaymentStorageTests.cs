@@ -48,7 +48,8 @@ public sealed class LoanPaymentStorageTests : IDisposable
         _store.ChangeInstalment(change);
         _store.ChangeInstalment(later);
         Assert.Throws<InvalidOperationException>(() => _store.DeletePlanChange(change.Id));
-        Assert.Throws<InvalidOperationException>(() => _store.ChangeInstalment(change with { Id = Guid.NewGuid(), Start = D(2026, 3, 10) }));
+        Assert.Equal(LoanProblem.NotChangeable,
+            Assert.Throws<LoanRefusedException>(() => _store.ChangeInstalment(change with { Id = Guid.NewGuid(), Start = D(2026, 3, 10) })).Problem);
         _store.DeletePlanChange(later.Id);
 
         Assert.Equal(change, State.Segments[^1]);
@@ -103,8 +104,9 @@ public sealed class LoanPaymentStorageTests : IDisposable
         _store.ChangeInstalment(new PlanSegment(Guid.NewGuid(), _loan.Id, LoanFrequency.Monthly, D(2026, 8, 10), 10, TL(20000), 5, SegmentSource.Change));
         var early = new PlanSegment(Guid.NewGuid(), _loan.Id, LoanFrequency.Monthly, D(2026, 4, 10), 10, TL(25000), 7, SegmentSource.Prepayment) { Payment = payment.Id };
 
-        Assert.Throws<InvalidOperationException>(() => _store.Prepay(new Prepayment(payment, principal, null)));
-        Assert.Throws<InvalidOperationException>(() => _store.Prepay(new Prepayment(payment with { Amount = TL(1000) }, principal, early)));
+        Assert.Equal(LoanProblem.PaysOff, Assert.Throws<LoanRefusedException>(() => _store.Prepay(new Prepayment(payment, principal, null))).Problem);
+        Assert.Equal(LoanProblem.ChangeLater,
+            Assert.Throws<LoanRefusedException>(() => _store.Prepay(new Prepayment(payment with { Amount = TL(1000) }, principal, early))).Problem);
         Assert.Empty(State.Payments);
     }
 
@@ -139,7 +141,7 @@ public sealed class LoanPaymentStorageTests : IDisposable
 
         _store.PayOff(payoff);
         var closed = State;
-        Assert.Throws<InvalidOperationException>(() => _store.PayOff(payoff with { Id = Guid.NewGuid() }));
+        Assert.Equal(LoanProblem.Closed, Assert.Throws<LoanRefusedException>(() => _store.PayOff(payoff with { Id = Guid.NewGuid() })).Problem);
         _store.UndoLoanPayment(payoff.Id);
 
         Assert.True(LoanPlan.IsClosed(closed, LoanPlan.Instalments(closed, _store.Calendar)));

@@ -97,9 +97,7 @@ public sealed partial class LoanCellDetailsViewModel : ObservableObject
             return;
         }
 
-        _store.AddEntry(_loan.Id, _month, planned, Date);
-        SavePrincipal(principal);
-        Changed();
+        Save(planned, principal);
     }
 
     [RelayCommand]
@@ -116,10 +114,10 @@ public sealed partial class LoanCellDetailsViewModel : ObservableObject
             return;
         }
 
-        _store.AddEntry(_loan.Id, _month, new Money(amount, _loan.Currency), Date);
-        AmountInput = "";
-        SavePrincipal(principal);
-        Changed();
+        if (Save(new Money(amount, _loan.Currency), principal))
+        {
+            AmountInput = "";
+        }
     }
 
     [RelayCommand]
@@ -146,13 +144,51 @@ public sealed partial class LoanCellDetailsViewModel : ObservableObject
         return Error is null;
     }
 
-    private void SavePrincipal(decimal? principal)
+    /// <summary>
+    /// Adds the entry, then the optional principal (a second write). A refusal of either shows its reason; when only the
+    /// principal is refused the entry stays and the principal remains in its field. Returns whether the entry was saved.
+    /// </summary>
+    private bool Save(Money amount, decimal? principal)
     {
-        if (principal is { } amount)
+        if (!TryWrite(() => _store.AddEntry(_loan.Id, _month, amount, Date)))
         {
-            _store.SetPrincipal(new PrincipalRecord(Guid.NewGuid(), _loan.Id, Date, new Money(amount, _loan.Currency), PrincipalSource.Instalment));
+            return false;
+        }
+
+        var principalSaved = principal is not { } value || TryWrite(() => _store.SetPrincipal(
+            new PrincipalRecord(Guid.NewGuid(), _loan.Id, Date, new Money(value, _loan.Currency), PrincipalSource.Instalment)));
+        var error = Error;
+        Changed();
+        if (principalSaved)
+        {
             PrincipalInput = "";
         }
+        else
+        {
+            Error = error;
+        }
+
+        return true;
+    }
+
+    /// <summary>Runs one store write; on a refusal shows the reason (as the debt cell dialog does) and returns false.</summary>
+    private bool TryWrite(Action write)
+    {
+        try
+        {
+            write();
+            return true;
+        }
+        catch (LoanRefusedException refusal)
+        {
+            Error = LoanMessages.For(refusal);
+        }
+        catch (Exception error) when (error is InvalidOperationException or ArgumentException)
+        {
+            Error = Strings.Editor_SaveFailed;
+        }
+
+        return false;
     }
 
     private void Changed()

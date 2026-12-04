@@ -223,12 +223,12 @@ public sealed partial class BudgetStore
         var instalments = LoanPlan.Instalments(state, Calendar);
         if (LoanPlan.IsClosed(state, instalments))
         {
-            throw new InvalidOperationException($"'{state.Loan.Name}' is closed.");
+            throw new LoanRefusedException(LoanProblem.Closed, $"'{state.Loan.Name}' is closed.");
         }
 
         if (!LoanPlan.ChangeableFrom(state, instalments, Today).Any(i => i.Date == segment.Start))
         {
-            throw new InvalidOperationException("A plan change starts at a future, unpaid instalment not before the latest change.");
+            throw new LoanRefusedException(LoanProblem.NotChangeable, "A plan change starts at a future, unpaid instalment not before the latest change.");
         }
 
         Write("LoanPlanChanged", Payload.Write(w => WriteSegment(w, segment)), transaction => InsertSegment(transaction, segment));
@@ -279,19 +279,19 @@ public sealed partial class BudgetStore
 
         if (LoanPlan.IsClosed(state, LoanPlan.Instalments(state, Calendar)))
         {
-            throw new InvalidOperationException($"'{state.Loan.Name}' is closed.");
+            throw new LoanRefusedException(LoanProblem.Closed, $"'{state.Loan.Name}' is closed.");
         }
 
         CheckLoanDate(state, payment.Date);
         CheckLoanDate(state, principal.Date);
         if (payment.Amount >= state.LatestPrincipal.Amount)
         {
-            throw new InvalidOperationException("This amount pays off the loan; use Pay off the loan.");
+            throw new LoanRefusedException(LoanProblem.PaysOff, "This amount pays off the loan; use Pay off the loan.");
         }
 
         if (segment is not null && segment.Start < state.Segments[^1].Start)
         {
-            throw new InvalidOperationException("A later plan change exists; delete it first.");
+            throw new LoanRefusedException(LoanProblem.ChangeLater, "A later plan change exists; delete it first.");
         }
 
         Write("LoanPaymentAdded", PaymentPayload(payment, principal, segment), transaction =>
@@ -319,7 +319,7 @@ public sealed partial class BudgetStore
 
         if (LoanPlan.IsClosed(state, LoanPlan.Instalments(state, Calendar)))
         {
-            throw new InvalidOperationException($"'{state.Loan.Name}' is closed.");
+            throw new LoanRefusedException(LoanProblem.Closed, $"'{state.Loan.Name}' is closed.");
         }
 
         CheckLoanDate(state, payment.Date);

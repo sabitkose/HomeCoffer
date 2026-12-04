@@ -71,6 +71,10 @@ public sealed partial class PrincipalEditorViewModel : ObservableObject
             _store.SetPrincipal(new PrincipalRecord(Guid.NewGuid(), _loan.Id, Day, new Money(amount, _loan.Currency), PrincipalSource.Manual));
             _screen.LoansChanged();
         }
+        catch (LoanRefusedException refusal)
+        {
+            SaveError = LoanMessages.For(refusal);
+        }
         catch (Exception error) when (error is InvalidOperationException or ArgumentException)
         {
             SaveError = Strings.Editor_SaveFailed;
@@ -199,6 +203,10 @@ public sealed partial class PrepaymentEditorViewModel : ObservableObject
             _store.Prepay(draft.ToPrepayment(_state, _screen.Today, _store.Calendar));
             _screen.LoansChanged();
         }
+        catch (LoanRefusedException refusal)
+        {
+            SaveError = LoanMessages.For(refusal);
+        }
         catch (Exception error) when (error is InvalidOperationException or ArgumentException)
         {
             SaveError = Strings.Editor_SaveFailed;
@@ -305,6 +313,10 @@ public sealed partial class PlanChangeEditorViewModel : ObservableObject
             _store.ChangeInstalment(draft.ToSegment(_state, _store.Calendar));
             _screen.LoansChanged();
         }
+        catch (LoanRefusedException refusal)
+        {
+            SaveError = LoanMessages.For(refusal);
+        }
         catch (Exception error) when (error is InvalidOperationException or ArgumentException)
         {
             SaveError = Strings.Editor_SaveFailed;
@@ -399,6 +411,10 @@ public sealed partial class PayoffEditorViewModel : ObservableObject
         {
             _store.PayOff(new LoanPayment(Guid.NewGuid(), _loan.Id, LoanPaymentKind.Payoff, Day, new Money(amount, _loan.Currency)));
             _screen.LoansChanged();
+        }
+        catch (LoanRefusedException refusal)
+        {
+            SaveError = LoanMessages.For(refusal);
         }
         catch (Exception error) when (error is InvalidOperationException or ArgumentException)
         {

@@ -235,6 +235,10 @@ public sealed partial class LoanEditorViewModel : ObservableObject
 
             _screen.LoansChanged();
         }
+        catch (LoanRefusedException refusal)
+        {
+            SaveError = LoanMessages.For(refusal);
+        }
         catch (Exception error) when (error is InvalidOperationException or ArgumentException)
         {
             SaveError = Strings.Editor_SaveFailed;

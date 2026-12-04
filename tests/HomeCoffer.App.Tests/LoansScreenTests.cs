@@ -114,6 +114,22 @@ public sealed class LoansScreenTests : EditorFixture
     }
 
     [Fact]
+    public void A_start_the_store_refuses_shows_why()
+    {
+        var loan = LoanSeed.AddLoan(Store);
+        var screen = NewScreen();
+        screen.EditLoan(loan.Id);
+        var editor = Editor(screen);
+        Store.SetPrincipal(new PrincipalRecord(Guid.NewGuid(), loan.Id, new DateOnly(2026, 3, 1), new Money(250000, Try), PrincipalSource.Manual));
+
+        editor.AmountText = "24000";
+        editor.SaveCommand.Execute(null);
+
+        Assert.Equal(Strings.LoanEditor_StartLocked, editor.SaveError);
+        Assert.Equal(new Money(25000, Try), Assert.Single(Store.LoadLoanState(loan.Id).Segments).Amount);
+    }
+
+    [Fact]
     public void A_loan_with_history_locks_its_start_currency_and_delete()
     {
         var loan = LoanSeed.AddLoan(Store);

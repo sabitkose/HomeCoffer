@@ -94,6 +94,23 @@ public sealed class LoanGridTests : EditorFixture
     }
 
     [Fact]
+    public void A_principal_the_store_refuses_after_the_entry_shows_why()
+    {
+        // The screen's day has moved past the store's (midnight between opening and saving): the store refuses the date.
+        var screen = new PaymentTrackingViewModel(Store, new Clock(new DateTimeOffset(2026, 6, 20, 12, 0, 0, TimeSpan.Zero)));
+        screen.OpenLoanDetails(_loan.Id, July);
+        var details = (LoanCellDetailsViewModel)screen.Details!;
+
+        details.PrincipalInput = "270000";
+        details.RealizeAsPlannedCommand.Execute(null);
+
+        Assert.Equal(Strings.LoanEditor_DateInFuture, details.Error);
+        Assert.NotNull(Store.RecordOf(_loan.Id, July));
+        Assert.Single(Store.LoadLoanState(_loan.Id).Principals);
+        Assert.Equal("270000", details.PrincipalInput);
+    }
+
+    [Fact]
     public void Space_pays_the_planned_instalment_today()
     {
         Row("Home loan").Cells[6].QuickRealizeCommand!.Execute(null);
@@ -158,5 +175,10 @@ public sealed class LoanGridTests : EditorFixture
         screen.Rows.OfType<LineRowViewModel>().Single(r => r.Label == "Home loan").EditCommand!.Execute(null);
 
         Assert.True(shown);
+    }
+
+    private sealed class Clock(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
     }
 }

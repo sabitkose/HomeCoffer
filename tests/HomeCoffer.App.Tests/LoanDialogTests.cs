@@ -157,6 +157,21 @@ public sealed class LoanDialogTests : EditorFixture
     }
 
     [Fact]
+    public void A_store_refusal_shows_its_reason()
+    {
+        Box.PrepayCommand.Execute(null);
+        var editor = (PrepaymentEditorViewModel)_screen.LoanDialog!;
+        editor.AmountText = "50000";
+        Store.ChangeInstalment(new PlanSegment(Guid.NewGuid(), _loan.Id, LoanFrequency.Monthly, new DateOnly(2026, 8, 10), 10,
+            new Money(20000, Try), 5, SegmentSource.Change)); // meanwhile, elsewhere
+
+        editor.SaveCommand.Execute(null);
+
+        Assert.Equal(Strings.PrepaymentEditor_ChangeLater, editor.SaveError);
+        Assert.Empty(State.Payments);
+    }
+
+    [Fact]
     public void Cancel_closes_the_dialog_without_writing()
     {
         Box.PayOffCommand.Execute(null);
