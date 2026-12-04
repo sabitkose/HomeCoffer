@@ -31,6 +31,18 @@ public enum AssetProblem
 
     /// <summary>The account has trades, so it cannot be deleted.</summary>
     HasTrades,
+
+    /// <summary>A purchase, sale, start position or value record on a cash or bank account.</summary>
+    NotTraded,
+
+    /// <summary>A snapshot counts the account: it cannot be deleted and its kind and currency cannot change.</summary>
+    Counted,
+
+    /// <summary>The change would leave a snapshot counting the account on a day it had not started or was already closed.</summary>
+    Invalidates,
+
+    /// <summary>A cash or bank account would close on or before a snapshot that counts it.</summary>
+    CloseBeforeSnapshot,
 }
 
 /// <summary>An asset account with its trades and value records.</summary>
@@ -130,6 +142,11 @@ public static class AssetLedger
             }
         }
 
+        if (asset.Kind.IsBalance())
+        {
+            closedOn = asset.CloseDate;
+        }
+
         var currency = asset.CostCurrency;
         return new AssetPosition(quantity, new Money(cost, currency), new Money(realized, currency), hasSale, StartOf(state), closedOn,
             state.Values.Count > 0 ? state.Values[^1] : null);
@@ -140,6 +157,16 @@ public static class AssetLedger
     {
         ArgumentNullException.ThrowIfNull(state);
         var asset = state.Asset;
+        if (asset.Kind.IsBalance())
+        {
+            if (state.Trades.Count > 0 || state.Values.Count > 0)
+            {
+                return AssetProblem.NotTraded;
+            }
+
+            return asset.CloseDate > today ? AssetProblem.InFuture : null;
+        }
+
         if (asset.Start?.Date > today || state.Trades.Any(t => t.Date > today) || state.Values.Any(v => v.Date > today))
         {
             return AssetProblem.InFuture;
@@ -191,11 +218,16 @@ public static class AssetLedger
     }
 
     /// <summary>The worth of the open, started accounts added up per currency, in order of first appearance.</summary>
-    public static IReadOnlyList<Money> Totals(IEnumerable<AssetPosition> positions)
+    public static IReadOnlyList<Money> Totals(IEnumerable<AssetPosition> positions) => Totals(positions, []);
+
+    /// <summary>Like <see cref="Totals(IEnumerable{AssetPosition})"/>, plus the balances of open cash and bank accounts.</summary>
+    public static IReadOnlyList<Money> Totals(IEnumerable<AssetPosition> positions, IEnumerable<Money> balances)
     {
         ArgumentNullException.ThrowIfNull(positions);
+        ArgumentNullException.ThrowIfNull(balances);
         return positions.Where(p => !p.IsClosed && p.Start is not null)
             .Select(p => p.Worth)
+            .Concat(balances)
             .GroupBy(m => m.Currency)
             .Select(g => Money.Sum(g, g.Key))
             .ToArray();

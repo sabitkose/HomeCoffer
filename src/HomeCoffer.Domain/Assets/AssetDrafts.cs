@@ -24,7 +24,7 @@ public sealed record AssetDraft
 
     public AssetKind Kind { get; init; }
 
-    /// <summary>Only used for a currency asset.</summary>
+    /// <summary>Used for currency, cash and bank accounts.</summary>
     public Currency? HeldCurrency { get; init; }
 
     public Currency CostCurrency { get; init; }
@@ -53,8 +53,9 @@ public sealed record AssetDraft
         };
     }
 
-    /// <summary>A start field is filled: the start position is being entered.</summary>
-    public bool HasStart => (Kind.HasQuantity() && StartQuantity is not null) || StartValue is not null || StartDate is not null;
+    /// <summary>A start field is filled: the start position is being entered (never for cash and bank accounts).</summary>
+    public bool HasStart => !Kind.IsBalance()
+        && ((Kind.HasQuantity() && StartQuantity is not null) || StartValue is not null || StartDate is not null);
 
     public IReadOnlyList<AssetDraftError> Validate(DateOnly today)
     {
@@ -66,7 +67,7 @@ public sealed record AssetDraft
             Add(AssetField.Name, AssetProblem.Required);
         }
 
-        if (Kind == AssetKind.Currency && HeldCurrency is null)
+        if (Kind.HoldsCurrency() && HeldCurrency is null)
         {
             Add(AssetField.HeldCurrency, AssetProblem.Required);
         }
@@ -112,11 +113,16 @@ public sealed record AssetDraft
     /// <exception cref="InvalidOperationException">The draft has errors (dates are not checked here).</exception>
     public Asset ToAsset(AssetId id)
     {
-        var heldMissing = Kind == AssetKind.Currency && HeldCurrency is null;
+        var heldMissing = Kind.HoldsCurrency() && HeldCurrency is null;
         var startBroken = HasStart && ((Kind.HasQuantity() && StartQuantity is not > 0) || StartValue is not >= 0 || StartDate is null);
         if (string.IsNullOrWhiteSpace(Name) || heldMissing || startBroken)
         {
             throw new InvalidOperationException("The asset draft has errors.");
+        }
+
+        if (Kind.IsBalance())
+        {
+            return new Asset(id, Name.Trim(), Kind, HeldCurrency, HeldCurrency!.Value);
         }
 
         var start = HasStart ? new StartPosition(Kind.HasQuantity() ? StartQuantity!.Value : 1m, StartValue!.Value, StartDate!.Value) : null;
