@@ -256,3 +256,18 @@ Agreed while planning:
   to that date's day.
 - Loan instalment cells reuse `CellView` (kind Expense, the loan id as the row id); `PaymentGrid.Build` takes them as
   extra expense lines for the totals.
+
+Agreed in the final review:
+
+- A prepayment's segment starts at the first *unpaid* planned instalment after the payment date (an instalment paid
+  early keeps the plan it was paid under); its default count and the later-change check use the same instalment.
+- Undoing a prepayment whose segment is no longer the latest one is refused ("a later plan change or prepayment
+  exists; undo or delete it first"), the rule of deleting a plan change. Payoffs and prepayments without a segment
+  can always be undone.
+- The state-today fields lock once the loan has any principal record besides the initial one (with the currency).
+  Correcting them keeps the initial principal record's date.
+- A principal update, prepayment or payoff is dated on or after the loan's start (the initial principal record's
+  date) and not after today; the dialogs show the error under the date and the store refuses it.
+- A new loan's next instalment is today or later.
+- Store refusals carry their reason (`LoanRefusedException`, an `InvalidOperationException`); the dialogs show that
+  reason under the form.
