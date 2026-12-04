@@ -187,5 +187,36 @@ internal static class Migrations
             seq INTEGER NOT NULL);
         CREATE INDEX loan_principals_by_loan ON loan_principals (loan_id, date, seq);
         """,
+        """
+        CREATE TABLE asset_accounts (
+            id TEXT PRIMARY KEY NOT NULL,
+            name TEXT NOT NULL,
+            kind TEXT NOT NULL,
+            held_currency TEXT NULL,
+            cost_currency TEXT NOT NULL,
+            start_quantity TEXT NULL,
+            start_value TEXT NULL,
+            start_date TEXT NULL,
+            sort_order INTEGER NOT NULL);
+
+        CREATE TABLE asset_trades (
+            id TEXT PRIMARY KEY NOT NULL,
+            account_id TEXT NOT NULL REFERENCES asset_accounts (id) ON DELETE CASCADE,
+            kind TEXT NOT NULL,
+            date TEXT NOT NULL,
+            quantity TEXT NOT NULL,
+            amount TEXT NOT NULL,
+            seq INTEGER NOT NULL);
+        CREATE INDEX asset_trades_by_account ON asset_trades (account_id, date, seq);
+
+        CREATE TABLE asset_values (
+            id TEXT PRIMARY KEY NOT NULL,
+            account_id TEXT NOT NULL REFERENCES asset_accounts (id) ON DELETE CASCADE,
+            date TEXT NOT NULL,
+            amount TEXT NOT NULL,
+            currency TEXT NOT NULL,
+            seq INTEGER NOT NULL);
+        CREATE INDEX asset_values_by_account ON asset_values (account_id, date, seq);
+        """,
     ];
 }

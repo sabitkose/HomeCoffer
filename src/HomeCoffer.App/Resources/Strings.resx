@@ -308,4 +308,72 @@
   <data name="LoanEditor_DateBeforeStart" xml:space="preserve"><value>The date cannot be before the loan's start.</value></data>
   <data name="LoanEditor_DateInFuture" xml:space="preserve"><value>The date cannot be in the future.</value></data>
   <data name="LoanEditor_NextInPast" xml:space="preserve"><value>The next instalment cannot be in the past.</value></data>
+  <data name="Section_AssetMovements" xml:space="preserve"><value>Asset purchases and sales</value></data>
+  <data name="Row_OpenAsset" xml:space="preserve"><value>Open {0} on the Assets screen</value></data>
+  <data name="Trade_Buy" xml:space="preserve"><value>Purchase</value></data>
+  <data name="Trade_Sell" xml:space="preserve"><value>Sale</value></data>
+  <data name="AssetKind_Metal" xml:space="preserve"><value>Metal</value></data>
+  <data name="AssetKind_Currency" xml:space="preserve"><value>Currency</value></data>
+  <data name="AssetKind_Investment" xml:space="preserve"><value>Investment</value></data>
+  <data name="AssetKind_Home" xml:space="preserve"><value>Home</value></data>
+  <data name="AssetKind_Car" xml:space="preserve"><value>Car</value></data>
+  <data name="AssetKind_Other" xml:space="preserve"><value>Other</value></data>
+  <data name="AssetGroup_Metals" xml:space="preserve"><value>METALS</value></data>
+  <data name="AssetGroup_Currency" xml:space="preserve"><value>CURRENCY</value></data>
+  <data name="AssetGroup_Investments" xml:space="preserve"><value>INVESTMENTS</value></data>
+  <data name="AssetGroup_HomeAndCar" xml:space="preserve"><value>HOME AND CAR</value></data>
+  <data name="AssetGroup_Other" xml:space="preserve"><value>OTHER</value></data>
+  <data name="Asset_Grams" xml:space="preserve"><value>{0} g</value></data>
+  <data name="Asset_Units" xml:space="preserve"><value>{0} units</value></data>
+  <data name="Nav_Assets" xml:space="preserve"><value>Assets</value></data>
+  <data name="Assets_Title" xml:space="preserve"><value>Assets</value></data>
+  <data name="Assets_None" xml:space="preserve"><value>No assets.</value></data>
+  <data name="Assets_Total" xml:space="preserve"><value>Total: {0}</value></data>
+  <data name="Assets_Closed" xml:space="preserve"><value>Closed assets ({0})</value></data>
+  <data name="Asset_Value" xml:space="preserve"><value>Value: {0} ({1})</value></data>
+  <data name="Asset_NoValue" xml:space="preserve"><value>No value entered</value></data>
+  <data name="Asset_AverageCost" xml:space="preserve"><value>Average cost: {0}</value></data>
+  <data name="Asset_Cost" xml:space="preserve"><value>Remaining cost: {0}</value></data>
+  <data name="Asset_Unrealized" xml:space="preserve"><value>Unrealized profit or loss: {0}</value></data>
+  <data name="Asset_Realized" xml:space="preserve"><value>Realized profit or loss: {0}</value></data>
+  <data name="Asset_StartCost" xml:space="preserve"><value>Cost: {0} ({1})</value></data>
+  <data name="Asset_Closed" xml:space="preserve"><value>Sold off on {0} · realized {1}</value></data>
+  <data name="Assets_Add" xml:space="preserve"><value>+ Add asset</value></data>
+  <data name="Asset_EditLabel" xml:space="preserve"><value>Edit {0}</value></data>
+  <data name="AssetEditor_TitleNew" xml:space="preserve"><value>Add asset</value></data>
+  <data name="AssetEditor_TitleEdit" xml:space="preserve"><value>Edit asset</value></data>
+  <data name="AssetEditor_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="AssetEditor_Kind" xml:space="preserve"><value>Kind</value></data>
+  <data name="AssetEditor_HeldCurrency" xml:space="preserve"><value>Currency held</value></data>
+  <data name="AssetEditor_CostCurrency" xml:space="preserve"><value>Cost currency</value></data>
+  <data name="AssetEditor_Start" xml:space="preserve"><value>Held before the app (optional)</value></data>
+  <data name="AssetEditor_Quantity" xml:space="preserve"><value>Quantity</value></data>
+  <data name="AssetEditor_Value" xml:space="preserve"><value>Value (cost)</value></data>
+  <data name="AssetEditor_Trades" xml:space="preserve"><value>Purchases and sales</value></data>
+  <data name="AssetEditor_Values" xml:space="preserve"><value>Values</value></data>
+  <data name="AssetEditor_EditRowLabel" xml:space="preserve"><value>Edit {0}</value></data>
+  <data name="AssetEditor_Delete" xml:space="preserve"><value>Delete asset</value></data>
+  <data name="AssetEditor_DeleteConfirm" xml:space="preserve"><value>Delete this asset and its values?</value></data>
+  <data name="AssetEditor_DeleteBlocked" xml:space="preserve"><value>An asset with purchases or sales cannot be deleted.</value></data>
+  <data name="AssetEditor_NameRequired" xml:space="preserve"><value>Enter a name.</value></data>
+  <data name="AssetEditor_Locked" xml:space="preserve"><value>It has purchases or sales, so the kind and currencies cannot be changed.</value></data>
+  <data name="Asset_QuantityPositive" xml:space="preserve"><value>Enter a quantity greater than zero.</value></data>
+  <data name="Asset_InFuture" xml:space="preserve"><value>The date cannot be in the future.</value></data>
+  <data name="Asset_BeforeStart" xml:space="preserve"><value>The date is before the asset's start.</value></data>
+  <data name="Asset_NoHoldings" xml:space="preserve"><value>Enter a purchase or a start position first.</value></data>
+  <data name="Asset_Oversold" xml:space="preserve"><value>More than the quantity held on that date.</value></data>
+  <data name="Asset_AlreadyHeld" xml:space="preserve"><value>This asset is already held.</value></data>
+  <data name="Asset_AfterClose" xml:space="preserve"><value>The asset was sold off before that date.</value></data>
+  <data name="Asset_AddPurchase" xml:space="preserve"><value>Add purchase</value></data>
+  <data name="Asset_AddSale" xml:space="preserve"><value>Add sale</value></data>
+  <data name="Asset_UpdateValue" xml:space="preserve"><value>Update value</value></data>
+  <data name="TradeEditor_TitleBuy" xml:space="preserve"><value>Add purchase: {0}</value></data>
+  <data name="TradeEditor_TitleSell" xml:space="preserve"><value>Add sale: {0}</value></data>
+  <data name="TradeEditor_TitleEditBuy" xml:space="preserve"><value>Edit purchase: {0}</value></data>
+  <data name="TradeEditor_TitleEditSell" xml:space="preserve"><value>Edit sale: {0}</value></data>
+  <data name="TradeEditor_Held" xml:space="preserve"><value>Held: {0}</value></data>
+  <data name="TradeEditor_Amount" xml:space="preserve"><value>Amount ({0})</value></data>
+  <data name="TradeEditor_SellsAll" xml:space="preserve"><value>The sale closes the asset.</value></data>
+  <data name="ValueEditor_Title" xml:space="preserve"><value>Update value: {0}</value></data>
+  <data name="ValueEditor_TitleEdit" xml:space="preserve"><value>Edit value: {0}</value></data>
 </root>

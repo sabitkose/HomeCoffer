@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using HomeCoffer.Data;
 using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
+using HomeCoffer.Domain.Assets;
 using HomeCoffer.Domain.Cards;
 using HomeCoffer.Domain.Debts;
 using HomeCoffer.Domain.Loans;
@@ -19,14 +20,16 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
     private readonly BudgetStore _store;
     private readonly TimeProvider _time;
     private readonly Action? _showDebts;
+    private readonly Action? _showAssets;
     private readonly HashSet<GroupId> _collapsed = [];
     private PaymentGrid? _grid;
 
-    public PaymentTrackingViewModel(BudgetStore store, TimeProvider time, Action? showDebts = null)
+    public PaymentTrackingViewModel(BudgetStore store, TimeProvider time, Action? showDebts = null, Action? showAssets = null)
     {
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _time = time ?? throw new ArgumentNullException(nameof(time));
         _showDebts = showDebts;
+        _showAssets = showAssets;
         var currentYear = Calendar.YearOf(Today);
         Years = [currentYear.Previous(), currentYear, currentYear.Next()];
         SelectedYear = currentYear; // builds the grid
@@ -120,7 +123,8 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
         }
 
         var debtSections = DebtRows.Build(SelectedYear, _store.LoadDebtStates(), Today, Calendar, ShowAll);
-        if (!debtSections.IsEmpty || loanSections.Movements.Count > 0)
+        var assetRows = AssetRows.Build(SelectedYear, _store.LoadAssetStates(), Calendar);
+        if (!debtSections.IsEmpty || loanSections.Movements.Count > 0 || assetRows.Count > 0)
         {
             Rows.Add(new NoteSectionRowViewModel(Strings.Section_Movements, Strings.Section_NotInTotals));
             AddDebtGroup(Strings.Section_PersonalDebtPayments, debtSections.Debts, months);
@@ -131,6 +135,15 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
                 foreach (var row in loanSections.Movements)
                 {
                     Rows.Add(LineRowViewModel.ForLoanMovement(row, months, this));
+                }
+            }
+
+            if (assetRows.Count > 0)
+            {
+                Rows.Add(new SubheadingRowViewModel(Strings.Section_AssetMovements));
+                foreach (var row in assetRows)
+                {
+                    Rows.Add(LineRowViewModel.ForAssetMovement(row, months, this));
                 }
             }
         }
@@ -274,6 +287,13 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
     {
         Details = null;
         _showDebts?.Invoke();
+    }
+
+    /// <summary>Leaves for the Assets screen (closing any open cell dialog).</summary>
+    internal void ShowAssets()
+    {
+        Details = null;
+        _showAssets?.Invoke();
     }
 
     internal void CloseDetails()

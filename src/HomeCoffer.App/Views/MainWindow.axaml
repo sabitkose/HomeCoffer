@@ -11,6 +11,7 @@
   <Window.KeyBindings>
     <KeyBinding Gesture="Ctrl+D1" Command="{Binding ShowPaymentTrackingCommand}" />
     <KeyBinding Gesture="Ctrl+D2" Command="{Binding ShowDebtsCommand}" />
+    <KeyBinding Gesture="Ctrl+D3" Command="{Binding ShowAssetsCommand}" />
   </Window.KeyBindings>
   <Window.Styles>
     <Style Selector="Button.screen">
@@ -33,6 +34,8 @@
                 Command="{Binding ShowPaymentTrackingCommand}" ToolTip.Tip="Ctrl+1" />
         <Button Classes="screen" Classes.selected="{Binding IsDebtsSelected}" Content="{x:Static res:Strings.Nav_Debts}"
                 Command="{Binding ShowDebtsCommand}" ToolTip.Tip="Ctrl+2" />
+        <Button Classes="screen" Classes.selected="{Binding IsAssetsSelected}" Content="{x:Static res:Strings.Nav_Assets}"
+                Command="{Binding ShowAssetsCommand}" ToolTip.Tip="Ctrl+3" />
       </StackPanel>
     </Border>
     <ContentControl Content="{Binding Current}">
@@ -42,6 +45,9 @@
         </DataTemplate>
         <DataTemplate DataType="vm:DebtsViewModel">
           <views:DebtsView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:AssetsViewModel">
+          <views:AssetsView />
         </DataTemplate>
       </ContentControl.DataTemplates>
     </ContentControl>

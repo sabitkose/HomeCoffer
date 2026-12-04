@@ -308,4 +308,72 @@
   <data name="LoanEditor_DateBeforeStart" xml:space="preserve"><value>Tarih, kredinin başlangıcından önce olamaz.</value></data>
   <data name="LoanEditor_DateInFuture" xml:space="preserve"><value>Tarih ileri bir tarih olamaz.</value></data>
   <data name="LoanEditor_NextInPast" xml:space="preserve"><value>Sonraki taksit geçmiş bir tarihte olamaz.</value></data>
+  <data name="Section_AssetMovements" xml:space="preserve"><value>Varlık alım-satımları</value></data>
+  <data name="Row_OpenAsset" xml:space="preserve"><value>{0} varlığını Varlıklar ekranında aç</value></data>
+  <data name="Trade_Buy" xml:space="preserve"><value>Alış</value></data>
+  <data name="Trade_Sell" xml:space="preserve"><value>Satış</value></data>
+  <data name="AssetKind_Metal" xml:space="preserve"><value>Maden</value></data>
+  <data name="AssetKind_Currency" xml:space="preserve"><value>Döviz</value></data>
+  <data name="AssetKind_Investment" xml:space="preserve"><value>Yatırım</value></data>
+  <data name="AssetKind_Home" xml:space="preserve"><value>Ev</value></data>
+  <data name="AssetKind_Car" xml:space="preserve"><value>Araba</value></data>
+  <data name="AssetKind_Other" xml:space="preserve"><value>Diğer</value></data>
+  <data name="AssetGroup_Metals" xml:space="preserve"><value>MADENLER</value></data>
+  <data name="AssetGroup_Currency" xml:space="preserve"><value>DÖVİZ</value></data>
+  <data name="AssetGroup_Investments" xml:space="preserve"><value>YATIRIMLAR</value></data>
+  <data name="AssetGroup_HomeAndCar" xml:space="preserve"><value>EV VE ARABA</value></data>
+  <data name="AssetGroup_Other" xml:space="preserve"><value>DİĞER</value></data>
+  <data name="Asset_Grams" xml:space="preserve"><value>{0} g</value></data>
+  <data name="Asset_Units" xml:space="preserve"><value>{0} adet</value></data>
+  <data name="Nav_Assets" xml:space="preserve"><value>Varlıklar</value></data>
+  <data name="Assets_Title" xml:space="preserve"><value>Varlıklar</value></data>
+  <data name="Assets_None" xml:space="preserve"><value>Varlık yok.</value></data>
+  <data name="Assets_Total" xml:space="preserve"><value>Toplam: {0}</value></data>
+  <data name="Assets_Closed" xml:space="preserve"><value>Kapanan varlıklar ({0})</value></data>
+  <data name="Asset_Value" xml:space="preserve"><value>Değer: {0} ({1})</value></data>
+  <data name="Asset_NoValue" xml:space="preserve"><value>Değer girilmedi</value></data>
+  <data name="Asset_AverageCost" xml:space="preserve"><value>Ortalama maliyet: {0}</value></data>
+  <data name="Asset_Cost" xml:space="preserve"><value>Kalan maliyet: {0}</value></data>
+  <data name="Asset_Unrealized" xml:space="preserve"><value>Gerçekleşmemiş kâr/zarar: {0}</value></data>
+  <data name="Asset_Realized" xml:space="preserve"><value>Gerçekleşen kâr/zarar: {0}</value></data>
+  <data name="Asset_StartCost" xml:space="preserve"><value>Maliyet: {0} ({1})</value></data>
+  <data name="Asset_Closed" xml:space="preserve"><value>{0} tarihinde satıldı · gerçekleşen {1}</value></data>
+  <data name="Assets_Add" xml:space="preserve"><value>+ Varlık ekle</value></data>
+  <data name="Asset_EditLabel" xml:space="preserve"><value>{0} varlığını düzenle</value></data>
+  <data name="AssetEditor_TitleNew" xml:space="preserve"><value>Varlık ekle</value></data>
+  <data name="AssetEditor_TitleEdit" xml:space="preserve"><value>Varlığı düzenle</value></data>
+  <data name="AssetEditor_Name" xml:space="preserve"><value>Ad</value></data>
+  <data name="AssetEditor_Kind" xml:space="preserve"><value>Tür</value></data>
+  <data name="AssetEditor_HeldCurrency" xml:space="preserve"><value>Tutulan döviz</value></data>
+  <data name="AssetEditor_CostCurrency" xml:space="preserve"><value>Maliyet para birimi</value></data>
+  <data name="AssetEditor_Start" xml:space="preserve"><value>Uygulamadan önce elde olan (isteğe bağlı)</value></data>
+  <data name="AssetEditor_Quantity" xml:space="preserve"><value>Miktar</value></data>
+  <data name="AssetEditor_Value" xml:space="preserve"><value>Değer (maliyet)</value></data>
+  <data name="AssetEditor_Trades" xml:space="preserve"><value>Alışlar ve satışlar</value></data>
+  <data name="AssetEditor_Values" xml:space="preserve"><value>Değerler</value></data>
+  <data name="AssetEditor_EditRowLabel" xml:space="preserve"><value>{0} kaydını düzenle</value></data>
+  <data name="AssetEditor_Delete" xml:space="preserve"><value>Varlığı sil</value></data>
+  <data name="AssetEditor_DeleteConfirm" xml:space="preserve"><value>Bu varlık ve değerleri silinsin mi?</value></data>
+  <data name="AssetEditor_DeleteBlocked" xml:space="preserve"><value>Alışı veya satışı olan varlık silinemez.</value></data>
+  <data name="AssetEditor_NameRequired" xml:space="preserve"><value>Bir ad girin.</value></data>
+  <data name="AssetEditor_Locked" xml:space="preserve"><value>Alışı veya satışı olduğu için tür ve para birimleri değiştirilemez.</value></data>
+  <data name="Asset_QuantityPositive" xml:space="preserve"><value>Sıfırdan büyük bir miktar girin.</value></data>
+  <data name="Asset_InFuture" xml:space="preserve"><value>Tarih ileri bir gün olamaz.</value></data>
+  <data name="Asset_BeforeStart" xml:space="preserve"><value>Tarih varlığın başlangıcından önce.</value></data>
+  <data name="Asset_NoHoldings" xml:space="preserve"><value>Önce bir alış ya da başlangıç durumu girin.</value></data>
+  <data name="Asset_Oversold" xml:space="preserve"><value>O tarihte elde olandan fazla.</value></data>
+  <data name="Asset_AlreadyHeld" xml:space="preserve"><value>Bu varlık zaten elde.</value></data>
+  <data name="Asset_AfterClose" xml:space="preserve"><value>Varlık bu tarihten önce satılmış.</value></data>
+  <data name="Asset_AddPurchase" xml:space="preserve"><value>Alış ekle</value></data>
+  <data name="Asset_AddSale" xml:space="preserve"><value>Satış ekle</value></data>
+  <data name="Asset_UpdateValue" xml:space="preserve"><value>Değer güncelle</value></data>
+  <data name="TradeEditor_TitleBuy" xml:space="preserve"><value>Alış ekle: {0}</value></data>
+  <data name="TradeEditor_TitleSell" xml:space="preserve"><value>Satış ekle: {0}</value></data>
+  <data name="TradeEditor_TitleEditBuy" xml:space="preserve"><value>Alışı düzenle: {0}</value></data>
+  <data name="TradeEditor_TitleEditSell" xml:space="preserve"><value>Satışı düzenle: {0}</value></data>
+  <data name="TradeEditor_Held" xml:space="preserve"><value>Elde: {0}</value></data>
+  <data name="TradeEditor_Amount" xml:space="preserve"><value>Tutar ({0})</value></data>
+  <data name="TradeEditor_SellsAll" xml:space="preserve"><value>Satış varlığı kapatır.</value></data>
+  <data name="ValueEditor_Title" xml:space="preserve"><value>Değer güncelle: {0}</value></data>
+  <data name="ValueEditor_TitleEdit" xml:space="preserve"><value>Değeri düzenle: {0}</value></data>
 </root>

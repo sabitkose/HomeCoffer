@@ -3,6 +3,7 @@ using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
 using HomeCoffer.App.ViewModels;
 using HomeCoffer.Data;
+using HomeCoffer.Domain.Assets;
 using HomeCoffer.Domain.Cards;
 using HomeCoffer.Domain.Debts;
 using HomeCoffer.Domain.Monetary;
@@ -60,6 +61,46 @@ public sealed class ShellTests : EditorFixture
         shell.ShowDebtsCommand.Execute(null);
 
         Assert.Same(shell.PaymentTracking, shell.Current);
+    }
+
+    [Fact]
+    public void Ctrl_3_shows_the_assets_screen_refreshed()
+    {
+        var shell = new ShellViewModel(Store, Time);
+        Store.AddAsset(new Asset(AssetId.New(), "Gold", AssetKind.Metal, null, Try, new StartPosition(20, 60000, new DateOnly(2025, 6, 1))));
+
+        shell.ShowAssetsCommand.Execute(null);
+
+        Assert.Same(shell.Assets, shell.Current);
+        Assert.True(shell.IsAssetsSelected);
+        Assert.False(shell.IsDebtsSelected);
+        Assert.False(shell.IsPaymentTrackingSelected);
+        Assert.Single(shell.Assets.Groups);
+    }
+
+    [Fact]
+    public void Opening_an_asset_row_header_shows_assets()
+    {
+        var gold = new Asset(AssetId.New(), "Gold", AssetKind.Metal, null, Try, new StartPosition(20, 60000, new DateOnly(2025, 6, 1)));
+        Store.AddAsset(gold);
+        Store.AddTrade(new AssetTrade(Guid.NewGuid(), gold.Id, TradeKind.Buy, new DateOnly(2026, 3, 5), 1, new Money(3000, Try)));
+        var shell = new ShellViewModel(Store, Time);
+
+        shell.PaymentTracking.Rows.OfType<LineRowViewModel>().Single(r => r.Label == "Gold").EditCommand!.Execute(null);
+
+        Assert.Same(shell.Assets, shell.Current);
+    }
+
+    [Fact]
+    public void Switching_is_ignored_while_an_asset_dialog_is_open()
+    {
+        var shell = new ShellViewModel(Store, Time);
+        shell.ShowAssetsCommand.Execute(null);
+        shell.Assets.AddAssetCommand.Execute(null);
+
+        shell.ShowPaymentTrackingCommand.Execute(null);
+
+        Assert.Same(shell.Assets, shell.Current);
     }
 
     [Fact]
