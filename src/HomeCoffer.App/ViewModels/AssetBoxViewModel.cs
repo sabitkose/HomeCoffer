@@ -1,3 +1,4 @@
+using CommunityToolkit.Mvvm.Input;
 using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
 using HomeCoffer.Domain.Assets;
@@ -35,6 +36,8 @@ public sealed class AssetBoxViewModel
             ? DisplayText.Format(Strings.Asset_StartCost, DisplayText.AmountWithCurrency(new Money(start.Value, asset.CostCurrency)),
                 DisplayText.Date(start.Date))
             : null;
+        EditCommand = new RelayCommand(() => screen.EditAsset(asset.Id));
+        EditLabel = DisplayText.Format(Strings.Asset_EditLabel, asset.Name);
     }
 
     public AssetId Id { get; }
@@ -60,6 +63,10 @@ public sealed class AssetBoxViewModel
 
     /// <summary>"Cost: 60,000 TRY (01.06.2025)" when the account has a start position.</summary>
     public string? StartText { get; }
+
+    public IRelayCommand EditCommand { get; }
+
+    public string EditLabel { get; }
 }
 
 /// <summary>One sold-off account in the collapsed "Closed assets" list.</summary>
@@ -74,6 +81,9 @@ public sealed class ClosedAssetRowViewModel
         Id = state.Asset.Id;
         Name = state.Asset.Name;
         Text = DisplayText.Format(Strings.Asset_Closed, DisplayText.Date(closedOn), AssetText.WithSign(position.Realized));
+        var id = state.Asset.Id;
+        EditCommand = new RelayCommand(() => screen.EditAsset(id));
+        EditLabel = DisplayText.Format(Strings.Asset_EditLabel, state.Asset.Name);
     }
 
     public AssetId Id { get; }
@@ -82,4 +92,8 @@ public sealed class ClosedAssetRowViewModel
 
     /// <summary>"Sold off on 10.05.2026 · realized +17,500 TRY".</summary>
     public string Text { get; }
+
+    public IRelayCommand EditCommand { get; }
+
+    public string EditLabel { get; }
 }

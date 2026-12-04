@@ -92,6 +92,18 @@ public sealed class ShellTests : EditorFixture
     }
 
     [Fact]
+    public void Switching_is_ignored_while_an_asset_dialog_is_open()
+    {
+        var shell = new ShellViewModel(Store, Time);
+        shell.ShowAssetsCommand.Execute(null);
+        shell.Assets.AddAssetCommand.Execute(null);
+
+        shell.ShowPaymentTrackingCommand.Execute(null);
+
+        Assert.Same(shell.Assets, shell.Current);
+    }
+
+    [Fact]
     public void Demo_data_includes_a_card_with_payments()
     {
         using var database = BudgetDatabase.OpenInMemory();

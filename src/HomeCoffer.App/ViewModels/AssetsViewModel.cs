@@ -57,6 +57,11 @@ public sealed partial class AssetsViewModel : ObservableObject
     [RelayCommand]
     private void ToggleClosedAssets() => ShowsClosedAssets = !ShowsClosedAssets;
 
+    [RelayCommand]
+    private void AddAsset() => Dialog = AssetEditorViewModel.ForNew(_store, this);
+
+    internal void EditAsset(AssetId asset) => Dialog = AssetEditorViewModel.ForExisting(_store, this, asset);
+
     /// <summary>Closes the dialog; after a change, redraws the screen.</summary>
     internal void CloseDialog(bool changed = false)
     {

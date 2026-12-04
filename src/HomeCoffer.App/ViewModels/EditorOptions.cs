@@ -1,3 +1,4 @@
+using HomeCoffer.Domain.Assets;
 using HomeCoffer.Domain.Loans;
 using HomeCoffer.Domain.Scheduling;
 using HomeCoffer.Domain.Tracking;
@@ -51,6 +52,11 @@ public sealed record PrepaymentModeOption(PrepaymentMode Mode, string Label)
 
 /// <summary>A planned instalment a plan change can start from.</summary>
 public sealed record InstalmentOption(DateOnly Date, string Label)
+{
+    public override string ToString() => Label;
+}
+
+public sealed record AssetKindOption(AssetKind Kind, string Label)
 {
     public override string ToString() => Label;
 }
