@@ -95,6 +95,11 @@ public sealed partial class AssetsViewModel : ObservableObject
     [RelayCommand]
     private void AddAsset() => Dialog = AssetEditorViewModel.ForNew(_store, this);
 
+    [RelayCommand]
+    private void NewSnapshot() => Dialog = SnapshotEditorViewModel.ForNew(_store, this);
+
+    internal void EditSnapshot(SnapshotId snapshot) => Dialog = SnapshotEditorViewModel.ForExisting(_store, this, snapshot);
+
     internal void EditAsset(AssetId asset) => Dialog = AssetEditorViewModel.ForExisting(_store, this, asset);
 
     internal void AddPurchase(AssetId asset) => Dialog = TradeEditorViewModel.ForNew(_store, this, asset, TradeKind.Buy);

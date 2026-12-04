@@ -422,4 +422,15 @@
   <data name="Snapshot_Negative" xml:space="preserve"><value>Only a bank balance can be negative.</value></data>
   <data name="Snapshot_RateRequired" xml:space="preserve"><value>Rate required</value></data>
   <data name="Snapshot_Changed" xml:space="preserve"><value>The accounts changed meanwhile. Close the dialog and try again.</value></data>
+  <data name="Snapshots_New" xml:space="preserve"><value>+ New snapshot</value></data>
+  <data name="Snapshots_First" xml:space="preserve"><value>Take the first snapshot</value></data>
+  <data name="SnapshotEditor_TitleNew" xml:space="preserve"><value>New snapshot</value></data>
+  <data name="SnapshotEditor_TitleEdit" xml:space="preserve"><value>Edit snapshot</value></data>
+  <data name="SnapshotEditor_RateLabel" xml:space="preserve"><value>1 {0} =</value></data>
+  <data name="SnapshotEditor_Preview" xml:space="preserve"><value>Net worth: {0}</value></data>
+  <data name="SnapshotEditor_BackToComputed" xml:space="preserve"><value>↺ Back to computed</value></data>
+  <data name="SnapshotEditor_Corrected" xml:space="preserve"><value>corrected by hand</value></data>
+  <data name="SnapshotEditor_Warning" xml:space="preserve"><value>Purchases and sales say {0}, this snapshot says {1}</value></data>
+  <data name="SnapshotEditor_NoLines" xml:space="preserve"><value>None</value></data>
+  <data name="Unit_Grams" xml:space="preserve"><value>g</value></data>
 </root>

@@ -93,6 +93,9 @@ public sealed partial class SnapshotRowViewModel : ObservableObject
     private void CancelDelete() => ConfirmingDelete = false;
 
     [RelayCommand]
+    private void Edit() => _screen.EditSnapshot(Id);
+
+    [RelayCommand]
     private void ConfirmDelete() => _screen.DeleteSnapshot(Id);
 
     private static string[] Lines(Snapshot snapshot, DebtSide side) => snapshot.Lines.Where(l => l.Side == side)

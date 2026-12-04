@@ -422,4 +422,15 @@
   <data name="Snapshot_Negative" xml:space="preserve"><value>Yalnızca banka bakiyesi eksi olabilir.</value></data>
   <data name="Snapshot_RateRequired" xml:space="preserve"><value>Kur gerekli</value></data>
   <data name="Snapshot_Changed" xml:space="preserve"><value>Hesaplar bu arada değişti. Pencereyi kapatıp yeniden deneyin.</value></data>
+  <data name="Snapshots_New" xml:space="preserve"><value>+ Yeni sayım</value></data>
+  <data name="Snapshots_First" xml:space="preserve"><value>İlk sayımı yap</value></data>
+  <data name="SnapshotEditor_TitleNew" xml:space="preserve"><value>Yeni sayım</value></data>
+  <data name="SnapshotEditor_TitleEdit" xml:space="preserve"><value>Sayımı düzenle</value></data>
+  <data name="SnapshotEditor_RateLabel" xml:space="preserve"><value>1 {0} =</value></data>
+  <data name="SnapshotEditor_Preview" xml:space="preserve"><value>Net varlık: {0}</value></data>
+  <data name="SnapshotEditor_BackToComputed" xml:space="preserve"><value>↺ Hesaplanana dön</value></data>
+  <data name="SnapshotEditor_Corrected" xml:space="preserve"><value>elle düzeltildi</value></data>
+  <data name="SnapshotEditor_Warning" xml:space="preserve"><value>Alım satımlara göre {0}, bu sayımda {1}</value></data>
+  <data name="SnapshotEditor_NoLines" xml:space="preserve"><value>Yok</value></data>
+  <data name="Unit_Grams" xml:space="preserve"><value>gr</value></data>
 </root>
