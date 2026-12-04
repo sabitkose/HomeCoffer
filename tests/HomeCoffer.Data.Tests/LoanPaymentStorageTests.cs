@@ -144,7 +144,7 @@ public sealed class LoanPaymentStorageTests : IDisposable
     {
         _store.AddEntry(_loan.Id, M(2026, 1), TL(25000), D(2026, 1, 10));
 
-        Assert.Throws<InvalidOperationException>(() => _store.UpdateLoan(_loan, _start));
+        Assert.Throws<LoanRefusedException>(() => _store.UpdateLoan(_loan, _start));
         Assert.Throws<InvalidOperationException>(() => _store.DeleteLoan(_loan.Id));
         Assert.Single(State.Records);
     }

@@ -34,6 +34,9 @@ public enum LoanProblem
 
     /// <summary>A later plan segment exists (a plan change or another prepayment); undo or delete it first.</summary>
     UndoLater,
+
+    /// <summary>The loan has history (an instalment, a payment, a plan change or a principal update): the start cannot change.</summary>
+    StartLocked,
 }
 
 public readonly record struct LoanDraftError(LoanField Field, LoanProblem Problem);
@@ -61,7 +64,7 @@ public sealed record LoanDraft
 
     public string? Note { get; init; }
 
-    /// <summary>The state-today fields are part of the dialog (a new loan, or one without history).</summary>
+    /// <summary>The state-today fields are part of the dialog (a new loan, or one whose start is not locked).</summary>
     public bool IncludesStart { get; init; } = true;
 
     public decimal? Principal { get; init; }
@@ -97,7 +100,7 @@ public sealed record LoanDraft
             OriginalAmount = loan.OriginalAmount?.Amount,
             TotalInstalments = loan.TotalInstalments,
             Note = loan.Note,
-            IncludesStart = !state.HasHistory,
+            IncludesStart = !state.IsStartLocked,
             Principal = principal.Amount.Amount,
             Amount = segment.Amount.Amount,
             Count = segment.Count,
@@ -205,9 +208,12 @@ public sealed record LoanDraft
         };
     }
 
-    /// <summary>The initial segment and the initial principal record (dated today).</summary>
+    /// <summary>
+    /// The initial segment and the initial principal record dated <paramref name="principalDate"/>: today for a new
+    /// loan, the stored record's date for a correction.
+    /// </summary>
     /// <exception cref="InvalidOperationException">The state-today fields are missing.</exception>
-    public LoanStart ToStart(LoanId id, DateOnly today)
+    public LoanStart ToStart(LoanId id, DateOnly principalDate)
     {
         if (Principal is not > 0 || Amount is not > 0 || Count is not >= 1 || NextDate is not { } next)
         {
@@ -216,7 +222,7 @@ public sealed record LoanDraft
 
         var segment = new PlanSegment(Guid.NewGuid(), id, Frequency, next, EffectiveDay, new Money(Amount.Value, Currency), Count.Value,
             SegmentSource.Initial);
-        var principal = new PrincipalRecord(Guid.NewGuid(), id, today, new Money(Principal.Value, Currency), PrincipalSource.Initial);
+        var principal = new PrincipalRecord(Guid.NewGuid(), id, principalDate, new Money(Principal.Value, Currency), PrincipalSource.Initial);
         return new LoanStart(segment, principal);
     }
 

@@ -84,6 +84,36 @@ public sealed class LoansScreenTests : EditorFixture
     }
 
     [Fact]
+    public void Correcting_the_start_keeps_the_date_of_the_initial_principal()
+    {
+        var loan = LoanSeed.AddLoan(Store);
+        var screen = NewScreen();
+
+        screen.EditLoan(loan.Id);
+        var editor = Editor(screen);
+        editor.PrincipalText = "275000";
+        editor.SaveCommand.Execute(null);
+
+        var principal = Assert.Single(Store.LoadLoanState(loan.Id).Principals);
+        Assert.Equal((new Money(275000, Try), new DateOnly(2026, 1, 1)), (principal.Amount, principal.Date));
+    }
+
+    [Fact]
+    public void A_principal_update_locks_the_start()
+    {
+        var loan = LoanSeed.AddLoan(Store);
+        Store.SetPrincipal(new PrincipalRecord(Guid.NewGuid(), loan.Id, new DateOnly(2026, 3, 1), new Money(250000, Try), PrincipalSource.Manual));
+        var screen = NewScreen();
+
+        screen.EditLoan(loan.Id);
+        var editor = Editor(screen);
+
+        Assert.False(editor.IncludesStart);
+        Assert.True(editor.ShowsStartLocked);
+        Assert.True(editor.IsCurrencyLocked);
+    }
+
+    [Fact]
     public void A_loan_with_history_locks_its_start_currency_and_delete()
     {
         var loan = LoanSeed.AddLoan(Store);

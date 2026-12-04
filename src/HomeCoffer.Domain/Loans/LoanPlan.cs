@@ -40,8 +40,17 @@ public sealed record LoanState
     /// <summary>A realized instalment, a payment or a plan change exists: the state-today fields can no longer change.</summary>
     public bool HasHistory => Records.Count > 0 || Payments.Count > 0 || Segments.Count > 1;
 
-    /// <summary>The currency can no longer change.</summary>
-    public bool IsCurrencyLocked => HasHistory || Principals.Count > 1;
+    /// <summary>
+    /// The state-today fields can no longer be corrected: there is history or a principal update (rewriting the initial
+    /// principal would otherwise hide the update or silently revert the current principal).
+    /// </summary>
+    public bool IsStartLocked => HasHistory || Principals.Count > 1;
+
+    /// <summary>The currency can no longer change (it locks with the start).</summary>
+    public bool IsCurrencyLocked => IsStartLocked;
+
+    /// <summary>The day the loan was added: the date of its initial principal record.</summary>
+    public DateOnly StartDate => Principals.First(p => p.Source == PrincipalSource.Initial).Date;
 
     public CellRecord? RecordOf(BudgetMonth month) => Records.GetValueOrDefault(month);
 

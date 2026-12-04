@@ -32,6 +32,7 @@ internal static class LoanMessages
         LoanProblem.Closed => Strings.LoanEditor_Closed,
         LoanProblem.NotChangeable => Strings.PlanChangeEditor_NotChangeable,
         LoanProblem.UndoLater => Strings.Loan_UndoLater,
+        LoanProblem.StartLocked => Strings.LoanEditor_StartLocked,
         _ => Strings.CardEditor_Positive,
     };
 
@@ -60,8 +61,9 @@ internal static class LoanMessages
 }
 
 /// <summary>
-/// Add or edit a loan. The state-today fields can be corrected while the loan has no history; editing lists the plan
-/// segments and principal records (the latest plan change and manual / instalment updates can be deleted).
+/// Add or edit a loan. The state-today fields can be corrected while the loan has no history and no principal update
+/// (the initial principal keeps its date); editing lists the plan segments and principal records (the latest plan
+/// change and manual / instalment updates can be deleted).
 /// </summary>
 public sealed partial class LoanEditorViewModel : ObservableObject
 {
@@ -130,7 +132,7 @@ public sealed partial class LoanEditorViewModel : ObservableObject
 
     public bool IsNew { get; }
 
-    /// <summary>The state-today fields can be edited (a new loan, or one without history).</summary>
+    /// <summary>The state-today fields can be edited (a new loan, or one without history or principal updates).</summary>
     public bool IncludesStart { get; }
 
     public bool ShowsStartLocked => !IncludesStart;
@@ -220,7 +222,8 @@ public sealed partial class LoanEditorViewModel : ObservableObject
             }
             else
             {
-                var start = draft.IncludesStart && draft.StartDiffersFrom(_store.LoadLoanState(id)) ? draft.ToStart(id, _screen.Today) : null;
+                var state = _store.LoadLoanState(id);
+                var start = draft.IncludesStart && draft.StartDiffersFrom(state) ? draft.ToStart(id, state.StartDate) : null;
                 _store.UpdateLoan(draft.ToLoan(id), start);
             }
 

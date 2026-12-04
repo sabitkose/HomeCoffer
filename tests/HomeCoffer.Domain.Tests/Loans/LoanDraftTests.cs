@@ -85,4 +85,14 @@ public sealed class LoanDraftTests
         Assert.True((draft with { Amount = 24000 }).StartDiffersFrom(state));
         Assert.True((draft with { Principal = 1 }).StartDiffersFrom(state));
     }
+
+    [Fact]
+    public void A_principal_update_locks_the_start()
+    {
+        var loan = NewLoan();
+        var state = State(loan, principals: [Principal(loan, D(2026, 1, 1), 280000), Principal(loan, D(2026, 2, 1), 260000, PrincipalSource.Manual)]);
+
+        Assert.False(LoanDraft.FromState(state).IncludesStart);
+        Assert.True(LoanDraft.FromState(State(loan)).IncludesStart);
+    }
 }

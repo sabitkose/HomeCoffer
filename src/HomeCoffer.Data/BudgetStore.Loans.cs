@@ -85,7 +85,10 @@ public sealed partial class BudgetStore
     /// </summary>
     /// <exception cref="KeyNotFoundException">No loan has this id.</exception>
     /// <exception cref="ArgumentException">The currency changes without a new start, or the start does not fit the loan.</exception>
-    /// <exception cref="InvalidOperationException">A start is given after an instalment, payment or plan change; or the currency is locked.</exception>
+    /// <exception cref="LoanRefusedException">
+    /// A start is given after an instalment, payment, plan change or principal update.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">The currency is locked.</exception>
     public void UpdateLoan(Loan loan, LoanStart? start = null)
     {
         ArgumentNullException.ThrowIfNull(loan);
@@ -93,9 +96,10 @@ public sealed partial class BudgetStore
         if (start is not null)
         {
             CheckStart(loan, start);
-            if (state.HasHistory)
+            if (state.IsStartLocked)
             {
-                throw new InvalidOperationException($"'{state.Loan.Name}' has instalments, payments or plan changes; its start cannot change.");
+                throw new LoanRefusedException(LoanProblem.StartLocked,
+                    $"'{state.Loan.Name}' has instalments, payments, plan changes or principal updates; its start cannot change.");
             }
         }
 

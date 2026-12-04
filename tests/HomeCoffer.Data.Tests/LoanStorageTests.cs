@@ -76,6 +76,23 @@ public sealed class LoanStorageTests : IDisposable
     }
 
     [Fact]
+    public void A_principal_update_locks_the_start()
+    {
+        var (loan, start) = NewLoan();
+        _store.AddLoan(loan, start);
+        _store.SetPrincipal(new PrincipalRecord(Guid.NewGuid(), loan.Id, D(2026, 3, 1), TL(250000), PrincipalSource.Manual));
+        var corrected = new LoanStart(start.Segment with { Id = Guid.NewGuid(), Count = 10 },
+            start.Principal with { Id = Guid.NewGuid() });
+
+        var refusal = Assert.Throws<LoanRefusedException>(() => _store.UpdateLoan(loan, corrected));
+
+        Assert.Equal(LoanProblem.StartLocked, refusal.Problem);
+        var state = _store.LoadLoanState(loan.Id);
+        Assert.Equal(TL(250000), state.LatestPrincipal.Amount);
+        Assert.Equal(12, Assert.Single(state.Segments).Count);
+    }
+
+    [Fact]
     public void An_unchanged_loan_writes_nothing()
     {
         var (loan, start) = NewLoan();
