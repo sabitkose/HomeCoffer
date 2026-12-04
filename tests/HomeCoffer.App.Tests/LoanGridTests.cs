@@ -79,6 +79,21 @@ public sealed class LoanGridTests : EditorFixture
     }
 
     [Fact]
+    public void A_principal_dated_in_the_future_writes_nothing()
+    {
+        Screen.OpenLoanDetails(_loan.Id, July);
+        var details = (LoanCellDetailsViewModel)Screen.Details!;
+
+        details.EntryDate = new DateTime(2026, 7, 10);
+        details.PrincipalInput = "270000";
+        details.RealizeAsPlannedCommand.Execute(null);
+
+        Assert.Equal(Strings.LoanEditor_DateInFuture, details.Error);
+        Assert.Null(Store.RecordOf(_loan.Id, July));
+        Assert.Single(Store.LoadLoanState(_loan.Id).Principals);
+    }
+
+    [Fact]
     public void Space_pays_the_planned_instalment_today()
     {
         Row("Home loan").Cells[6].QuickRealizeCommand!.Execute(null);
@@ -91,7 +106,7 @@ public sealed class LoanGridTests : EditorFixture
     {
         var state = Store.LoadLoanState(_loan.Id);
         var prepayment = (PrepaymentDraft.For(state, new DateOnly(2026, 3, 15), Store.Calendar) with { Amount = 50000, Principal = 230000 })
-            .ToPrepayment(state, Store.Calendar);
+            .ToPrepayment(state, new DateOnly(2026, 6, 10), Store.Calendar);
         Store.Prepay(prepayment);
         Screen.Rebuild();
         var rows = Screen.Rows.ToList();
@@ -118,7 +133,7 @@ public sealed class LoanGridTests : EditorFixture
     {
         var state = Store.LoadLoanState(_loan.Id);
         var prepayment = (PrepaymentDraft.For(state, new DateOnly(2026, 3, 15), Store.Calendar) with { Amount = 50000, Principal = 230000 })
-            .ToPrepayment(state, Store.Calendar);
+            .ToPrepayment(state, new DateOnly(2026, 6, 10), Store.Calendar);
         Store.Prepay(prepayment);
         Store.ChangeInstalment(new PlanSegment(Guid.NewGuid(), _loan.Id, LoanFrequency.Monthly, new DateOnly(2026, 8, 10), 10,
             new Money(20000, Try), 3, SegmentSource.Change));

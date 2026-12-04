@@ -23,8 +23,8 @@ public sealed class PaymentDraftTests
         var state = State(loan);
         var draft = PrepaymentDraft.For(state, D(2026, 3, 15), Calendar) with { Amount = 50000, Count = 7, Principal = 230000 };
 
-        Assert.Empty(draft.Validate(state, Calendar));
-        var prepayment = draft.ToPrepayment(state, Calendar);
+        Assert.Empty(draft.Validate(state, D(2026, 6, 10), Calendar));
+        var prepayment = draft.ToPrepayment(state, D(2026, 6, 10), Calendar);
 
         Assert.Equal((LoanPaymentKind.Prepayment, D(2026, 3, 15), TL(50000)), (prepayment.Payment.Kind, prepayment.Payment.Date, prepayment.Payment.Amount));
         Assert.Equal((PrincipalSource.Prepayment, TL(230000), prepayment.Payment.Id),
@@ -42,7 +42,7 @@ public sealed class PaymentDraftTests
         var draft = PrepaymentDraft.For(state, D(2026, 3, 5), Calendar);
 
         Assert.Equal(9, draft.Count); // April–December
-        var segment = (draft with { Amount = 50000, Principal = 205000 }).ToPrepayment(state, Calendar).Segment!;
+        var segment = (draft with { Amount = 50000, Principal = 205000 }).ToPrepayment(state, D(2026, 6, 10), Calendar).Segment!;
 
         Assert.Equal((D(2026, 4, 10), 9), (segment.Start, segment.Count));
     }
@@ -56,7 +56,7 @@ public sealed class PaymentDraftTests
             Amount = 50000, Mode = PrepaymentMode.LowerInstalment, NewAmount = 20000, Principal = 230000,
         };
 
-        var segment = draft.ToPrepayment(state, Calendar).Segment!;
+        var segment = draft.ToPrepayment(state, D(2026, 6, 10), Calendar).Segment!;
 
         Assert.Equal((TL(20000), 9), (segment.Amount, segment.Count));
     }
@@ -67,7 +67,7 @@ public sealed class PaymentDraftTests
         var state = State(NewLoan());
 
         Assert.Contains(new LoanDraftError(LoanField.Amount, LoanProblem.PaysOff),
-            (PrepaymentDraft.For(state, D(2026, 3, 15), Calendar) with { Amount = 280000, Principal = 0 }).Validate(state, Calendar));
+            (PrepaymentDraft.For(state, D(2026, 3, 15), Calendar) with { Amount = 280000, Principal = 0 }).Validate(state, D(2026, 6, 10), Calendar));
     }
 
     [Fact]
@@ -76,9 +76,21 @@ public sealed class PaymentDraftTests
         var loan = NewLoan();
         var state = State(loan, [Segment(loan, D(2026, 1, 10)), Segment(loan, D(2026, 8, 10), amount: 20000, count: 5, source: SegmentSource.Change)]);
 
-        var errors = (PrepaymentDraft.For(state, D(2026, 3, 15), Calendar) with { Amount = 1000, Principal = 200000 }).Validate(state, Calendar);
+        var errors = (PrepaymentDraft.For(state, D(2026, 3, 15), Calendar) with { Amount = 1000, Principal = 200000 }).Validate(state, D(2026, 6, 10), Calendar);
 
         Assert.Contains(new LoanDraftError(LoanField.Date, LoanProblem.ChangeLater), errors);
+    }
+
+    [Fact]
+    public void A_prepayment_is_dated_from_the_loan_start_to_today()
+    {
+        var state = State(NewLoan()); // the initial principal is dated 1 January 2026
+        PrepaymentDraft On(DateOnly date) => PrepaymentDraft.For(state, date, Calendar) with { Amount = 1000, Principal = 279000 };
+
+        Assert.Contains(new LoanDraftError(LoanField.Date, LoanProblem.InFuture), On(D(2026, 6, 11)).Validate(state, D(2026, 6, 10), Calendar));
+        Assert.Contains(new LoanDraftError(LoanField.Date, LoanProblem.BeforeStart), On(D(2025, 12, 31)).Validate(state, D(2026, 6, 10), Calendar));
+        Assert.Empty(On(D(2026, 1, 1)).Validate(state, D(2026, 6, 10), Calendar));
+        Assert.Empty(On(D(2026, 6, 10)).Validate(state, D(2026, 6, 10), Calendar));
     }
 
     [Fact]
@@ -87,8 +99,8 @@ public sealed class PaymentDraftTests
         var state = State(NewLoan());
         var draft = PrepaymentDraft.For(state, D(2026, 3, 15), Calendar);
 
-        var errors = (draft with { Amount = 0, Count = 0, Principal = -1 }).Validate(state, Calendar);
-        var lower = (draft with { Amount = 1, Principal = 1, Mode = PrepaymentMode.LowerInstalment, NewAmount = null }).Validate(state, Calendar);
+        var errors = (draft with { Amount = 0, Count = 0, Principal = -1 }).Validate(state, D(2026, 6, 10), Calendar);
+        var lower = (draft with { Amount = 1, Principal = 1, Mode = PrepaymentMode.LowerInstalment, NewAmount = null }).Validate(state, D(2026, 6, 10), Calendar);
 
         Assert.Contains(new LoanDraftError(LoanField.Amount, LoanProblem.MustBePositive), errors);
         Assert.Contains(new LoanDraftError(LoanField.Count, LoanProblem.MustBePositive), errors);
@@ -103,7 +115,7 @@ public sealed class PaymentDraftTests
         var state = State(loan, payments: [new LoanPayment(Guid.NewGuid(), loan.Id, LoanPaymentKind.Payoff, D(2026, 2, 1), TL(280000))]);
 
         Assert.Contains(new LoanDraftError(LoanField.Loan, LoanProblem.Closed),
-            (PrepaymentDraft.For(state, D(2026, 3, 1), Calendar) with { Amount = 1, Principal = 1 }).Validate(state, Calendar));
+            (PrepaymentDraft.For(state, D(2026, 3, 1), Calendar) with { Amount = 1, Principal = 1 }).Validate(state, D(2026, 6, 10), Calendar));
         Assert.Contains(new LoanDraftError(LoanField.Loan, LoanProblem.Closed),
             new PlanChangeDraft { From = D(2026, 7, 10), Amount = 1 }.Validate(state, D(2026, 6, 10), Calendar));
     }

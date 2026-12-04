@@ -132,12 +132,16 @@ public sealed partial class LoanCellDetailsViewModel : ObservableObject
     [RelayCommand]
     private void OpenDebts() => _screen.ShowDebts();
 
-    /// <summary>The optional principal: blank, or zero or more. Shows the error and returns false otherwise.</summary>
+    /// <summary>
+    /// The optional principal: blank, or zero or more, with an entry date the loan's principal records accept. Shows the
+    /// error and returns false otherwise, so nothing is written.
+    /// </summary>
     private bool TryReadPrincipal(out decimal? principal)
     {
         principal = InputNumber.ParseDecimal(PrincipalInput, out var invalid);
         Error = invalid ? InputNumber.ErrorFor(PrincipalInput, Strings.CardEditor_NotANumber)
             : principal < 0 ? Strings.CardEditor_NotNegative
+            : principal is not null ? LoanMessages.DateError(_store.LoadLoanState(_loan.Id), Date, _screen.Today)
             : null;
         return Error is null;
     }

@@ -60,7 +60,7 @@ public sealed class LoanPaymentStorageTests : IDisposable
     public void A_prepayment_stores_its_payment_principal_and_segment_and_undo_removes_them()
     {
         var prepayment = (PrepaymentDraft.For(State, D(2026, 3, 15), _store.Calendar) with { Amount = 50000, Count = 7, Principal = 230000 })
-            .ToPrepayment(State, _store.Calendar);
+            .ToPrepayment(State, D(2026, 6, 10), _store.Calendar);
 
         _store.Prepay(prepayment);
         var after = State;
@@ -79,7 +79,7 @@ public sealed class LoanPaymentStorageTests : IDisposable
     public void A_prepayment_with_a_later_plan_segment_cannot_be_undone_until_that_segment_goes()
     {
         var prepayment = (PrepaymentDraft.For(State, D(2026, 3, 15), _store.Calendar) with { Amount = 50000, Count = 7, Principal = 230000 })
-            .ToPrepayment(State, _store.Calendar);
+            .ToPrepayment(State, D(2026, 6, 10), _store.Calendar);
         _store.Prepay(prepayment);
         var change = new PlanSegment(Guid.NewGuid(), _loan.Id, LoanFrequency.Monthly, D(2026, 8, 10), 10, TL(20000), 3, SegmentSource.Change);
         _store.ChangeInstalment(change);
@@ -106,6 +106,30 @@ public sealed class LoanPaymentStorageTests : IDisposable
         Assert.Throws<InvalidOperationException>(() => _store.Prepay(new Prepayment(payment, principal, null)));
         Assert.Throws<InvalidOperationException>(() => _store.Prepay(new Prepayment(payment with { Amount = TL(1000) }, principal, early)));
         Assert.Empty(State.Payments);
+    }
+
+    [Fact]
+    public void Principal_prepayment_and_payoff_dates_run_from_the_loan_start_to_today()
+    {
+        var future = D(2026, 6, 11);
+        var early = D(2025, 12, 31);
+        var payment = new LoanPayment(Guid.NewGuid(), _loan.Id, LoanPaymentKind.Prepayment, future, TL(1000));
+        var principal = new PrincipalRecord(Guid.NewGuid(), _loan.Id, future, TL(279000), PrincipalSource.Prepayment) { Payment = payment.Id };
+
+        LoanProblem Refused(Action write) => Assert.Throws<LoanRefusedException>(write).Problem;
+
+        Assert.Equal(LoanProblem.InFuture,
+            Refused(() => _store.SetPrincipal(new PrincipalRecord(Guid.NewGuid(), _loan.Id, future, TL(250000), PrincipalSource.Manual))));
+        Assert.Equal(LoanProblem.BeforeStart,
+            Refused(() => _store.SetPrincipal(new PrincipalRecord(Guid.NewGuid(), _loan.Id, early, TL(250000), PrincipalSource.Instalment))));
+        Assert.Equal(LoanProblem.InFuture, Refused(() => _store.Prepay(new Prepayment(payment, principal, null))));
+        Assert.Equal(LoanProblem.BeforeStart,
+            Refused(() => _store.Prepay(new Prepayment(payment with { Date = early }, principal with { Date = early }, null))));
+        Assert.Equal(LoanProblem.InFuture,
+            Refused(() => _store.PayOff(new LoanPayment(Guid.NewGuid(), _loan.Id, LoanPaymentKind.Payoff, future, TL(280000)))));
+        Assert.Equal(LoanProblem.BeforeStart,
+            Refused(() => _store.PayOff(new LoanPayment(Guid.NewGuid(), _loan.Id, LoanPaymentKind.Payoff, early, TL(280000)))));
+        Assert.Equal(["LoanAdded"], Kinds);
     }
 
     [Fact]

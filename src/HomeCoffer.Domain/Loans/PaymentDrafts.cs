@@ -48,7 +48,7 @@ public sealed record PrepaymentDraft
         };
     }
 
-    public IReadOnlyList<LoanDraftError> Validate(LoanState state, PeriodCalendar calendar)
+    public IReadOnlyList<LoanDraftError> Validate(LoanState state, DateOnly today, PeriodCalendar calendar)
     {
         ArgumentNullException.ThrowIfNull(state);
         var errors = new List<LoanDraftError>();
@@ -73,7 +73,11 @@ public sealed record PrepaymentDraft
             Add(LoanField.Amount, LoanProblem.PaysOff);
         }
 
-        if (LoanPlan.FirstUnpaidAfter(state, instalments, Date) is { } next && next.Date < state.Segments[^1].Start)
+        if (LoanPlan.DateProblem(state, Date, today) is { } dateProblem)
+        {
+            Add(LoanField.Date, dateProblem);
+        }
+        else if (LoanPlan.FirstUnpaidAfter(state, instalments, Date) is { } next && next.Date < state.Segments[^1].Start)
         {
             Add(LoanField.Date, LoanProblem.ChangeLater);
         }
@@ -111,9 +115,9 @@ public sealed record PrepaymentDraft
     }
 
     /// <exception cref="InvalidOperationException">The draft has errors.</exception>
-    public Prepayment ToPrepayment(LoanState state, PeriodCalendar calendar)
+    public Prepayment ToPrepayment(LoanState state, DateOnly today, PeriodCalendar calendar)
     {
-        if (Validate(state, calendar).Count > 0)
+        if (Validate(state, today, calendar).Count > 0)
         {
             throw new InvalidOperationException("The prepayment draft has errors.");
         }

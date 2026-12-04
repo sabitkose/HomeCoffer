@@ -170,14 +170,18 @@ public sealed partial class BudgetStore
 
     /// <exception cref="ArgumentException">Not a manual or instalment record, or not in the loan's currency.</exception>
     /// <exception cref="KeyNotFoundException">No loan has this id.</exception>
+    /// <exception cref="LoanRefusedException">The record is dated before the loan's start or after today.</exception>
     public void SetPrincipal(PrincipalRecord record)
     {
         ArgumentNullException.ThrowIfNull(record);
-        var loan = LoadLoan(record.Loan);
+        var state = LoadLoanState(record.Loan);
+        var loan = state.Loan;
         if (!record.IsDeletable || record.Payment is not null || record.Amount.Currency != loan.Currency)
         {
             throw new ArgumentException($"A principal update of '{loan.Name}' is a manual or instalment record in {loan.Currency}.", nameof(record));
         }
+
+        CheckLoanDate(state, record.Date);
 
         Write("LoanPrincipalSet", Payload.Write(w => WritePrincipal(w, record)), transaction => InsertPrincipal(transaction, record));
     }
@@ -256,7 +260,8 @@ public sealed partial class BudgetStore
 
     /// <exception cref="ArgumentException">The parts do not belong together, or are not in the loan's currency.</exception>
     /// <exception cref="InvalidOperationException">
-    /// The loan is closed, the amount pays it off, or the new segment starts before the latest one.
+    /// The loan is closed, the payment is dated before the loan's start or after today, the amount pays it off, or the
+    /// new segment starts before the latest one.
     /// </exception>
     public void Prepay(Prepayment prepayment)
     {
@@ -277,6 +282,8 @@ public sealed partial class BudgetStore
             throw new InvalidOperationException($"'{state.Loan.Name}' is closed.");
         }
 
+        CheckLoanDate(state, payment.Date);
+        CheckLoanDate(state, principal.Date);
         if (payment.Amount >= state.LatestPrincipal.Amount)
         {
             throw new InvalidOperationException("This amount pays off the loan; use Pay off the loan.");
@@ -300,7 +307,7 @@ public sealed partial class BudgetStore
 
     /// <summary>Records an early payoff with a zero principal record; the plan stops after its date.</summary>
     /// <exception cref="ArgumentException">Not a payoff, or not in the loan's currency.</exception>
-    /// <exception cref="InvalidOperationException">The loan is already closed.</exception>
+    /// <exception cref="InvalidOperationException">The loan is already closed, or the payment is dated before its start or after today.</exception>
     public void PayOff(LoanPayment payment)
     {
         ArgumentNullException.ThrowIfNull(payment);
@@ -315,6 +322,7 @@ public sealed partial class BudgetStore
             throw new InvalidOperationException($"'{state.Loan.Name}' is closed.");
         }
 
+        CheckLoanDate(state, payment.Date);
         var principal = new PrincipalRecord(Guid.NewGuid(), payment.Loan, payment.Date, Money.Zero(state.Loan.Currency), PrincipalSource.Payoff)
         {
             Payment = payment.Id,
@@ -350,6 +358,17 @@ public sealed partial class BudgetStore
             Add(command, "$id", Codec.Id(paymentId));
             command.ExecuteNonQuery();
         });
+    }
+
+    /// <exception cref="LoanRefusedException">The date is before the loan's start or after today.</exception>
+    private void CheckLoanDate(LoanState state, DateOnly date)
+    {
+        if (LoanPlan.DateProblem(state, date, Today) is { } problem)
+        {
+            throw new LoanRefusedException(problem, problem == LoanProblem.BeforeStart
+                ? $"The date is before the start of '{state.Loan.Name}'."
+                : "The date is in the future.");
+        }
     }
 
     /// <summary>The current plan of a month of the loan, as the first instalment entry freezes it.</summary>

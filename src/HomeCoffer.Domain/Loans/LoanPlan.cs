@@ -184,6 +184,18 @@ public static class LoanPlan
     }
 
     /// <summary>
+    /// Why a principal update, prepayment or payoff cannot be dated <paramref name="date"/>: before the loan's start
+    /// (<see cref="LoanState.StartDate"/>) or after today; null when it can.
+    /// </summary>
+    public static LoanProblem? DateProblem(LoanState state, DateOnly date, DateOnly today)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        return date < state.StartDate ? LoanProblem.BeforeStart
+            : date > today ? LoanProblem.InFuture
+            : null;
+    }
+
+    /// <summary>
     /// The first instalment dated after <paramref name="date"/> whose month is not realized: where a prepayment's segment
     /// starts (an instalment already paid keeps the plan it was paid under).
     /// </summary>

@@ -37,6 +37,12 @@ public enum LoanProblem
 
     /// <summary>The loan has history (an instalment, a payment, a plan change or a principal update): the start cannot change.</summary>
     StartLocked,
+
+    /// <summary>A principal update, prepayment or payoff dated before the loan's start (its initial principal record).</summary>
+    BeforeStart,
+
+    /// <summary>A principal update, prepayment or payoff dated after today.</summary>
+    InFuture,
 }
 
 public readonly record struct LoanDraftError(LoanField Field, LoanProblem Problem);

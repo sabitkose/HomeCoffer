@@ -740,6 +740,7 @@
                 <StackPanel Spacing="4">
                   <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Modal_Date}" />
                   <CalendarDatePicker SelectedDate="{Binding Date}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.Modal_Date}" />
+                  <TextBlock Classes="fieldError" Text="{Binding DateError}" IsVisible="{Binding DateError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </StackPanel>
                 <TextBlock Classes="fieldError" Text="{Binding SaveError}" IsVisible="{Binding SaveError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
@@ -865,6 +866,7 @@
                 <StackPanel Spacing="4">
                   <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Modal_Date}" />
                   <CalendarDatePicker SelectedDate="{Binding Date}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.Modal_Date}" />
+                  <TextBlock Classes="fieldError" Text="{Binding DateError}" IsVisible="{Binding DateError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </StackPanel>
                 <TextBlock Classes="caption" Text="{x:Static res:Strings.PayoffEditor_Hint}" TextWrapping="Wrap" />
                 <TextBlock Classes="fieldError" Text="{Binding SaveError}" IsVisible="{Binding SaveError, Converter={x:Static ObjectConverters.IsNotNull}}" />

@@ -33,8 +33,14 @@ internal static class LoanMessages
         LoanProblem.NotChangeable => Strings.PlanChangeEditor_NotChangeable,
         LoanProblem.UndoLater => Strings.Loan_UndoLater,
         LoanProblem.StartLocked => Strings.LoanEditor_StartLocked,
+        LoanProblem.BeforeStart => Strings.LoanEditor_DateBeforeStart,
+        LoanProblem.InFuture => Strings.LoanEditor_DateInFuture,
         _ => Strings.CardEditor_Positive,
     };
+
+    /// <summary>The message for a principal update, prepayment or payoff dated <paramref name="date"/>; null when the date is fine.</summary>
+    public static string? DateError(LoanState state, DateOnly date, DateOnly today) =>
+        LoanPlan.DateProblem(state, date, today) is { } problem ? For(new LoanDraftError(LoanField.Date, problem)) : null;
 
     /// <summary>The reason the store gave for refusing a loan write.</summary>
     public static string For(LoanRefusedException refusal)

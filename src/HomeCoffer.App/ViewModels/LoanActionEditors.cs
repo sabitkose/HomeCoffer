@@ -10,11 +10,15 @@ using HomeCoffer.Domain.Monetary;
 
 namespace HomeCoffer.App.ViewModels;
 
-/// <summary>Update principal: amount (zero or more) and date (today suggested); adds a manual principal record.</summary>
+/// <summary>
+/// Update principal: amount (zero or more) and date (today suggested, not before the loan's start nor after today);
+/// adds a manual principal record.
+/// </summary>
 public sealed partial class PrincipalEditorViewModel : ObservableObject
 {
     private readonly BudgetStore _store;
     private readonly DebtsViewModel _screen;
+    private readonly LoanState _state;
     private readonly Loan _loan;
     private readonly bool _ready;
     private decimal? _amount;
@@ -23,10 +27,10 @@ public sealed partial class PrincipalEditorViewModel : ObservableObject
     {
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _screen = screen ?? throw new ArgumentNullException(nameof(screen));
-        var state = store.LoadLoanState(id);
-        _loan = state.Loan;
+        _state = store.LoadLoanState(id);
+        _loan = _state.Loan;
         Title = DisplayText.Format(Strings.PrincipalEditor_Title, _loan.Name);
-        CurrentPrincipalText = DisplayText.AmountWithCurrency(state.LatestPrincipal.Amount);
+        CurrentPrincipalText = DisplayText.AmountWithCurrency(_state.LatestPrincipal.Amount);
         Date = screen.Today.ToDateTime(TimeOnly.MinValue);
         _ready = true;
         Validate();
@@ -39,6 +43,7 @@ public sealed partial class PrincipalEditorViewModel : ObservableObject
     [ObservableProperty] public partial string AmountText { get; set; } = "";
     [ObservableProperty] public partial DateTime? Date { get; set; }
     [ObservableProperty] public partial string? AmountError { get; private set; }
+    [ObservableProperty] public partial string? DateError { get; private set; }
     [ObservableProperty] public partial string? SaveError { get; private set; }
     [ObservableProperty] public partial bool CanSave { get; private set; }
 
@@ -82,7 +87,8 @@ public sealed partial class PrincipalEditorViewModel : ObservableObject
         AmountError = bad ? InputNumber.ErrorFor(AmountText, Strings.CardEditor_NotANumber)
             : _amount < 0 ? Strings.CardEditor_NotNegative
             : null;
-        CanSave = !bad && _amount is not null && AmountError is null;
+        DateError = LoanMessages.DateError(_state, Day, _screen.Today);
+        CanSave = !bad && _amount is not null && AmountError is null && DateError is null;
         return CanSave;
     }
 }
@@ -190,7 +196,7 @@ public sealed partial class PrepaymentEditorViewModel : ObservableObject
 
         try
         {
-            _store.Prepay(draft.ToPrepayment(_state, _store.Calendar));
+            _store.Prepay(draft.ToPrepayment(_state, _screen.Today, _store.Calendar));
             _screen.LoansChanged();
         }
         catch (Exception error) when (error is InvalidOperationException or ArgumentException)
@@ -213,7 +219,7 @@ public sealed partial class PrepaymentEditorViewModel : ObservableObject
         {
             Amount = amount, Date = Day, Mode = SelectedMode.Mode, Count = count, NewAmount = newAmount, Principal = principal,
         };
-        var errors = draft.Validate(_state, _store.Calendar);
+        var errors = draft.Validate(_state, _screen.Today, _store.Calendar);
         var pristine = AmountText.Length == 0;
         string? ErrorOf(LoanField field, bool notANumber = false, string? text = null) =>
             notANumber ? InputNumber.ErrorFor(text, Strings.CardEditor_NotANumber)
@@ -332,11 +338,15 @@ public sealed partial class PlanChangeEditorViewModel : ObservableObject
     }
 }
 
-/// <summary>Pay off the loan: amount (suggested: the current principal) and date; the plan stops and the loan closes.</summary>
+/// <summary>
+/// Pay off the loan: amount (suggested: the current principal) and date (not before the loan's start nor after today);
+/// the plan stops and the loan closes.
+/// </summary>
 public sealed partial class PayoffEditorViewModel : ObservableObject
 {
     private readonly BudgetStore _store;
     private readonly DebtsViewModel _screen;
+    private readonly LoanState _state;
     private readonly Loan _loan;
     private readonly bool _ready;
     private decimal? _amount;
@@ -345,11 +355,11 @@ public sealed partial class PayoffEditorViewModel : ObservableObject
     {
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _screen = screen ?? throw new ArgumentNullException(nameof(screen));
-        var state = store.LoadLoanState(id);
-        _loan = state.Loan;
+        _state = store.LoadLoanState(id);
+        _loan = _state.Loan;
         Title = DisplayText.Format(Strings.PayoffEditor_Title, _loan.Name);
-        CurrentPrincipalText = DisplayText.AmountWithCurrency(state.LatestPrincipal.Amount);
-        AmountText = state.LatestPrincipal.Amount.Amount.ToString(CultureInfo.CurrentCulture);
+        CurrentPrincipalText = DisplayText.AmountWithCurrency(_state.LatestPrincipal.Amount);
+        AmountText = _state.LatestPrincipal.Amount.Amount.ToString(CultureInfo.CurrentCulture);
         Date = screen.Today.ToDateTime(TimeOnly.MinValue);
         _ready = true;
         Validate();
@@ -362,6 +372,7 @@ public sealed partial class PayoffEditorViewModel : ObservableObject
     [ObservableProperty] public partial string AmountText { get; set; } = "";
     [ObservableProperty] public partial DateTime? Date { get; set; }
     [ObservableProperty] public partial string? AmountError { get; private set; }
+    [ObservableProperty] public partial string? DateError { get; private set; }
     [ObservableProperty] public partial string? SaveError { get; private set; }
     [ObservableProperty] public partial bool CanSave { get; private set; }
 
@@ -405,7 +416,8 @@ public sealed partial class PayoffEditorViewModel : ObservableObject
         AmountError = bad ? InputNumber.ErrorFor(AmountText, Strings.CardEditor_NotANumber)
             : _amount <= 0 ? Strings.CardEditor_Positive
             : null;
-        CanSave = !bad && _amount is not null && AmountError is null;
+        DateError = LoanMessages.DateError(_state, Day, _screen.Today);
+        CanSave = !bad && _amount is not null && AmountError is null && DateError is null;
         return CanSave;
     }
 }

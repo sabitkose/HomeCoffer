@@ -122,6 +122,41 @@ public sealed class LoanDialogTests : EditorFixture
     }
 
     [Fact]
+    public void Principal_prepayment_and_payoff_dates_run_from_the_loan_start_to_today()
+    {
+        var tomorrow = new DateTime(2026, 6, 11);
+        var beforeStart = new DateTime(2025, 12, 31); // the loan's initial principal is dated 1 January 2026
+
+        Box.UpdatePrincipalCommand.Execute(null);
+        var principal = (PrincipalEditorViewModel)_screen.LoanDialog!;
+        principal.AmountText = "250000";
+        principal.Date = tomorrow;
+        Assert.Equal(Strings.LoanEditor_DateInFuture, principal.DateError);
+        Assert.False(principal.CanSave);
+        principal.Date = beforeStart;
+        Assert.Equal(Strings.LoanEditor_DateBeforeStart, principal.DateError);
+        Assert.False(principal.CanSave);
+        principal.CancelCommand.Execute(null);
+
+        Box.PrepayCommand.Execute(null);
+        var prepay = (PrepaymentEditorViewModel)_screen.LoanDialog!;
+        prepay.AmountText = "1000";
+        prepay.Date = tomorrow;
+        Assert.Equal(Strings.LoanEditor_DateInFuture, prepay.DateError);
+        Assert.False(prepay.CanSave);
+        prepay.CancelCommand.Execute(null);
+
+        Box.PayOffCommand.Execute(null);
+        var payoff = (PayoffEditorViewModel)_screen.LoanDialog!;
+        payoff.Date = beforeStart;
+        Assert.Equal(Strings.LoanEditor_DateBeforeStart, payoff.DateError);
+        Assert.False(payoff.CanSave);
+        payoff.Date = new DateTime(2026, 1, 1);
+        Assert.Null(payoff.DateError);
+        Assert.True(payoff.CanSave);
+    }
+
+    [Fact]
     public void Cancel_closes_the_dialog_without_writing()
     {
         Box.PayOffCommand.Execute(null);

@@ -304,4 +304,6 @@
   <data name="PayoffEditor_Title" xml:space="preserve"><value>Krediyi kapat · {0}</value></data>
   <data name="PayoffEditor_Hint" xml:space="preserve"><value>Plan bu tarihten sonra durur ve kredi kapanır.</value></data>
   <data name="Loan_UndoLater" xml:space="preserve"><value>Daha sonra yapılmış bir taksit değişikliği veya ara ödeme var; önce onu geri alın ya da silin.</value></data>
+  <data name="LoanEditor_DateBeforeStart" xml:space="preserve"><value>Tarih, kredinin başlangıcından önce olamaz.</value></data>
+  <data name="LoanEditor_DateInFuture" xml:space="preserve"><value>Tarih ileri bir tarih olamaz.</value></data>
 </root>
