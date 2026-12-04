@@ -1,3 +1,4 @@
+using System.Text.Json;
 using HomeCoffer.Domain.Assets;
 using HomeCoffer.Domain.Monetary;
 using Microsoft.Data.Sqlite;
@@ -112,6 +113,157 @@ public sealed partial class BudgetStore
             Add(command, "$id", Codec.Id(id.Value));
             command.ExecuteNonQuery();
         });
+    }
+
+    /// <exception cref="KeyNotFoundException">No asset account has the trade's account id.</exception>
+    /// <exception cref="ArgumentException">The amount is not in the cost currency, or a home, car or other trade is not of 1.</exception>
+    /// <exception cref="AssetRefusedException">The trade breaks the account's history.</exception>
+    public void AddTrade(AssetTrade trade)
+    {
+        ArgumentNullException.ThrowIfNull(trade);
+        var state = LoadAssetState(trade.Asset);
+        CheckHistory(AssetState.Of(state.Asset, [.. state.Trades, trade], state.Values));
+        Write("TradeAdded", Payload.Write(w => WriteTrade(w, trade)), transaction => InsertTrade(transaction, trade));
+    }
+
+    /// <exception cref="KeyNotFoundException">No trade has this id.</exception>
+    /// <exception cref="ArgumentException">The trade names another account, or does not fit the account.</exception>
+    /// <exception cref="AssetRefusedException">The changed trade breaks the account's history.</exception>
+    public void UpdateTrade(AssetTrade trade)
+    {
+        ArgumentNullException.ThrowIfNull(trade);
+        var old = FindAssetRow(AssetTradeQuery, "t.id", trade.Id, ReadTrade) ?? throw new KeyNotFoundException($"No trade with id {trade.Id}.");
+        if (old.Asset != trade.Asset)
+        {
+            throw new ArgumentException("A trade stays with its account.", nameof(trade));
+        }
+
+        var state = LoadAssetState(trade.Asset);
+        CheckHistory(AssetState.Of(state.Asset, state.Trades.Select(t => t.Id == trade.Id ? trade : t), state.Values));
+        Write("TradeChanged", Payload.Write(w => WriteTrade(w, trade)), transaction =>
+        {
+            using var command = _database.Command(
+                "UPDATE asset_trades SET kind = $kind, date = $date, quantity = $quantity, amount = $amount WHERE id = $id;", transaction);
+            BindTrade(command, trade);
+            command.ExecuteNonQuery();
+        });
+    }
+
+    /// <exception cref="KeyNotFoundException">No trade has this id.</exception>
+    /// <exception cref="AssetRefusedException">Without the trade the account's history breaks (a later sale would oversell).</exception>
+    public void DeleteTrade(Guid id)
+    {
+        var trade = FindAssetRow(AssetTradeQuery, "t.id", id, ReadTrade) ?? throw new KeyNotFoundException($"No trade with id {id}.");
+        var state = LoadAssetState(trade.Asset);
+        CheckHistory(AssetState.Of(state.Asset, state.Trades.Where(t => t.Id != id), state.Values));
+        Write("TradeDeleted", Payload.Write(w => WriteTrade(w, trade)), transaction =>
+        {
+            using var command = _database.Command("DELETE FROM asset_trades WHERE id = $id;", transaction);
+            Add(command, "$id", Codec.Id(id));
+            command.ExecuteNonQuery();
+        });
+    }
+
+    /// <exception cref="KeyNotFoundException">No asset account has the value's account id.</exception>
+    /// <exception cref="AssetRefusedException">The value breaks the account's history.</exception>
+    public void AddAssetValue(AssetValue value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        var state = LoadAssetState(value.Asset);
+        CheckHistory(AssetState.Of(state.Asset, state.Trades, [.. state.Values, value]));
+        Write("AssetValueAdded", Payload.Write(w => WriteValue(w, value)), transaction =>
+        {
+            using var command = _database.Command(
+                """
+                INSERT INTO asset_values (id, account_id, date, amount, currency, seq)
+                VALUES ($id, $asset, $date, $amount, $currency, (SELECT COALESCE(MAX(seq), 0) + 1 FROM asset_values WHERE account_id = $asset));
+                """, transaction);
+            BindValue(command, value);
+            command.ExecuteNonQuery();
+        });
+    }
+
+    /// <exception cref="KeyNotFoundException">No value record has this id.</exception>
+    /// <exception cref="ArgumentException">The value names another account.</exception>
+    /// <exception cref="AssetRefusedException">The changed value breaks the account's history.</exception>
+    public void UpdateAssetValue(AssetValue value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        var old = FindAssetRow(AssetValueQuery, "v.id", value.Id, ReadValue) ?? throw new KeyNotFoundException($"No value record with id {value.Id}.");
+        if (old.Asset != value.Asset)
+        {
+            throw new ArgumentException("A value record stays with its account.", nameof(value));
+        }
+
+        var state = LoadAssetState(value.Asset);
+        CheckHistory(AssetState.Of(state.Asset, state.Trades, state.Values.Select(v => v.Id == value.Id ? value : v)));
+        Write("AssetValueChanged", Payload.Write(w => WriteValue(w, value)), transaction =>
+        {
+            using var command = _database.Command("UPDATE asset_values SET date = $date, amount = $amount, currency = $currency WHERE id = $id;", transaction);
+            BindValue(command, value);
+            command.ExecuteNonQuery();
+        });
+    }
+
+    /// <exception cref="KeyNotFoundException">No value record has this id.</exception>
+    public void DeleteAssetValue(Guid id)
+    {
+        var value = FindAssetRow(AssetValueQuery, "v.id", id, ReadValue) ?? throw new KeyNotFoundException($"No value record with id {id}.");
+        Write("AssetValueDeleted", Payload.Write(w => WriteValue(w, value)), transaction =>
+        {
+            using var command = _database.Command("DELETE FROM asset_values WHERE id = $id;", transaction);
+            Add(command, "$id", Codec.Id(id));
+            command.ExecuteNonQuery();
+        });
+    }
+
+    private void InsertTrade(SqliteTransaction transaction, AssetTrade trade)
+    {
+        using var command = _database.Command(
+            """
+            INSERT INTO asset_trades (id, account_id, kind, date, quantity, amount, seq)
+            VALUES ($id, $asset, $kind, $date, $quantity, $amount, (SELECT COALESCE(MAX(seq), 0) + 1 FROM asset_trades WHERE account_id = $asset));
+            """, transaction);
+        BindTrade(command, trade);
+        command.ExecuteNonQuery();
+    }
+
+    private static void BindTrade(SqliteCommand command, AssetTrade trade)
+    {
+        Add(command, "$id", Codec.Id(trade.Id));
+        Add(command, "$asset", Codec.Id(trade.Asset.Value));
+        Add(command, "$kind", trade.Kind.ToString());
+        Add(command, "$date", Codec.Date(trade.Date));
+        Add(command, "$quantity", Codec.Amount(trade.Quantity));
+        Add(command, "$amount", Codec.Amount(trade.Amount.Amount));
+    }
+
+    private static void BindValue(SqliteCommand command, AssetValue value)
+    {
+        Add(command, "$id", Codec.Id(value.Id));
+        Add(command, "$asset", Codec.Id(value.Asset.Value));
+        Add(command, "$date", Codec.Date(value.Date));
+        Add(command, "$amount", Codec.Amount(value.Amount.Amount));
+        Add(command, "$currency", value.Amount.Currency.Code);
+    }
+
+    private static void WriteTrade(Utf8JsonWriter w, AssetTrade trade)
+    {
+        w.WriteString("id", Codec.Id(trade.Id));
+        w.WriteString("assetId", Codec.Id(trade.Asset.Value));
+        w.WriteString("kind", trade.Kind.ToString());
+        w.WriteString("date", Codec.Date(trade.Date));
+        w.WriteString("quantity", Codec.Amount(trade.Quantity));
+        w.WriteString("amount", Codec.Amount(trade.Amount.Amount));
+    }
+
+    private static void WriteValue(Utf8JsonWriter w, AssetValue value)
+    {
+        w.WriteString("id", Codec.Id(value.Id));
+        w.WriteString("assetId", Codec.Id(value.Asset.Value));
+        w.WriteString("date", Codec.Date(value.Date));
+        w.WriteString("amount", Codec.Amount(value.Amount.Amount));
+        w.WriteString("currency", value.Amount.Currency.Code);
     }
 
     /// <exception cref="AssetRefusedException">The history breaks a rule of <see cref="AssetLedger.Problem"/>.</exception>
