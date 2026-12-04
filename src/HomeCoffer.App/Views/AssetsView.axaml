@@ -33,12 +33,14 @@
                          IsVisible="{Binding QuantityText, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>
             <WrapPanel Grid.Column="1" HorizontalAlignment="Right" MaxWidth="560">
-              <Button Content="{x:Static res:Strings.Asset_AddPurchase}" Command="{Binding AddPurchaseCommand}" IsEnabled="{Binding CanBuy}" Margin="8,0,0,6"
+              <Button Content="{x:Static res:Strings.Asset_AddPurchase}" Command="{Binding AddPurchaseCommand}" IsEnabled="{Binding CanBuy}" IsVisible="{Binding IsTraded}" Margin="8,0,0,6"
                       AutomationProperties.Name="{Binding AddPurchaseLabel}" Background="#1E3A5F" Foreground="White" />
-              <Button Content="{x:Static res:Strings.Asset_AddSale}" Command="{Binding AddSaleCommand}" IsEnabled="{Binding CanSell}"
+              <Button Content="{x:Static res:Strings.Asset_AddSale}" Command="{Binding AddSaleCommand}" IsEnabled="{Binding CanSell}" IsVisible="{Binding IsTraded}"
                       Margin="8,0,0,6" AutomationProperties.Name="{Binding AddSaleLabel}" />
-              <Button Content="{x:Static res:Strings.Asset_UpdateValue}" Command="{Binding UpdateValueCommand}" IsEnabled="{Binding CanUpdateValue}"
+              <Button Content="{x:Static res:Strings.Asset_UpdateValue}" Command="{Binding UpdateValueCommand}" IsEnabled="{Binding CanUpdateValue}" IsVisible="{Binding IsTraded}"
                       Margin="8,0,0,6" AutomationProperties.Name="{Binding UpdateValueLabel}" />
+              <Button Content="{x:Static res:Strings.Asset_Close}" Command="{Binding CloseCommand}" IsVisible="{Binding IsBalance}"
+                      Margin="8,0,0,6" AutomationProperties.Name="{Binding CloseLabel}" />
               <Button Content="{x:Static res:Strings.Card_Edit}" Command="{Binding EditCommand}" Margin="8,0,0,6"
                       AutomationProperties.Name="{Binding EditLabel}" />
             </WrapPanel>
@@ -46,7 +48,7 @@
           <TextBlock Text="{Binding ValueText}" FontWeight="SemiBold" />
           <TextBlock Classes="caption" Text="{Binding AverageCostText}"
                      IsVisible="{Binding AverageCostText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-          <TextBlock Classes="caption" Text="{Binding CostText}" />
+          <TextBlock Classes="caption" Text="{Binding CostText}" IsVisible="{Binding CostText, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <TextBlock Classes="caption" Text="{Binding StartText}" IsVisible="{Binding StartText, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <TextBlock Text="{Binding UnrealizedText}" FontSize="13" IsVisible="{Binding UnrealizedText, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <TextBlock Text="{Binding RealizedText}" FontSize="13" IsVisible="{Binding RealizedText, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -123,6 +125,31 @@
     <!-- Asset dialogs (modal): one slot, one template per dialog -->
     <ContentControl Content="{Binding Dialog}">
       <ContentControl.DataTemplates>
+        <DataTemplate DataType="vm:CloseAssetViewModel">
+          <Border Background="#73111827">
+            <Border Background="White" CornerRadius="14" MaxWidth="420" Margin="16" Padding="20" VerticalAlignment="Center" BoxShadow="0 20 50 0 #40000000">
+              <StackPanel Spacing="14">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold" Foreground="#111827" TextWrapping="Wrap" />
+                  <Button Grid.Column="1" Content="✕" Width="44" Height="44" Background="Transparent" Command="{Binding CancelCommand}"
+                          AutomationProperties.Name="{x:Static res:Strings.Modal_Close}" HotKey="Escape" />
+                </Grid>
+                <TextBlock Classes="caption" Text="{Binding Hint}" IsVisible="{Binding Hint, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Modal_Date}" />
+                  <CalendarDatePicker SelectedDate="{Binding Date}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.Modal_Date}" />
+                  <TextBlock Classes="fieldError" Text="{Binding DateError}" IsVisible="{Binding DateError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+                <TextBlock Classes="fieldError" Text="{Binding SaveError}" IsVisible="{Binding SaveError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                  <Button Content="{x:Static res:Strings.Editor_Cancel}" Command="{Binding CancelCommand}" />
+                  <Button Content="{x:Static res:Strings.Asset_Close}" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}"
+                          Background="#1E3A5F" Foreground="White" FontWeight="SemiBold" IsDefault="True" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </Border>
+        </DataTemplate>
         <DataTemplate DataType="vm:TradeEditorViewModel">
           <Border Background="#73111827">
             <Border Background="White" CornerRadius="14" MaxWidth="480" Margin="16" Padding="20" VerticalAlignment="Center" BoxShadow="0 20 50 0 #40000000">

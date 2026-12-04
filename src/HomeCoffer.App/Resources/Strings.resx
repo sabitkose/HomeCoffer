@@ -325,8 +325,8 @@
   <data name="AssetGroup_Other" xml:space="preserve"><value>OTHER</value></data>
   <data name="Asset_Grams" xml:space="preserve"><value>{0} g</value></data>
   <data name="Asset_Units" xml:space="preserve"><value>{0} units</value></data>
-  <data name="Nav_Assets" xml:space="preserve"><value>Assets</value></data>
-  <data name="Assets_Title" xml:space="preserve"><value>Assets</value></data>
+  <data name="Nav_Assets" xml:space="preserve"><value>Net worth history</value></data>
+  <data name="Assets_Title" xml:space="preserve"><value>Net worth history</value></data>
   <data name="Assets_None" xml:space="preserve"><value>No assets.</value></data>
   <data name="Assets_Total" xml:space="preserve"><value>Total: {0}</value></data>
   <data name="Assets_Closed" xml:space="preserve"><value>Closed assets ({0})</value></data>
@@ -376,4 +376,17 @@
   <data name="TradeEditor_SellsAll" xml:space="preserve"><value>The sale closes the asset.</value></data>
   <data name="ValueEditor_Title" xml:space="preserve"><value>Update value: {0}</value></data>
   <data name="ValueEditor_TitleEdit" xml:space="preserve"><value>Edit value: {0}</value></data>
+  <data name="AssetKind_Cash" xml:space="preserve"><value>Cash</value></data>
+  <data name="AssetKind_BankAccount" xml:space="preserve"><value>Bank account</value></data>
+  <data name="AssetGroup_CashAndBank" xml:space="preserve"><value>CASH AND BANK</value></data>
+  <data name="Asset_Balance" xml:space="preserve"><value>Balance: {0} ({1})</value></data>
+  <data name="Asset_NotCounted" xml:space="preserve"><value>Not counted yet</value></data>
+  <data name="Asset_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Asset_ClosedOn" xml:space="preserve"><value>Closed on {0}</value></data>
+  <data name="Asset_NotTraded" xml:space="preserve"><value>Cash and bank accounts have no purchases, sales or values.</value></data>
+  <data name="Asset_Counted" xml:space="preserve"><value>A snapshot counts this account: its kind and currency cannot change and it cannot be deleted.</value></data>
+  <data name="Asset_Invalidates" xml:space="preserve"><value>A saved snapshot counts this account on a day it would no longer have been held.</value></data>
+  <data name="Asset_CloseBeforeSnapshot" xml:space="preserve"><value>A snapshot counts this account on or after that day; pick a later date.</value></data>
+  <data name="CloseAsset_Title" xml:space="preserve"><value>Close {0}</value></data>
+  <data name="CloseAsset_Hint" xml:space="preserve"><value>Last counted on {0}.</value></data>
 </root>

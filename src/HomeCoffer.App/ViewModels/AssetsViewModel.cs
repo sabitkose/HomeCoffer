@@ -5,10 +5,12 @@ using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
 using HomeCoffer.Data;
 using HomeCoffer.Domain.Assets;
+using HomeCoffer.Domain.Monetary;
+using HomeCoffer.Domain.Snapshots;
 
 namespace HomeCoffer.App.ViewModels;
 
-/// <summary>The Assets screen: totals per currency, open accounts grouped by kind, and the closed ones.</summary>
+/// <summary>The Net worth history screen: snapshots, totals per currency, open accounts grouped by kind, and the closed ones.</summary>
 public sealed partial class AssetsViewModel : ObservableObject
 {
     private readonly BudgetStore _store;
@@ -22,6 +24,11 @@ public sealed partial class AssetsViewModel : ObservableObject
     }
 
     internal DateOnly Today => DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
+
+    /// <summary>Every snapshot by date, as loaded by the last <see cref="Refresh"/>.</summary>
+    public IReadOnlyList<Snapshot> Snapshots { get; private set; } = [];
+
+    internal void CloseAsset(AssetId asset) => Dialog = new CloseAssetViewModel(_store, this, asset);
 
     public string TodayText => DisplayText.Format(Strings.PaymentTracking_Today, DisplayText.LongDate(Today));
 
@@ -97,29 +104,40 @@ public sealed partial class AssetsViewModel : ObservableObject
     {
         Groups.Clear();
         ClosedAssets.Clear();
+        Snapshots = _store.LoadSnapshots();
         var positions = new List<AssetPosition>();
+        var balances = new List<Money>();
         var open = new List<AssetBoxViewModel>();
-        foreach (var state in _store.LoadAssetStates())
+        foreach (var stored in _store.LoadAssetStates())
         {
+            // Snapshot figures of valued accounts count as value records; on the same date the snapshot wins (it comes last).
+            var asset = stored.Asset;
+            var state = AssetState.Of(asset, stored.Trades, [.. stored.Values, .. SnapshotRules.ValuesOf(asset, Snapshots)]);
             var position = AssetLedger.Position(state);
             positions.Add(position);
             if (position.IsClosed)
             {
                 ClosedAssets.Add(new ClosedAssetRowViewModel(state, position, this));
+                continue;
             }
-            else
+
+            var balance = SnapshotRules.LatestBalance(asset, Snapshots);
+            if (balance is { } b)
             {
-                open.Add(new AssetBoxViewModel(state, position, this));
+                balances.Add(b.Balance);
             }
+
+            open.Add(new AssetBoxViewModel(state, position, balance, this));
         }
 
-        // Home and car share a group; groups follow the kind order, boxes the order added.
-        foreach (var group in open.GroupBy(b => b.Kind == AssetKind.Car ? AssetKind.Home : b.Kind).OrderBy(g => g.Key))
+        // Cash and bank come first, then the kind order; home and car share a group; boxes keep the order added.
+        foreach (var group in open.GroupBy(b => b.Kind switch { AssetKind.Car => AssetKind.Home, AssetKind.BankAccount => AssetKind.Cash, var k => k })
+                     .OrderBy(g => g.Key == AssetKind.Cash ? -1 : (int)g.Key))
         {
             Groups.Add(new AssetGroupViewModel(AssetText.Group(group.Key), group.ToArray()));
         }
 
-        var totals = AssetLedger.Totals(positions);
+        var totals = AssetLedger.Totals(positions, balances);
         TotalText = totals.Count > 0
             ? DisplayText.Format(Strings.Assets_Total, string.Join(" · ", totals.Select(DisplayText.AmountWithCurrency)))
             : null;

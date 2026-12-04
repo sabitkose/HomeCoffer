@@ -34,6 +34,10 @@ internal static class AssetMessages
         AssetProblem.AlreadyHeld => Strings.Asset_AlreadyHeld,
         AssetProblem.AfterClose => Strings.Asset_AfterClose,
         AssetProblem.Locked => Strings.AssetEditor_Locked,
+        AssetProblem.NotTraded => Strings.Asset_NotTraded,
+        AssetProblem.Counted => Strings.Asset_Counted,
+        AssetProblem.Invalidates => Strings.Asset_Invalidates,
+        AssetProblem.CloseBeforeSnapshot => Strings.Asset_CloseBeforeSnapshot,
         _ => Strings.AssetEditor_DeleteBlocked,
     };
 
