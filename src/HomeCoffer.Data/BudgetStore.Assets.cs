@@ -1,6 +1,7 @@
 using System.Text.Json;
 using HomeCoffer.Domain.Assets;
 using HomeCoffer.Domain.Monetary;
+using HomeCoffer.Domain.Snapshots;
 using Microsoft.Data.Sqlite;
 
 namespace HomeCoffer.Data;
@@ -82,7 +83,13 @@ public sealed partial class BudgetStore
             throw new AssetRefusedException(AssetProblem.Locked, $"'{old.Name}' has purchases or sales; its kind and currencies cannot change.");
         }
 
+        if ((asset.Kind != old.Kind || asset.HeldCurrency != old.HeldCurrency) && IsCounted(old.Id))
+        {
+            throw new AssetRefusedException(AssetProblem.Counted, $"A snapshot counts '{old.Name}'; its kind and currency cannot change.");
+        }
+
         CheckHistory(AssetState.Of(asset, state.Trades, state.Values));
+        CheckCounted(AssetState.Of(asset, state.Trades, state.Values));
         Write("AssetChanged", AssetPayload(asset), transaction =>
         {
             using var command = _database.Command(
@@ -108,6 +115,11 @@ public sealed partial class BudgetStore
             throw new AssetRefusedException(AssetProblem.HasTrades, $"'{state.Asset.Name}' has purchases or sales; it cannot be deleted.");
         }
 
+        if (IsCounted(id))
+        {
+            throw new AssetRefusedException(AssetProblem.Counted, $"A snapshot counts '{state.Asset.Name}'; it can only be closed.");
+        }
+
         Write("AssetDeleted", Payload.Write(w => w.WriteString("assetId", Codec.Id(id.Value))), transaction =>
         {
             using var command = _database.Command("DELETE FROM asset_accounts WHERE id = $id;", transaction); // values cascade
@@ -130,6 +142,11 @@ public sealed partial class BudgetStore
 
         var closed = asset with { CloseDate = date };
         CheckHistory(AssetState.Of(closed, [], []));
+        if (CountDates(id) is { Count: > 0 } dates && date <= dates[^1])
+        {
+            throw new AssetRefusedException(AssetProblem.CloseBeforeSnapshot,
+                $"The snapshot of {Codec.Date(dates[^1])} counts '{asset.Name}'; close it after that day.");
+        }
         Write("AssetClosed", Payload.Write(w =>
         {
             w.WriteString("assetId", Codec.Id(id.Value));
@@ -164,7 +181,9 @@ public sealed partial class BudgetStore
     {
         ArgumentNullException.ThrowIfNull(trade);
         var state = LoadAssetState(trade.Asset);
-        CheckHistory(AssetState.Of(state.Asset, [.. state.Trades, trade], state.Values));
+        var changed = AssetState.Of(state.Asset, [.. state.Trades, trade], state.Values);
+        CheckHistory(changed);
+        CheckCounted(changed);
         Write("TradeAdded", Payload.Write(w => WriteTrade(w, trade)), transaction => InsertTrade(transaction, trade));
     }
 
@@ -181,7 +200,9 @@ public sealed partial class BudgetStore
         }
 
         var state = LoadAssetState(trade.Asset);
-        CheckHistory(AssetState.Of(state.Asset, state.Trades.Select(t => t.Id == trade.Id ? trade : t), state.Values));
+        var changed = AssetState.Of(state.Asset, state.Trades.Select(t => t.Id == trade.Id ? trade : t), state.Values);
+        CheckHistory(changed);
+        CheckCounted(changed);
         Write("TradeChanged", Payload.Write(w => WriteTrade(w, trade)), transaction =>
         {
             using var command = _database.Command(
@@ -197,7 +218,9 @@ public sealed partial class BudgetStore
     {
         var trade = FindAssetRow(AssetTradeQuery, "t.id", id, ReadTrade) ?? throw new KeyNotFoundException($"No trade with id {id}.");
         var state = LoadAssetState(trade.Asset);
-        CheckHistory(AssetState.Of(state.Asset, state.Trades.Where(t => t.Id != id), state.Values));
+        var changed = AssetState.Of(state.Asset, state.Trades.Where(t => t.Id != id), state.Values);
+        CheckHistory(changed);
+        CheckCounted(changed);
         Write("TradeDeleted", Payload.Write(w => WriteTrade(w, trade)), transaction =>
         {
             using var command = _database.Command("DELETE FROM asset_trades WHERE id = $id;", transaction);
