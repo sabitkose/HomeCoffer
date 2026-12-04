@@ -364,4 +364,16 @@
   <data name="Asset_Oversold" xml:space="preserve"><value>O tarihte elde olandan fazla.</value></data>
   <data name="Asset_AlreadyHeld" xml:space="preserve"><value>Bu varlık zaten elde.</value></data>
   <data name="Asset_AfterClose" xml:space="preserve"><value>Varlık bu tarihten önce satılmış.</value></data>
+  <data name="Asset_AddPurchase" xml:space="preserve"><value>Alış ekle</value></data>
+  <data name="Asset_AddSale" xml:space="preserve"><value>Satış ekle</value></data>
+  <data name="Asset_UpdateValue" xml:space="preserve"><value>Değer güncelle</value></data>
+  <data name="TradeEditor_TitleBuy" xml:space="preserve"><value>Alış ekle: {0}</value></data>
+  <data name="TradeEditor_TitleSell" xml:space="preserve"><value>Satış ekle: {0}</value></data>
+  <data name="TradeEditor_TitleEditBuy" xml:space="preserve"><value>Alışı düzenle: {0}</value></data>
+  <data name="TradeEditor_TitleEditSell" xml:space="preserve"><value>Satışı düzenle: {0}</value></data>
+  <data name="TradeEditor_Held" xml:space="preserve"><value>Elde: {0}</value></data>
+  <data name="TradeEditor_Amount" xml:space="preserve"><value>Tutar ({0})</value></data>
+  <data name="TradeEditor_SellsAll" xml:space="preserve"><value>Satış varlığı kapatır.</value></data>
+  <data name="ValueEditor_Title" xml:space="preserve"><value>Değer güncelle: {0}</value></data>
+  <data name="ValueEditor_TitleEdit" xml:space="preserve"><value>Değeri düzenle: {0}</value></data>
 </root>

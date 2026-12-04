@@ -62,6 +62,27 @@ public sealed partial class AssetsViewModel : ObservableObject
 
     internal void EditAsset(AssetId asset) => Dialog = AssetEditorViewModel.ForExisting(_store, this, asset);
 
+    internal void AddPurchase(AssetId asset) => Dialog = TradeEditorViewModel.ForNew(_store, this, asset, TradeKind.Buy);
+
+    internal void AddSale(AssetId asset) => Dialog = TradeEditorViewModel.ForNew(_store, this, asset, TradeKind.Sell);
+
+    internal void UpdateValue(AssetId asset) => Dialog = ValueEditorViewModel.ForNew(_store, this, asset);
+
+    internal void EditTrade(AssetId asset, Guid trade) => Dialog = TradeEditorViewModel.ForExisting(_store, this, asset, trade);
+
+    internal void EditValue(AssetId asset, Guid value) => Dialog = ValueEditorViewModel.ForExisting(_store, this, asset, value);
+
+    /// <summary>Back from a trade or value dialog opened in the asset dialog: reopens that asset's dialog.</summary>
+    internal void ReturnToAsset(AssetId asset, bool changed)
+    {
+        if (changed)
+        {
+            Refresh();
+        }
+
+        Dialog = AssetEditorViewModel.ForExisting(_store, this, asset);
+    }
+
     /// <summary>Closes the dialog; after a change, redraws the screen.</summary>
     internal void CloseDialog(bool changed = false)
     {

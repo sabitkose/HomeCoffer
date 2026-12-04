@@ -49,7 +49,7 @@ internal static class AssetMessages
 
 /// <summary>
 /// Add or edit an asset account. Kind and currencies lock once it has a trade; the start position can change while the
-/// stored history stays valid. Editing lists the trades and values; each can be deleted here (Task 10: or edited).
+/// stored history stays valid. Editing lists the trades and values; each can be edited (in its own dialog, which returns here) or deleted.
 /// </summary>
 public sealed partial class AssetEditorViewModel : ObservableObject
 {
@@ -302,14 +302,16 @@ public sealed partial class AssetEditorViewModel : ObservableObject
         foreach (var trade in state.Trades)
         {
             var text = AssetText.Trade(state.Asset, trade);
-            Trades.Add(new AssetHistoryRowViewModel(text, null, DisplayText.Format(Strings.AssetEditor_EditRowLabel, text),
+            Trades.Add(new AssetHistoryRowViewModel(text, new RelayCommand(() => _screen.EditTrade(id, trade.Id)),
+                DisplayText.Format(Strings.AssetEditor_EditRowLabel, text),
                 new RelayCommand(() => DeleteRow(() => _store.DeleteTrade(trade.Id))), DisplayText.Format(Strings.LoanEditor_DeleteRowLabel, text)));
         }
 
         foreach (var value in state.Values)
         {
             var text = AssetText.Value(value);
-            Values.Add(new AssetHistoryRowViewModel(text, null, DisplayText.Format(Strings.AssetEditor_EditRowLabel, text),
+            Values.Add(new AssetHistoryRowViewModel(text, new RelayCommand(() => _screen.EditValue(id, value.Id)),
+                DisplayText.Format(Strings.AssetEditor_EditRowLabel, text),
                 new RelayCommand(() => DeleteRow(() => _store.DeleteAssetValue(value.Id))), DisplayText.Format(Strings.LoanEditor_DeleteRowLabel, text)));
         }
     }

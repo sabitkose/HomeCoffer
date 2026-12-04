@@ -38,6 +38,14 @@ public sealed class AssetBoxViewModel
             : null;
         EditCommand = new RelayCommand(() => screen.EditAsset(asset.Id));
         EditLabel = DisplayText.Format(Strings.Asset_EditLabel, asset.Name);
+        CanSell = position.Quantity > 0;
+        CanUpdateValue = position.Start is not null;
+        AddPurchaseCommand = new RelayCommand(() => screen.AddPurchase(asset.Id));
+        AddSaleCommand = new RelayCommand(() => screen.AddSale(asset.Id));
+        UpdateValueCommand = new RelayCommand(() => screen.UpdateValue(asset.Id));
+        AddPurchaseLabel = DisplayText.Format(Strings.Loan_ActionLabel, Strings.Asset_AddPurchase, asset.Name);
+        AddSaleLabel = DisplayText.Format(Strings.Loan_ActionLabel, Strings.Asset_AddSale, asset.Name);
+        UpdateValueLabel = DisplayText.Format(Strings.Loan_ActionLabel, Strings.Asset_UpdateValue, asset.Name);
     }
 
     public AssetId Id { get; }
@@ -67,6 +75,24 @@ public sealed class AssetBoxViewModel
     public IRelayCommand EditCommand { get; }
 
     public string EditLabel { get; }
+
+    /// <summary>Something is held, so a sale can be entered.</summary>
+    public bool CanSell { get; }
+
+    /// <summary>The account has started (a start position or a purchase), so it can have a value.</summary>
+    public bool CanUpdateValue { get; }
+
+    public IRelayCommand AddPurchaseCommand { get; }
+
+    public IRelayCommand AddSaleCommand { get; }
+
+    public IRelayCommand UpdateValueCommand { get; }
+
+    public string AddPurchaseLabel { get; }
+
+    public string AddSaleLabel { get; }
+
+    public string UpdateValueLabel { get; }
 }
 
 /// <summary>One sold-off account in the collapsed "Closed assets" list.</summary>

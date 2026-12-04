@@ -33,7 +33,12 @@
                          IsVisible="{Binding QuantityText, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>
             <WrapPanel Grid.Column="1" HorizontalAlignment="Right" MaxWidth="560">
-              <!-- box actions -->
+              <Button Content="{x:Static res:Strings.Asset_AddPurchase}" Command="{Binding AddPurchaseCommand}" Margin="8,0,0,6"
+                      AutomationProperties.Name="{Binding AddPurchaseLabel}" Background="#1E3A5F" Foreground="White" />
+              <Button Content="{x:Static res:Strings.Asset_AddSale}" Command="{Binding AddSaleCommand}" IsEnabled="{Binding CanSell}"
+                      Margin="8,0,0,6" AutomationProperties.Name="{Binding AddSaleLabel}" />
+              <Button Content="{x:Static res:Strings.Asset_UpdateValue}" Command="{Binding UpdateValueCommand}" IsEnabled="{Binding CanUpdateValue}"
+                      Margin="8,0,0,6" AutomationProperties.Name="{Binding UpdateValueLabel}" />
               <Button Content="{x:Static res:Strings.Card_Edit}" Command="{Binding EditCommand}" Margin="8,0,0,6"
                       AutomationProperties.Name="{Binding EditLabel}" />
             </WrapPanel>
@@ -118,7 +123,77 @@
     <!-- Asset dialogs (modal): one slot, one template per dialog -->
     <ContentControl Content="{Binding Dialog}">
       <ContentControl.DataTemplates>
-        <!-- dialog templates -->
+        <DataTemplate DataType="vm:TradeEditorViewModel">
+          <Border Background="#73111827">
+            <Border Background="White" CornerRadius="14" MaxWidth="480" Margin="16" Padding="20" VerticalAlignment="Center" BoxShadow="0 20 50 0 #40000000">
+              <StackPanel Spacing="14">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold" Foreground="#111827" TextWrapping="Wrap" />
+                  <Button Grid.Column="1" Content="✕" Width="44" Height="44" Background="Transparent" Command="{Binding CancelCommand}"
+                          AutomationProperties.Name="{x:Static res:Strings.Modal_Close}" HotKey="Escape" />
+                </Grid>
+                <TextBlock Classes="caption" Text="{Binding HeldText}" IsVisible="{Binding HeldText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <TextBlock Classes="caption" Text="{x:Static res:Strings.TradeEditor_SellsAll}" IsVisible="{Binding ShowsSellsAll}" />
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Modal_Date}" />
+                  <CalendarDatePicker SelectedDate="{Binding Date}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.Modal_Date}" />
+                  <TextBlock Classes="fieldError" Text="{Binding DateError}" IsVisible="{Binding DateError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+                <StackPanel Spacing="4" IsVisible="{Binding HasQuantity}">
+                  <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.AssetEditor_Quantity}" />
+                  <TextBox Text="{Binding QuantityText}" AutomationProperties.Name="{x:Static res:Strings.AssetEditor_Quantity}" AttachedToVisualTree="OnFirstFieldAttached" />
+                  <TextBlock Classes="fieldError" Text="{Binding QuantityError}" IsVisible="{Binding QuantityError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="fieldLabel" Text="{Binding AmountLabel}" />
+                  <TextBox Text="{Binding AmountText}" AutomationProperties.Name="{Binding AmountLabel}" />
+                  <TextBlock Classes="fieldError" Text="{Binding AmountError}" IsVisible="{Binding AmountError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+                <TextBlock Classes="fieldError" Text="{Binding SaveError}" IsVisible="{Binding SaveError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                  <Button Content="{x:Static res:Strings.Editor_Cancel}" Command="{Binding CancelCommand}" />
+                  <Button Content="{x:Static res:Strings.Editor_Save}" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}"
+                          Background="#1E3A5F" Foreground="White" FontWeight="SemiBold" IsDefault="True" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </Border>
+        </DataTemplate>
+        <DataTemplate DataType="vm:ValueEditorViewModel">
+          <Border Background="#73111827">
+            <Border Background="White" CornerRadius="14" MaxWidth="480" Margin="16" Padding="20" VerticalAlignment="Center" BoxShadow="0 20 50 0 #40000000">
+              <StackPanel Spacing="14">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold" Foreground="#111827" TextWrapping="Wrap" />
+                  <Button Grid.Column="1" Content="✕" Width="44" Height="44" Background="Transparent" Command="{Binding CancelCommand}"
+                          AutomationProperties.Name="{x:Static res:Strings.Modal_Close}" HotKey="Escape" />
+                </Grid>
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Modal_Amount}" />
+                  <TextBox Text="{Binding AmountText}" AutomationProperties.Name="{x:Static res:Strings.Modal_Amount}" AttachedToVisualTree="OnFirstFieldAttached" />
+                  <TextBlock Classes="fieldError" Text="{Binding AmountError}" IsVisible="{Binding AmountError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Editor_Currency}" />
+                  <AutoCompleteBox Text="{Binding CurrencyText}" ItemsSource="{Binding CurrencyChoices}" FilterMode="Contains"
+                                   AutomationProperties.Name="{x:Static res:Strings.Editor_Currency}" />
+                  <TextBlock Classes="fieldError" Text="{Binding CurrencyError}" IsVisible="{Binding CurrencyError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Modal_Date}" />
+                  <CalendarDatePicker SelectedDate="{Binding Date}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.Modal_Date}" />
+                  <TextBlock Classes="fieldError" Text="{Binding DateError}" IsVisible="{Binding DateError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+                <TextBlock Classes="fieldError" Text="{Binding SaveError}" IsVisible="{Binding SaveError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                  <Button Content="{x:Static res:Strings.Editor_Cancel}" Command="{Binding CancelCommand}" />
+                  <Button Content="{x:Static res:Strings.Editor_Save}" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}"
+                          Background="#1E3A5F" Foreground="White" FontWeight="SemiBold" IsDefault="True" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </Border>
+        </DataTemplate>
         <DataTemplate DataType="vm:AssetEditorViewModel">
           <Border Background="#73111827">
             <Border Background="White" CornerRadius="14" MaxWidth="680" Margin="16" Padding="20" VerticalAlignment="Center"
