@@ -324,10 +324,16 @@ public sealed partial class BudgetStore
 
     /// <summary>Deletes a prepayment or payoff with its segment and principal record.</summary>
     /// <exception cref="KeyNotFoundException">No loan payment has this id.</exception>
+    /// <exception cref="LoanRefusedException">A later plan change or prepayment starts after this prepayment's segment.</exception>
     public void UndoLoanPayment(Guid paymentId)
     {
         var payment = FindLoanRow(LoanPaymentQuery, "p.id", paymentId, ReadLoanPayment)
             ?? throw new KeyNotFoundException($"No loan payment with id {paymentId}.");
+        if (!LoanPlan.IsUndoable(LoadLoanState(payment.Loan), paymentId))
+        {
+            throw new LoanRefusedException(LoanProblem.UndoLater, "A later plan change or prepayment exists; undo or delete it first.");
+        }
+
         var payload = Payload.Write(w =>
         {
             w.WriteString("id", Codec.Id(paymentId));

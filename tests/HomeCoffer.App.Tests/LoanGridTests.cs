@@ -114,6 +114,27 @@ public sealed class LoanGridTests : EditorFixture
     }
 
     [Fact]
+    public void A_prepayment_with_a_later_plan_change_cannot_be_undone_and_the_dialog_says_why()
+    {
+        var state = Store.LoadLoanState(_loan.Id);
+        var prepayment = (PrepaymentDraft.For(state, new DateOnly(2026, 3, 15), Store.Calendar) with { Amount = 50000, Principal = 230000 })
+            .ToPrepayment(state, Store.Calendar);
+        Store.Prepay(prepayment);
+        Store.ChangeInstalment(new PlanSegment(Guid.NewGuid(), _loan.Id, LoanFrequency.Monthly, new DateOnly(2026, 8, 10), 10,
+            new Money(20000, Try), 3, SegmentSource.Change));
+        Screen.OpenLoanMovementDetails(_loan.Id, new BudgetMonth(2026, 3));
+        var details = Assert.IsType<LoanMovementDetailsViewModel>(Screen.Details);
+        var row = details.Payments.Single();
+
+        Assert.False(row.UndoCommand.CanExecute(null));
+        Assert.Equal(Strings.Loan_UndoLater, details.UndoError);
+        row.UndoCommand.Execute(null);
+
+        Assert.Single(Store.LoadLoanState(_loan.Id).Payments);
+        Assert.Equal(Strings.Loan_UndoLater, details.UndoError);
+    }
+
+    [Fact]
     public void The_row_header_opens_the_debts_screen()
     {
         var shown = false;

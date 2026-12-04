@@ -76,6 +76,26 @@ public sealed class LoanPaymentStorageTests : IDisposable
     }
 
     [Fact]
+    public void A_prepayment_with_a_later_plan_segment_cannot_be_undone_until_that_segment_goes()
+    {
+        var prepayment = (PrepaymentDraft.For(State, D(2026, 3, 15), _store.Calendar) with { Amount = 50000, Count = 7, Principal = 230000 })
+            .ToPrepayment(State, _store.Calendar);
+        _store.Prepay(prepayment);
+        var change = new PlanSegment(Guid.NewGuid(), _loan.Id, LoanFrequency.Monthly, D(2026, 8, 10), 10, TL(20000), 3, SegmentSource.Change);
+        _store.ChangeInstalment(change);
+
+        var refusal = Assert.Throws<LoanRefusedException>(() => _store.UndoLoanPayment(prepayment.Payment.Id));
+        Assert.Equal(LoanProblem.UndoLater, refusal.Problem);
+        Assert.Single(State.Payments);
+        _store.DeletePlanChange(change.Id);
+        _store.UndoLoanPayment(prepayment.Payment.Id);
+
+        Assert.Empty(State.Payments);
+        Assert.Single(State.Segments);
+        Assert.Equal(["LoanAdded", "LoanPaymentAdded", "LoanPlanChanged", "LoanPlanChangeDeleted", "LoanPaymentUndone"], Kinds);
+    }
+
+    [Fact]
     public void A_prepayment_that_pays_off_or_comes_before_a_later_change_is_refused()
     {
         var payment = new LoanPayment(Guid.NewGuid(), _loan.Id, LoanPaymentKind.Prepayment, D(2026, 3, 15), TL(280000));

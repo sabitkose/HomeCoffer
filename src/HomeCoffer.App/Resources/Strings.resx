@@ -303,4 +303,5 @@
   <data name="PlanChangeEditor_None" xml:space="preserve"><value>There is no future instalment to change.</value></data>
   <data name="PayoffEditor_Title" xml:space="preserve"><value>Pay off · {0}</value></data>
   <data name="PayoffEditor_Hint" xml:space="preserve"><value>The plan stops after this date and the loan closes.</value></data>
+  <data name="Loan_UndoLater" xml:space="preserve"><value>A later plan change or prepayment exists; undo or delete it first.</value></data>
 </root>

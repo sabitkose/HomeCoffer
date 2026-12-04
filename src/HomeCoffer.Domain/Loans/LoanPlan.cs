@@ -194,6 +194,17 @@ public static class LoanPlan
     }
 
     /// <summary>
+    /// A payment can be undone unless its prepayment segment is no longer the latest one: a later plan change or
+    /// prepayment took its count or amount from it, so that one goes first (the rule of deleting a plan change).
+    /// </summary>
+    public static bool IsUndoable(LoanState state, Guid paymentId)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        var segment = state.Segments.FirstOrDefault(s => s.Payment == paymentId);
+        return segment is null || segment == state.Segments[^1];
+    }
+
+    /// <summary>
     /// The instalments a plan change can start from: dated today or later, not before the latest segment's start, in a
     /// month that is not realized.
     /// </summary>

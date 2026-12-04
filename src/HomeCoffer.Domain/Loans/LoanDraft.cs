@@ -31,6 +31,9 @@ public enum LoanProblem
     ChangeLater,
     Closed,
     NotChangeable,
+
+    /// <summary>A later plan segment exists (a plan change or another prepayment); undo or delete it first.</summary>
+    UndoLater,
 }
 
 public readonly record struct LoanDraftError(LoanField Field, LoanProblem Problem);

@@ -732,6 +732,8 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
+                <TextBlock Classes="fieldError" Text="{Binding UndoError}" IsVisible="{Binding UndoError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                           TextWrapping="Wrap" />
                 <Grid ColumnDefinitions="*,Auto">
                   <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                     <TextBlock Text="{x:Static res:Strings.Modal_Total}" FontSize="12" Foreground="#4B5563" VerticalAlignment="Center" />

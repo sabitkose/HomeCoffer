@@ -31,8 +31,16 @@ internal static class LoanMessages
         LoanProblem.ChangeLater => Strings.PrepaymentEditor_ChangeLater,
         LoanProblem.Closed => Strings.LoanEditor_Closed,
         LoanProblem.NotChangeable => Strings.PlanChangeEditor_NotChangeable,
+        LoanProblem.UndoLater => Strings.Loan_UndoLater,
         _ => Strings.CardEditor_Positive,
     };
+
+    /// <summary>The reason the store gave for refusing a loan write.</summary>
+    public static string For(LoanRefusedException refusal)
+    {
+        ArgumentNullException.ThrowIfNull(refusal);
+        return For(new LoanDraftError(LoanField.Loan, refusal.Problem));
+    }
 
     public static string Source(SegmentSource source) => source switch
     {
