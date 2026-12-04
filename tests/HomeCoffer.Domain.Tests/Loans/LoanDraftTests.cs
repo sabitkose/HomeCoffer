@@ -46,6 +46,16 @@ public sealed class LoanDraftTests
     }
 
     [Fact]
+    public void A_new_loan_starts_with_an_instalment_today_or_later()
+    {
+        var draft = Valid() with { NextDate = D(2026, 6, 10), EarliestNextDate = D(2026, 6, 10) };
+
+        Assert.Empty(draft.Validate(Calendar));
+        Assert.Contains(new LoanDraftError(LoanField.Date, LoanProblem.InPast), (draft with { NextDate = D(2026, 5, 10) }).Validate(Calendar));
+        Assert.Empty((draft with { NextDate = D(2026, 5, 10), EarliestNextDate = null }).Validate(Calendar));
+    }
+
+    [Fact]
     public void A_monthly_next_date_must_fall_on_the_payment_day()
     {
         Assert.Contains(new LoanDraftError(LoanField.Date, LoanProblem.NotOnPaymentDay),

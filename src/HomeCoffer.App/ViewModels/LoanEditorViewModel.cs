@@ -35,6 +35,7 @@ internal static class LoanMessages
         LoanProblem.StartLocked => Strings.LoanEditor_StartLocked,
         LoanProblem.BeforeStart => Strings.LoanEditor_DateBeforeStart,
         LoanProblem.InFuture => Strings.LoanEditor_DateInFuture,
+        LoanProblem.InPast => Strings.LoanEditor_NextInPast,
         _ => Strings.CardEditor_Positive,
     };
 
@@ -350,6 +351,7 @@ public sealed partial class LoanEditorViewModel : ObservableObject
             Frequency = SelectedFrequency.Frequency,
             NextDate = NextDate is { } next ? DateOnly.FromDateTime(next) : null,
             PaymentDay = IsMonthly ? day : null,
+            EarliestNextDate = IsNew ? _screen.Today : null,
         };
         var errors = draft.Validate(_store.Calendar);
 

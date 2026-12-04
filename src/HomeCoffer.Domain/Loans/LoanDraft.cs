@@ -43,6 +43,9 @@ public enum LoanProblem
 
     /// <summary>A principal update, prepayment or payoff dated after today.</summary>
     InFuture,
+
+    /// <summary>A new loan's next instalment lies in the past (past instalments are never created).</summary>
+    InPast,
 }
 
 public readonly record struct LoanDraftError(LoanField Field, LoanProblem Problem);
@@ -88,6 +91,9 @@ public sealed record LoanDraft
 
     /// <summary>Monthly only; blank means the next date's day.</summary>
     public int? PaymentDay { get; init; }
+
+    /// <summary>For a new loan, today: past instalments are never created, so the next one is today or later.</summary>
+    public DateOnly? EarliestNextDate { get; init; }
 
     public static LoanDraft New(Currency currency) => new() { Currency = currency };
 
@@ -179,6 +185,10 @@ public sealed record LoanDraft
         if (NextDate is null)
         {
             Add(LoanField.Date, LoanProblem.Required);
+        }
+        else if (NextDate < EarliestNextDate)
+        {
+            Add(LoanField.Date, LoanProblem.InPast);
         }
 
         if (Frequency == LoanFrequency.Monthly)

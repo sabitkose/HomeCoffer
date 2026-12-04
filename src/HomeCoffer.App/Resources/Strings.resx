@@ -306,4 +306,5 @@
   <data name="Loan_UndoLater" xml:space="preserve"><value>A later plan change or prepayment exists; undo or delete it first.</value></data>
   <data name="LoanEditor_DateBeforeStart" xml:space="preserve"><value>The date cannot be before the loan's start.</value></data>
   <data name="LoanEditor_DateInFuture" xml:space="preserve"><value>The date cannot be in the future.</value></data>
+  <data name="LoanEditor_NextInPast" xml:space="preserve"><value>The next instalment cannot be in the past.</value></data>
 </root>

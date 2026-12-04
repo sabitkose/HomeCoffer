@@ -306,4 +306,5 @@
   <data name="Loan_UndoLater" xml:space="preserve"><value>Daha sonra yapılmış bir taksit değişikliği veya ara ödeme var; önce onu geri alın ya da silin.</value></data>
   <data name="LoanEditor_DateBeforeStart" xml:space="preserve"><value>Tarih, kredinin başlangıcından önce olamaz.</value></data>
   <data name="LoanEditor_DateInFuture" xml:space="preserve"><value>Tarih ileri bir tarih olamaz.</value></data>
+  <data name="LoanEditor_NextInPast" xml:space="preserve"><value>Sonraki taksit geçmiş bir tarihte olamaz.</value></data>
 </root>

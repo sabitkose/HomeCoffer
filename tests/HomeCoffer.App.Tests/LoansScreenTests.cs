@@ -69,6 +69,26 @@ public sealed class LoansScreenTests : EditorFixture
     }
 
     [Fact]
+    public void A_new_loan_refuses_a_next_instalment_in_the_past()
+    {
+        var screen = NewScreen();
+        screen.AddLoanCommand.Execute(null);
+        var editor = Editor(screen);
+
+        editor.NameText = "Home loan";
+        editor.PrincipalText = "280000";
+        editor.AmountText = "25000";
+        editor.CountText = "12";
+        editor.NextDate = new DateTime(2026, 5, 10);
+
+        Assert.Equal(Strings.LoanEditor_NextInPast, editor.NextDateError);
+        Assert.False(editor.CanSave);
+        editor.NextDate = new DateTime(2026, 6, 10);
+        Assert.Null(editor.NextDateError);
+        Assert.True(editor.CanSave);
+    }
+
+    [Fact]
     public void A_loan_without_history_can_correct_its_start()
     {
         var loan = LoanSeed.AddLoan(Store);
