@@ -314,6 +314,13 @@ Dialogs and the store check the same rules; the store's refusal reason is shown 
   treated elsewhere); only cells with no payment add to the overdue lines.
 - Quantity warnings in a snapshot's details are computed from the current trades, so they can change when trades change
   later.
+- Snapshot table (2026-12-05): account columns follow the screen's group order (cash and bank, metals, currencies,
+  investments, home and car, other). Within a debt source, and among receivables, columns come in order of first
+  appearance, newest snapshot first. Per-currency total columns: main currency first, then currencies by code, grams of
+  gold last. Overdue columns are headed "Overdue payments (TRY)". Cells are 150 wide with the full text as a tooltip.
+  In the opened row the per-unit totals read "Total assets … · Total debt … · Net worth …", one line per unit, the main
+  currency first; corrected lines are listed under "Corrected by hand". The "Show totals in" choice survives a refresh
+  while the unit is still a valuation unit, else it goes back to the main currency.
 
 ## Out of scope
 
