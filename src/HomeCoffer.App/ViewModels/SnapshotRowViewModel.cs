@@ -14,6 +14,7 @@ public sealed partial class SnapshotRowViewModel : ObservableObject
     private readonly Snapshot _snapshot;
     private readonly IReadOnlyList<SnapshotColumn> _columns;
     private readonly Dictionary<AssetId, Asset> _assets;
+    private readonly string[] _columnCells;
 
     public SnapshotRowViewModel(Snapshot snapshot, IReadOnlyList<SnapshotColumn> columns, IReadOnlyList<ValuationUnit> units, ValuationUnit main,
         ValuationUnit shown, IReadOnlyDictionary<AssetId, AssetState> states, AssetsViewModel screen)
@@ -27,11 +28,13 @@ public sealed partial class SnapshotRowViewModel : ObservableObject
         Id = snapshot.Id;
         DateText = DisplayText.Date(snapshot.Date);
         OpenLabel = DisplayText.Format(Strings.Snapshot_OpenLabel, DateText);
-        UnitTotalLines = units.Select(u => SnapshotValuation.In(snapshot, u, _assets))
-            .Select(t => DisplayText.Format(Strings.Snapshot_UnitTotals, Total(t, x => x.TotalAssets), Total(t, x => x.TotalDebt), Total(t, x => x.NetWorth)))
+        _columnCells = _columns.Select(c => SnapshotText.Cell(_snapshot, c, _assets)).ToArray();
+        UnitTotalLines = units.Select(u => (Unit: u, Totals: SnapshotValuation.In(snapshot, u, _assets)))
+            .Select(t => DisplayText.Format(Strings.Snapshot_UnitTotals, SnapshotText.Unit(t.Unit),
+                Total(t.Totals, x => x.TotalAssets), Total(t.Totals, x => x.TotalDebt), Total(t.Totals, x => x.NetWorth)))
             .ToArray();
         CorrectedLines = snapshot.Lines.Where(l => l.Corrected)
-            .Select(l => DisplayText.Format(Strings.Snapshot_Line, SnapshotText.LineName(l), SnapshotText.Amount(l.Amount.Amount, ValuationUnit.Of(l.Amount.Currency))))
+            .Select(l => DisplayText.Format(Strings.Snapshot_Line, SnapshotText.LineName(l), SnapshotText.LineAmount(l)))
             .ToArray();
         RateLines = snapshot.Rates.UsdPerUnit.Keys.Append(ValuationUnit.Usd)
             .Where(u => u != main && (u != ValuationUnit.Usd || snapshot.Rates.Has(main)))
@@ -55,7 +58,7 @@ public sealed partial class SnapshotRowViewModel : ObservableObject
     [ObservableProperty]
     public partial IReadOnlyList<string> Cells { get; private set; } = [];
 
-    /// <summary>"Total assets … · Total debt … · Net worth …", one per valuation unit.</summary>
+    /// <summary>"TRY: Total assets … · Total debt … · Net worth …", one per valuation unit.</summary>
     public IReadOnlyList<string> UnitTotalLines { get; }
 
     public IReadOnlyList<string> CorrectedLines { get; }
@@ -74,11 +77,11 @@ public sealed partial class SnapshotRowViewModel : ObservableObject
     [ObservableProperty]
     public partial bool ConfirmingDelete { get; private set; }
 
-    /// <summary>Recomputes the last three cells in <paramref name="unit"/>; the other cells do not depend on it.</summary>
+    /// <summary>Sets the cells to the column cells (computed once, they do not depend on the unit) plus the three totals in <paramref name="unit"/>.</summary>
     internal void ShowTotalsIn(ValuationUnit unit)
     {
         var totals = SnapshotValuation.In(_snapshot, unit, _assets);
-        Cells = [.. _columns.Select(c => SnapshotText.Cell(_snapshot, c, _assets)),
+        Cells = [.. _columnCells,
             Total(totals, t => t.TotalAssets), Total(totals, t => t.TotalDebt), Total(totals, t => t.NetWorth)];
     }
 

@@ -399,7 +399,7 @@
   <data name="Snapshots_ShowTotalsIn" xml:space="preserve"><value>Show totals in</value></data>
   <data name="Snapshots_UnitTotal" xml:space="preserve"><value>{0} total</value></data>
   <data name="Snapshots_OverdueColumn" xml:space="preserve"><value>{0} ({1})</value></data>
-  <data name="Snapshot_UnitTotals" xml:space="preserve"><value>Total assets {0} · Total debt {1} · Net worth {2}</value></data>
+  <data name="Snapshot_UnitTotals" xml:space="preserve"><value>{0}: Total assets {1} · Total debt {2} · Net worth {3}</value></data>
   <data name="Snapshot_CorrectedLines" xml:space="preserve"><value>Corrected by hand</value></data>
   <data name="Snapshot_OpenLabel" xml:space="preserve"><value>Open the snapshot of {0}</value></data>
   <data name="Unit_GoldGrams" xml:space="preserve"><value>g gold</value></data>
@@ -407,7 +407,6 @@
   <data name="Snapshot_Rate" xml:space="preserve"><value>1 {0} = {1} {2}</value></data>
   <data name="Snapshot_Line" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Snapshot_Overdue" xml:space="preserve"><value>Overdue payments</value></data>
-  <data name="Snapshot_Corrected" xml:space="preserve"><value>{0} (corrected by hand)</value></data>
   <data name="Subtotal_MoneyAssets" xml:space="preserve"><value>Money assets</value></data>
   <data name="Subtotal_Investments" xml:space="preserve"><value>Investments</value></data>
   <data name="Subtotal_Valuables" xml:space="preserve"><value>Valuables</value></data>

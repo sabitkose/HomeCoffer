@@ -1,6 +1,7 @@
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.VisualTree;
 
 namespace HomeCoffer.App.Views;
@@ -24,6 +25,15 @@ public partial class AssetsView : UserControl
         if (sender is TextBox box)
         {
             Avalonia.Threading.Dispatcher.UIThread.Post(() => box.Focus(), Avalonia.Threading.DispatcherPriority.Input);
+        }
+    }
+
+    /// <summary>A click or tap on a snapshot row outside the date button opens or closes it (the button handles itself, and the keyboard).</summary>
+    private void OnRowTapped(object? sender, TappedEventArgs e)
+    {
+        if (sender is Control { DataContext: ViewModels.SnapshotRowViewModel row } && e.Source is Visual source && source.FindAncestorOfType<Button>(true) is null && row.ToggleCommand.CanExecute(null))
+        {
+            row.ToggleCommand.Execute(null);
         }
     }
 

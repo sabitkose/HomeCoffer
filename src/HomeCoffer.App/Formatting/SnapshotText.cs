@@ -70,9 +70,16 @@ public static class SnapshotText
                     return Strings.Snapshots_Missing;
                 }
 
-                var text = Amount(line.Amount.Amount, ValuationUnit.Of(line.Amount.Currency));
+                var text = LineAmount(line);
                 return line.Corrected ? text + " ✎" : text;
         }
+    }
+
+    /// <summary>A debt line's amount in its own currency.</summary>
+    public static string LineAmount(SnapshotDebtLine line)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        return Amount(line.Amount.Amount, ValuationUnit.Of(line.Amount.Currency));
     }
 
     public static string LineName(SnapshotDebtLine line)

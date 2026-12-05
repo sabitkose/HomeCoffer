@@ -169,7 +169,7 @@ The tab formerly named Assets ("Varlıklar") is renamed "Net worth history" ("Va
 Columns, left to right, in five groups:
 
 1. **Accounts** — one column per asset account counted by at least one snapshot, headed by its name, ordered as the
-   account groups (Cash and bank, then Currency and Metal, Investments, Home, Car and Other) and by name within a group.
+   account groups (Cash and bank, then Metal, Currency, Investments, Home and Car, Other) and by name within a group.
 2. **Receivables** — one column per receivable line.
 3. **Debts** — one column per loan, card and personal debt line and one per overdue-payments currency, in the order the
    lines are computed (loans, cards, personal debts, overdue).

@@ -98,7 +98,7 @@ public sealed class SnapshotTableTests : EditorFixture
         screen.ShownUnit = screen.UnitChoices.Single(c => c.Label == "EUR");
 
         Assert.Equal([Strings.Snapshots_Missing, Strings.Snapshots_Missing, Strings.Snapshots_Missing], screen.SnapshotRows[0].Cells.TakeLast(3));
-        Assert.Equal(DisplayText.Format(Strings.Snapshot_UnitTotals, Strings.Snapshots_Missing, Strings.Snapshots_Missing, Strings.Snapshots_Missing),
+        Assert.Equal(DisplayText.Format(Strings.Snapshot_UnitTotals, "EUR", Strings.Snapshots_Missing, Strings.Snapshots_Missing, Strings.Snapshots_Missing),
             screen.SnapshotRows[0].UnitTotalLines[1]);
     }
 
@@ -131,9 +131,9 @@ public sealed class SnapshotTableTests : EditorFixture
         var row = Assert.Single(new AssetsViewModel(Store, Time).SnapshotRows);
 
         // 4,000 + 22 g × 3,000 + 6,000 = 76,000 TRY of assets; 76,000 − 20,000 = 56,000 TRY net worth.
-        Assert.Equal(DisplayText.Format(Strings.Snapshot_UnitTotals, SnapshotText.Amount(76000, TryUnit), SnapshotText.Amount(20000, TryUnit),
+        Assert.Equal(DisplayText.Format(Strings.Snapshot_UnitTotals, "TRY", SnapshotText.Amount(76000, TryUnit), SnapshotText.Amount(20000, TryUnit),
             SnapshotText.Amount(56000, TryUnit)), row.UnitTotalLines[0]);
-        Assert.Equal(DisplayText.Format(Strings.Snapshot_UnitTotals, SnapshotText.Amount(1900, ValuationUnit.Usd), SnapshotText.Amount(500, ValuationUnit.Usd),
+        Assert.Equal(DisplayText.Format(Strings.Snapshot_UnitTotals, "USD", SnapshotText.Amount(1900, ValuationUnit.Usd), SnapshotText.Amount(500, ValuationUnit.Usd),
             SnapshotText.Amount(1400, ValuationUnit.Usd)), row.UnitTotalLines[1]);
         Assert.Equal(3, row.UnitTotalLines.Count);
         Assert.True(row.HasCorrected);

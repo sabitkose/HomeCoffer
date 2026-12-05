@@ -137,7 +137,7 @@
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:SnapshotRowViewModel">
                     <StackPanel>
-                      <Grid ColumnDefinitions="140,*">
+                      <Grid ColumnDefinitions="140,*" Background="Transparent" Tapped="OnRowTapped">
                         <Button Command="{Binding ToggleCommand}" Background="Transparent" Padding="0,6" HorizontalAlignment="Stretch"
                                 HorizontalContentAlignment="Left" AutomationProperties.Name="{Binding OpenLabel}">
                           <TextBlock Text="{Binding DateText}" FontWeight="SemiBold" />
