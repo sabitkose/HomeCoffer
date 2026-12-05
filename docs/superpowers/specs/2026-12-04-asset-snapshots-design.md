@@ -279,6 +279,12 @@ Dialogs and the store check the same rules; the store's refusal reason is shown 
 - A trade-based account's kind and held currency also lock once a snapshot counts it.
 - Rates shown in the main currency are rounded to 8 decimals.
 - The Close dialog returns to the screen, also when opened from the account dialog.
+- Editing a saved snapshot shows the accounts it counts with their saved figures; an account eligible on its date that it
+  does not count gets an empty, optional field, and left empty it stays uncounted.
+- An expense cell with any payment dated on or before the snapshot date is not counted as overdue (as realized cells are
+  treated elsewhere); only cells with no payment add to the overdue lines.
+- Quantity warnings in a snapshot's details are computed from the current trades, so they can change when trades change
+  later.
 
 ## Out of scope
 

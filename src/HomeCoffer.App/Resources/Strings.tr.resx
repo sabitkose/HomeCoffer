@@ -443,4 +443,5 @@
   <data name="UnitsEditor_Remove" xml:space="preserve"><value>Kaldır</value></data>
   <data name="UnitsEditor_RemoveLabel" xml:space="preserve"><value>{0} birimini kaldır</value></data>
   <data name="Unit_GoldGramsChoice" xml:space="preserve"><value>Gram altın</value></data>
+  <data name="SnapshotEditor_LeftEmpty" xml:space="preserve"><value>Boş bırakılırsa sayılmaz</value></data>
 </root>

@@ -161,4 +161,66 @@ public sealed class SnapshotEditorTests : EditorFixture
         Assert.Equal(_june.Id, saved.Id);
         Assert.Equal(2200m, saved.Accounts.Single(l => l.Account == _wallet.Id).Amount);
     }
+
+    private SnapshotEditorViewModel Edit()
+    {
+        _screen.SnapshotRows.Single(r => r.Id == _june.Id).EditCommand.Execute(null);
+        return Assert.IsType<SnapshotEditorViewModel>(_screen.Dialog);
+    }
+
+    [Fact]
+    public void Editing_leaves_an_account_the_snapshot_did_not_count_empty_and_optional()
+    {
+        var bank = AddBank(Store);
+        var editor = Edit();
+
+        Assert.Equal("", Field(editor, bank).AmountText);
+        Assert.Equal("", Field(editor, _gold).AmountText);
+        Assert.Null(Field(editor, bank).AmountError);
+        Assert.True(editor.CanSave);
+        editor.SaveCommand.Execute(null);
+
+        Assert.Equal([new SnapshotAccountLine(_wallet.Id, 2000)], Assert.Single(Store.LoadSnapshots()).Accounts);
+    }
+
+    [Fact]
+    public void Editing_saves_a_figure_typed_for_an_account_the_snapshot_did_not_count()
+    {
+        var bank = AddBank(Store);
+        var editor = Edit();
+
+        Field(editor, bank).AmountText = "700";
+        Assert.True(editor.CanSave);
+        editor.SaveCommand.Execute(null);
+
+        Assert.Equal([new SnapshotAccountLine(_wallet.Id, 2000), new SnapshotAccountLine(bank.Id, 700)],
+            Assert.Single(Store.LoadSnapshots()).Accounts);
+    }
+
+    [Fact]
+    public void Editing_does_not_prefill_a_traded_account_started_back_dated_after_the_snapshot()
+    {
+        var silver = new Asset(AssetId.New(), "Silver", AssetKind.Metal, null, Try, new StartPosition(5, 1000, D(2026, 1, 1)));
+        Store.AddAsset(silver);
+        var editor = Edit();
+
+        Assert.Equal("", Field(editor, silver).AmountText);
+        Assert.True(editor.CanSave);
+        editor.SaveCommand.Execute(null);
+
+        Assert.DoesNotContain(Assert.Single(Store.LoadSnapshots()).Accounts, l => l.Account == silver.Id);
+    }
+
+    [Fact]
+    public void Editing_keeps_an_uncounted_field_empty_and_optional_across_a_date_change()
+    {
+        var bank = AddBank(Store);
+        var editor = Edit();
+
+        editor.Date = new DateTime(2026, 5, 15);
+
+        Assert.Equal("2000", Field(editor, _wallet).AmountText);
+        Assert.Equal("", Field(editor, bank).AmountText);
+        Assert.True(editor.CanSave);
+    }
 }

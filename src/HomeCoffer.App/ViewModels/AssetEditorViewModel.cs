@@ -291,7 +291,7 @@ public sealed partial class AssetEditorViewModel : ObservableObject
             _store.ReopenAsset(id);
             _screen.CloseDialog(changed: true);
         }
-        catch (InvalidOperationException)
+        catch (Exception error) when (error is InvalidOperationException or ArgumentException or KeyNotFoundException)
         {
             SaveError = Strings.Editor_SaveFailed;
         }

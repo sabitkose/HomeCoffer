@@ -443,4 +443,5 @@
   <data name="UnitsEditor_Remove" xml:space="preserve"><value>Remove</value></data>
   <data name="UnitsEditor_RemoveLabel" xml:space="preserve"><value>Remove {0}</value></data>
   <data name="Unit_GoldGramsChoice" xml:space="preserve"><value>Grams of gold</value></data>
+  <data name="SnapshotEditor_LeftEmpty" xml:space="preserve"><value>Left empty, not counted</value></data>
 </root>

@@ -144,6 +144,25 @@ public sealed class SnapshotStorageTests : IDisposable
     }
 
     [Fact]
+    public void A_trade_edit_that_leaves_a_snapshot_counting_an_account_outside_its_life_is_refused()
+    {
+        var silver = new Asset(AssetId.New(), "Silver", AssetKind.Metal, null, Try);
+        var purchase = new AssetTrade(Guid.NewGuid(), silver.Id, TradeKind.Buy, D(2026, 3, 1), 10, TL(5000));
+        _store.AddAsset(silver);
+        _store.AddTrade(purchase);
+        var snapshot = new Snapshot(SnapshotId.New(), D(2026, 6, 1), Rates(), [new SnapshotAccountLine(silver.Id, 10)], []);
+        _store.AddSnapshot(snapshot);
+        var logged = Log(_database).Count;
+
+        AssetProblem Refused(Action write) => Assert.Throws<AssetRefusedException>(write).Problem;
+
+        Assert.Equal(AssetProblem.Invalidates, Refused(() => _store.UpdateTrade(new AssetTrade(purchase.Id, silver.Id, TradeKind.Buy, D(2026, 6, 5), 10, TL(5000)))));
+        Assert.Equal(AssetProblem.Invalidates, Refused(() => _store.DeleteTrade(purchase.Id)));
+        Assert.Equal(logged, Log(_database).Count);
+        Assert.Equal([purchase], _store.LoadAssetState(silver.Id).Trades);
+    }
+
+    [Fact]
     public void A_snapshot_alone_makes_the_database_not_empty()
     {
         using var database = BudgetDatabase.OpenInMemory();

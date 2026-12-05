@@ -20,9 +20,11 @@ public sealed partial class SnapshotAccountFieldViewModel : ObservableObject
     private readonly IReadOnlyList<CurrencyOption> _currencies;
     private readonly Action _changed;
 
-    internal SnapshotAccountFieldViewModel(AssetState state, SnapshotAccountLine? line, IReadOnlyList<CurrencyOption> currencies, Action changed)
+    internal SnapshotAccountFieldViewModel(AssetState state, SnapshotAccountLine? line, bool isOptional, IReadOnlyList<CurrencyOption> currencies, Action changed)
     {
         State = state;
+        IsOptional = isOptional;
+        Hint = isOptional ? Strings.SnapshotEditor_LeftEmpty : null;
         _currencies = currencies;
         _changed = changed;
         var asset = state.Asset;
@@ -40,6 +42,15 @@ public sealed partial class SnapshotAccountFieldViewModel : ObservableObject
     public AssetId Account => State.Asset.Id;
 
     public string Name { get; }
+
+    /// <summary>An account an edited snapshot did not count: left empty it stays out.</summary>
+    internal bool IsOptional { get; }
+
+    /// <summary>"Left empty, not counted" on an optional field; null otherwise.</summary>
+    public string? Hint { get; }
+
+    /// <summary>An optional field with nothing typed: it adds no line.</summary>
+    internal bool IsSkipped => IsOptional && string.IsNullOrWhiteSpace(AmountText);
 
     /// <summary>"g", the held currency, or empty for valued kinds (they choose a currency).</summary>
     public string UnitText { get; }
@@ -74,9 +85,16 @@ public sealed partial class SnapshotAccountFieldViewModel : ObservableObject
 
     partial void OnCurrencyTextChanged(string value) => _changed();
 
-    /// <summary>The figure as a line, or null with the errors shown.</summary>
+    /// <summary>The figure as a line, or null with the errors shown (or none, for a skipped field).</summary>
     internal SnapshotAccountLine? Parse()
     {
+        if (IsSkipped)
+        {
+            AmountError = null;
+            CurrencyError = null;
+            return null;
+        }
+
         var amount = InputNumber.ParseDecimal(AmountText, out var bad);
         var currency = IsValued ? CurrencyCatalog.Find(_currencies, CurrencyText)?.Currency : null;
         AmountError = bad ? InputNumber.ErrorFor(AmountText, Strings.CardEditor_NotANumber)
@@ -246,7 +264,7 @@ public sealed partial class SnapshotEditorViewModel : ObservableObject
         Title = IsNew ? Strings.SnapshotEditor_TitleNew : Strings.SnapshotEditor_TitleEdit;
         _builtFor = existing?.Date ?? screen.Today;
         Date = _builtFor.ToDateTime(TimeOnly.MinValue);
-        BuildAccounts(existing?.Accounts ?? []);
+        BuildAccounts();
         BuildLines(existing?.Lines ?? Compute(_builtFor));
         _ready = true;
         Update();
@@ -345,19 +363,32 @@ public sealed partial class SnapshotEditorViewModel : ObservableObject
 
     private IReadOnlyList<SnapshotDebtLine> Compute(DateOnly date) => SnapshotDebts.Compute(_sources, date, _store.Calendar);
 
-    /// <summary>One field per account held on the date; a field already shown keeps what was typed.</summary>
-    private void BuildAccounts(IReadOnlyList<SnapshotAccountLine> given)
+    /// <summary>
+    /// One field per account held on the date; a field already shown keeps what was typed. Editing a snapshot shows the
+    /// accounts it counts with their figures and the other eligible accounts empty and optional.
+    /// </summary>
+    private void BuildAccounts()
     {
         var kept = Groups.SelectMany(g => g.Fields).ToDictionary(f => f.Account);
         var fields = _states.Where(s => SnapshotRules.IsEligible(s, _builtFor))
-            .Select(s => kept.GetValueOrDefault(s.Asset.Id) ?? new SnapshotAccountFieldViewModel(s,
-                given.FirstOrDefault(l => l.Account == s.Asset.Id) ?? SnapshotPrefill.Account(s, _builtFor, _others), _currencies, Update))
+            .Select(s => kept.GetValueOrDefault(s.Asset.Id) ?? NewField(s))
             .ToArray();
         Groups.Clear();
         foreach (var group in fields.GroupBy(f => SnapshotRules.SubtotalOf(f.State.Asset.Kind)).OrderBy(g => g.Key))
         {
             Groups.Add(new SnapshotFieldGroup(SnapshotText.SubtotalName(group.Key), group.ToArray()));
         }
+    }
+
+    private SnapshotAccountFieldViewModel NewField(AssetState state)
+    {
+        if (_existing is null)
+        {
+            return new SnapshotAccountFieldViewModel(state, SnapshotPrefill.Account(state, _builtFor, _others), false, _currencies, Update);
+        }
+
+        var counted = _existing.Accounts.FirstOrDefault(l => l.Account == state.Asset.Id);
+        return new SnapshotAccountFieldViewModel(state, counted, counted is null, _currencies, Update);
     }
 
     private void BuildLines(IReadOnlyList<SnapshotDebtLine> lines)
@@ -434,7 +465,7 @@ public sealed partial class SnapshotEditorViewModel : ObservableObject
         {
             var current = Debts.Concat(Receivables).Select(f => f.Parse() ?? f.Line).ToArray();
             _builtFor = date;
-            BuildAccounts([]);
+            BuildAccounts();
             BuildLines(SnapshotDebts.Merge(current, Compute(date)));
         }
 
@@ -442,13 +473,18 @@ public sealed partial class SnapshotEditorViewModel : ObservableObject
             : _others.Any(s => s.Date == date) ? Strings.Snapshot_DateTaken
             : null;
         var fields = Groups.SelectMany(g => g.Fields).ToArray();
-        var accounts = fields.Select(f => f.Parse()).ToArray();
+        var parsed = fields.Select(f => f.Parse()).ToArray();
+        var accounts = new List<SnapshotAccountLine?>();
         for (var i = 0; i < fields.Length; i++)
         {
-            fields[i].WarningText = accounts[i] is { } line && SnapshotRules.Warnings(date, [line], _byId) is [var warning]
+            fields[i].WarningText = parsed[i] is { } line && SnapshotRules.Warnings(date, [line], _byId) is [var warning]
                 ? DisplayText.Format(Strings.SnapshotEditor_Warning, AssetText.Quantity(fields[i].State.Asset, warning.Held),
                     AssetText.Quantity(fields[i].State.Asset, warning.Counted))
                 : null;
+            if (!fields[i].IsSkipped)
+            {
+                accounts.Add(parsed[i]);
+            }
         }
 
         var lineFields = Debts.Concat(Receivables).ToArray();
