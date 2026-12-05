@@ -489,7 +489,7 @@ public sealed partial class SnapshotEditorViewModel : ObservableObject
 
         var lineFields = Debts.Concat(Receivables).ToArray();
         var lines = lineFields.Select(f => f.Parse()).ToArray();
-        BuildRates(fields, lineFields);
+        BuildRates(fields.Where(f => !f.IsSkipped), lineFields);
         var shown = Rates.Select(r => (r.Unit, Rate: r.Parse())).ToArray();
         if (DateError is not null || accounts.Any(a => a is null) || lines.Any(l => l is null) || shown.Any(r => r.Rate is null))
         {

@@ -3,6 +3,7 @@ using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
 using HomeCoffer.App.ViewModels;
 using HomeCoffer.Domain.Assets;
+using HomeCoffer.Domain.Monetary;
 using HomeCoffer.Domain.Snapshots;
 using static HomeCoffer.App.Tests.SnapshotSeed;
 
@@ -222,5 +223,27 @@ public sealed class SnapshotEditorTests : EditorFixture
         Assert.Equal("2000", Field(editor, _wallet).AmountText);
         Assert.Equal("", Field(editor, bank).AmountText);
         Assert.True(editor.CanSave);
+    }
+
+    [Fact]
+    public void An_uncounted_foreign_account_asks_for_a_rate_only_once_a_figure_is_typed()
+    {
+        var euro = Currency.Parse("EUR");
+        var euroUnit = ValuationUnit.Of(euro);
+        var bank = new Asset(AssetId.New(), "Euro bank", AssetKind.BankAccount, euro, euro);
+        Store.AddAsset(bank);
+        var editor = Edit();
+
+        Assert.DoesNotContain(editor.Rates, r => r.Unit == euroUnit);
+        Assert.True(editor.CanSave);
+        editor.SaveCommand.Execute(null);
+        Assert.Equal(_june.Accounts, Assert.Single(Store.LoadSnapshots()).Accounts);
+
+        var again = Edit();
+        Field(again, bank).AmountText = "300";
+        Assert.Contains(again.Rates, r => r.Unit == euroUnit);
+        Assert.False(again.CanSave);
+        Rate(again, euroUnit).Text = "45";
+        Assert.True(again.CanSave);
     }
 }
