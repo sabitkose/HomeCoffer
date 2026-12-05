@@ -167,9 +167,9 @@ public sealed partial class AssetsViewModel : ObservableObject
             open.Add(new AssetBoxViewModel(state, position, balance, this));
         }
 
-        // Cash and bank come first, then the kind order; home and car share a group; boxes keep the order added.
+        // Groups in their rank order; home and car share a group; boxes keep the order added.
         foreach (var group in open.GroupBy(b => b.Kind switch { AssetKind.Car => AssetKind.Home, AssetKind.BankAccount => AssetKind.Cash, var k => k })
-                     .OrderBy(g => g.Key == AssetKind.Cash ? -1 : (int)g.Key))
+                     .OrderBy(g => g.Key.GroupRank()))
         {
             Groups.Add(new AssetGroupViewModel(AssetText.Group(group.Key), group.ToArray()));
         }

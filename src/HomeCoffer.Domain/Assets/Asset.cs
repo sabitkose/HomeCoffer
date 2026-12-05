@@ -42,6 +42,17 @@ public static class AssetKinds
 
     /// <summary>The account names the currency it holds: a currency account, cash and bank accounts.</summary>
     public static bool HoldsCurrency(this AssetKind kind) => kind == AssetKind.Currency || kind.IsBalance();
+
+    /// <summary>The order of the account groups: cash and bank, metals, currencies, investments, home and car, other.</summary>
+    public static int GroupRank(this AssetKind kind) => kind switch
+    {
+        AssetKind.Cash or AssetKind.BankAccount => 0,
+        AssetKind.Metal => 1,
+        AssetKind.Currency => 2,
+        AssetKind.Investment => 3,
+        AssetKind.Home or AssetKind.Car => 4,
+        _ => 5,
+    };
 }
 
 /// <summary>What was held before the app: taken as a purchase of <see cref="Quantity"/> for <see cref="Value"/> (cost currency).</summary>
