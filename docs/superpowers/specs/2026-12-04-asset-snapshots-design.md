@@ -1,6 +1,6 @@
 # Asset snapshots (net worth history) — design
 
-Date: 2026-12-04 · Status: approved design
+Date: 2026-12-04 · Status: approved design (snapshot table revised 2026-12-05)
 
 ## Goal
 
@@ -155,11 +155,36 @@ The tab formerly named Assets ("Varlıklar") is renamed "Net worth history" ("Va
 **Snapshots section (top)**
 
 - Buttons: "New snapshot" and "Units…".
-- Table: one row per snapshot, newest first; columns are the valuation units; each cell is the net worth in that unit.
-- Opening a row (click or Enter) shows below it: total assets, the four subtotals, total debt and net worth in every
-  unit; the account figures; the debt and receivable lines (with the "corrected by hand" mark); the rates; the
-  quantity warnings; "Edit" and "Delete" (delete asks for confirmation).
+- A unit choice above the table ("Show totals in"): the valuation units, the main currency first and chosen by default.
+  The choice is not saved.
+- Table: one row per snapshot, newest first. The table scrolls sideways; the Date column stays fixed on the left. See
+  "Snapshot table" below for the columns.
+- Opening a row (click or Enter) shows below it only what the table does not: the rates; the quantity warnings; the
+  lines corrected by hand; one "Total assets · Total debt · Net worth" line per valuation unit; "Edit" and "Delete"
+  (delete asks for confirmation).
 - Empty: "No snapshots yet." with "Take the first snapshot".
+
+**Snapshot table**
+
+Columns, left to right, in five groups:
+
+1. **Accounts** — one column per asset account counted by at least one snapshot, headed by its name, ordered as the
+   account groups (Cash and bank, then Currency and Metal, Investments, Home, Car and Other) and by name within a group.
+2. **Receivables** — one column per receivable line.
+3. **Debts** — one column per loan, card and personal debt line and one per overdue-payments currency, in the order the
+   lines are computed (loans, cards, personal debts, overdue).
+4. **Per-currency totals** — one column per unit held by the money accounts (Cash, Bank account, Currency, Metal) of any
+   snapshot: "TRY total", "GBP total", "g gold total". A cell is the sum of that snapshot's money-account figures in that
+   unit, not converted and with no debt taken off. Investments, valuables and receivables are not included.
+5. **Totals** — "Total assets", "Total debt" and "Net worth" in the chosen unit (as in "Valuation").
+
+- Cells of groups 1–3 show the figure in its own unit, not converted ("1,500 GBP", "40 g", "2,450,000 TRY"); a line
+  corrected by hand carries a small "✎".
+- A column is identified by the account, or by the line's source kind, source id and currency (overdue lines: by
+  currency); its header is the name in the newest snapshot that has it. Accounts and lines whose source was closed or
+  deleted keep their column.
+- A cell whose snapshot does not count the account or have the line shows "—"; so does a group 4 cell with no figure in
+  that unit, and a group 5 cell when the snapshot has no rate for the chosen unit.
 
 **Accounts section (below)** — the existing account boxes, with a new first group "Cash and bank". Their boxes show
 the latest snapshot balance and date (or "not counted") and offer "Edit" and "Close". The closed list includes closed
@@ -207,6 +232,8 @@ computed debt lines and fictional rates. An existing database gets nothing.
 - `SnapshotDebts` — computes the debt and receivable lines as of a date from loans, cards, personal debts and items.
 - `SnapshotPrefill` — the figures and rates of a new snapshot.
 - `SnapshotValuation` — subtotals, totals, net worth per unit; quantity warnings.
+- `SnapshotTable` — the table's columns across snapshots (accounts, receivables, debts, per-currency totals) and each
+  snapshot's cells.
 - `SnapshotRules` — subtotals, units, which accounts a snapshot dated D counts, quantity on a date, snapshot figures as value records and balances, quantity warnings.
 - `SnapshotChecks` — the rules every saved snapshot keeps (`SnapshotProblem`), run by both the dialog and the store; the dialog parses its own fields.
 - `AssetPosition` (or its caller) takes snapshot figures into account for the current value.
@@ -260,7 +287,9 @@ Dialogs and the store check the same rules; the store's refusal reason is shown 
   eligibility; current value merging snapshot figures; draft validation.
 - **Storage:** round-trip of snapshots, rates, lines and settings; migration from version 5 keeps every row; cascade
   on snapshot delete; one change-log row per write; refused writes with their reasons; delete and close rules.
-- **View models:** table, opened details and empty state; snapshot dialog (defaults, date change refresh, correction
+- **View models:** table columns (order, identity across snapshots, headers from the newest snapshot, "—" cells,
+  per-currency totals of money accounts only, totals in the chosen unit and switching the unit), opened details and
+  empty state; snapshot dialog (defaults, date change refresh, correction
   and back to computed, missing rate, preview); units dialog; cash and bank boxes, close and reopen; tab name and
   Ctrl+3.
 - **Manual:** a checklist for running the app (back up the database first: the first start migrates it to
