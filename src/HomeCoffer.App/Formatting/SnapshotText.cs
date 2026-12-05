@@ -34,6 +34,47 @@ public static class SnapshotText
             : Amount(line.Amount, SnapshotRules.UnitOf(asset, line));
     }
 
+    /// <summary>The account's name, the line's name ("Overdue payments (TRY)" for overdue lines) or "TRY total".</summary>
+    public static string Header(SnapshotColumn column, IReadOnlyDictionary<AssetId, Asset> assets)
+    {
+        ArgumentNullException.ThrowIfNull(column);
+        ArgumentNullException.ThrowIfNull(assets);
+        return column switch
+        {
+            { Account: { } account } => assets[account].Name,
+            { Line: { Source: DebtSource.Overdue } line } => DisplayText.Format(Strings.Snapshots_OverdueColumn, Strings.Snapshot_Overdue,
+                line.Amount.Currency.Code),
+            { Line: { } line } => LineName(line),
+            _ => DisplayText.Format(Strings.Snapshots_UnitTotal, Unit(column.Unit!.Value)),
+        };
+    }
+
+    /// <summary>The snapshot's figure in the column in its own unit, "✎" after a corrected line; "—" when it has none.</summary>
+    public static string Cell(Snapshot snapshot, SnapshotColumn column, IReadOnlyDictionary<AssetId, Asset> assets)
+    {
+        ArgumentNullException.ThrowIfNull(column);
+        ArgumentNullException.ThrowIfNull(assets);
+        switch (column.Group)
+        {
+            case SnapshotColumnGroup.Accounts:
+                return SnapshotTable.AccountLine(snapshot, column) is { } account
+                    ? Figure(assets[account.Account], account)
+                    : Strings.Snapshots_Missing;
+            case SnapshotColumnGroup.CurrencyTotals:
+                return SnapshotTable.CurrencyTotal(snapshot, column, assets) is { } total
+                    ? Amount(total, column.Unit!.Value)
+                    : Strings.Snapshots_Missing;
+            default:
+                if (SnapshotTable.DebtLine(snapshot, column) is not { } line)
+                {
+                    return Strings.Snapshots_Missing;
+                }
+
+                var text = Amount(line.Amount.Amount, ValuationUnit.Of(line.Amount.Currency));
+                return line.Corrected ? text + " ✎" : text;
+        }
+    }
+
     public static string LineName(SnapshotDebtLine line)
     {
         ArgumentNullException.ThrowIfNull(line);

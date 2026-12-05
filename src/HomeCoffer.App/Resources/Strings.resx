@@ -396,6 +396,11 @@
   <data name="Snapshots_None" xml:space="preserve"><value>No snapshots yet.</value></data>
   <data name="Snapshots_Date" xml:space="preserve"><value>Date</value></data>
   <data name="Snapshots_Missing" xml:space="preserve"><value>—</value></data>
+  <data name="Snapshots_ShowTotalsIn" xml:space="preserve"><value>Show totals in</value></data>
+  <data name="Snapshots_UnitTotal" xml:space="preserve"><value>{0} total</value></data>
+  <data name="Snapshots_OverdueColumn" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Snapshot_UnitTotals" xml:space="preserve"><value>Total assets {0} · Total debt {1} · Net worth {2}</value></data>
+  <data name="Snapshot_CorrectedLines" xml:space="preserve"><value>Corrected by hand</value></data>
   <data name="Snapshot_OpenLabel" xml:space="preserve"><value>Open the snapshot of {0}</value></data>
   <data name="Unit_GoldGrams" xml:space="preserve"><value>g gold</value></data>
   <data name="Unit_GoldAmount" xml:space="preserve"><value>{0} g gold</value></data>
@@ -410,7 +415,6 @@
   <data name="Snapshot_TotalAssets" xml:space="preserve"><value>Total assets</value></data>
   <data name="Snapshot_TotalDebt" xml:space="preserve"><value>Total debt</value></data>
   <data name="Snapshot_NetWorth" xml:space="preserve"><value>Net worth</value></data>
-  <data name="Snapshot_Accounts" xml:space="preserve"><value>Accounts</value></data>
   <data name="Snapshot_Debts" xml:space="preserve"><value>Debts</value></data>
   <data name="Snapshot_Rates" xml:space="preserve"><value>Rates</value></data>
   <data name="Snapshot_Warnings" xml:space="preserve"><value>Differences from purchases and sales</value></data>

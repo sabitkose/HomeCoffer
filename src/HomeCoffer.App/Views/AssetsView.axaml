@@ -115,7 +115,7 @@
             <StackPanel Spacing="4">
               <StackPanel Orientation="Horizontal">
                 <TextBlock Text="{x:Static res:Strings.Snapshots_Date}" Width="140" Classes="fieldLabel" />
-                <ItemsControl ItemsSource="{Binding UnitHeaders}">
+                <ItemsControl ItemsSource="{Binding ColumnHeaders}">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" Width="170" TextAlignment="Right" Classes="fieldLabel" /></DataTemplate>
@@ -140,24 +140,11 @@
                       </Button>
                       <Border IsVisible="{Binding IsOpen}" Background="#F9FAFB" CornerRadius="8" Padding="12" Margin="0,0,0,8">
                         <StackPanel Spacing="6">
-                          <ItemsControl ItemsSource="{Binding TotalLines}">
-                            <ItemsControl.ItemTemplate>
-                              <DataTemplate x:DataType="vm:SnapshotTotalLine">
-                                <Grid ColumnDefinitions="160,*">
-                                  <TextBlock Text="{Binding Label}" FontSize="13" FontWeight="SemiBold" />
-                                  <TextBlock Grid.Column="1" Text="{Binding Values}" FontSize="13" TextWrapping="Wrap" />
-                                </Grid>
-                              </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                          </ItemsControl>
-                          <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Snapshot_Accounts}" />
-                          <ItemsControl ItemsSource="{Binding AccountLines}" ItemTemplate="{StaticResource TextLine}" />
-                          <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Snapshot_Debts}" />
-                          <ItemsControl ItemsSource="{Binding DebtLines}" ItemTemplate="{StaticResource TextLine}" />
-                          <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Subtotal_Receivables}" />
-                          <ItemsControl ItemsSource="{Binding ReceivableLines}" ItemTemplate="{StaticResource TextLine}" />
+                          <ItemsControl ItemsSource="{Binding UnitTotalLines}" ItemTemplate="{StaticResource TextLine}" />
                           <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Snapshot_Rates}" />
                           <ItemsControl ItemsSource="{Binding RateLines}" ItemTemplate="{StaticResource TextLine}" />
+                          <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Snapshot_CorrectedLines}" IsVisible="{Binding HasCorrected}" />
+                          <ItemsControl ItemsSource="{Binding CorrectedLines}" ItemTemplate="{StaticResource TextLine}" IsVisible="{Binding HasCorrected}" />
                           <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Snapshot_Warnings}" IsVisible="{Binding HasWarnings}" />
                           <ItemsControl ItemsSource="{Binding WarningLines}" ItemTemplate="{StaticResource TextLine}" IsVisible="{Binding HasWarnings}" />
                           <StackPanel Orientation="Horizontal" Spacing="8">

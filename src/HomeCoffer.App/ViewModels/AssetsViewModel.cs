@@ -10,6 +10,12 @@ using HomeCoffer.Domain.Snapshots;
 
 namespace HomeCoffer.App.ViewModels;
 
+/// <summary>A valuation unit in the "Show totals in" choice.</summary>
+public sealed record UnitChoice(ValuationUnit Unit, string Label)
+{
+    public override string ToString() => Label;
+}
+
 /// <summary>The Net worth history screen: snapshots, totals per currency, open accounts grouped by kind, and the closed ones.</summary>
 public sealed partial class AssetsViewModel : ObservableObject
 {
@@ -31,10 +37,31 @@ public sealed partial class AssetsViewModel : ObservableObject
     /// <summary>The main currency as a unit; rates are shown in it.</summary>
     public ValuationUnit MainUnit { get; private set; } = ValuationUnit.Usd;
 
-    /// <summary>The valuation units: the table's columns.</summary>
+    /// <summary>The valuation units, main currency first.</summary>
     public IReadOnlyList<ValuationUnit> Units { get; private set; } = [];
 
-    public ObservableCollection<string> UnitHeaders { get; } = [];
+    /// <summary>The table's headers after the Date column: accounts, lines, money totals, then the three totals.</summary>
+    public ObservableCollection<string> ColumnHeaders { get; } = [];
+
+    /// <summary>The "Show totals in" choices: the valuation units, main currency first.</summary>
+    public ObservableCollection<UnitChoice> UnitChoices { get; } = [];
+
+    /// <summary>The unit of the table's three total columns; not saved.</summary>
+    [ObservableProperty]
+    public partial UnitChoice? ShownUnit { get; set; }
+
+    partial void OnShownUnitChanged(UnitChoice? value)
+    {
+        if (value is null)
+        {
+            return;
+        }
+
+        foreach (var row in SnapshotRows)
+        {
+            row.ShowTotalsIn(value.Unit);
+        }
+    }
 
     /// <summary>Newest first.</summary>
     public ObservableCollection<SnapshotRowViewModel> SnapshotRows { get; } = [];
@@ -184,20 +211,34 @@ public sealed partial class AssetsViewModel : ObservableObject
 
         var main = UnitSettings.Main(_store);
         MainUnit = ValuationUnit.Of(main);
-        Units = UnitSettings.Units(_store, main);
-        UnitHeaders.Clear();
-        foreach (var unit in Units)
-        {
-            UnitHeaders.Add(SnapshotText.Unit(unit));
-        }
+        var units = UnitSettings.Units(_store, main);
+        Units = [.. units.Where(u => u == MainUnit), .. units.Where(u => u != MainUnit)];
 
         var byId = states.ToDictionary(s => s.Asset.Id);
+        var assets = states.ToDictionary(s => s.Asset.Id, s => s.Asset);
+        var columns = SnapshotTable.Columns(Snapshots, assets, MainUnit);
+        ColumnHeaders.Clear();
+        foreach (var header in columns.Select(c => SnapshotText.Header(c, assets))
+                     .Concat([Strings.Snapshot_TotalAssets, Strings.Snapshot_TotalDebt, Strings.Snapshot_NetWorth]))
+        {
+            ColumnHeaders.Add(header);
+        }
+
+        // Rows are rebuilt before the choice is reset, so OnShownUnitChanged only touches the new rows.
+        var shown = Units.Contains(ShownUnit?.Unit ?? MainUnit) ? ShownUnit?.Unit ?? MainUnit : MainUnit;
         SnapshotRows.Clear();
         foreach (var snapshot in Snapshots.OrderByDescending(s => s.Date))
         {
-            SnapshotRows.Add(new SnapshotRowViewModel(snapshot, Units, MainUnit, byId, this));
+            SnapshotRows.Add(new SnapshotRowViewModel(snapshot, columns, Units, MainUnit, shown, byId, this));
         }
 
+        UnitChoices.Clear();
+        foreach (var unit in Units)
+        {
+            UnitChoices.Add(new UnitChoice(unit, SnapshotText.Unit(unit)));
+        }
+
+        ShownUnit = UnitChoices.FirstOrDefault(c => c.Unit == shown);
         HasNoSnapshots = Snapshots.Count == 0;
     }
 }

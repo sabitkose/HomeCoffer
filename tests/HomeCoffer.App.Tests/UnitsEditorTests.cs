@@ -50,7 +50,7 @@ public sealed class UnitsEditorTests : EditorFixture
         Assert.Null(_screen.Dialog);
         Assert.Equal(Try, Store.MainCurrency);
         Assert.Equal([ValuationUnit.Of(Try), ValuationUnit.GoldGram, ValuationUnit.Parse("EUR")], Store.ValuationUnits);
-        Assert.Equal(["TRY", Strings.Unit_GoldGrams, "EUR"], _screen.UnitHeaders);
+        Assert.Equal(["TRY", Strings.Unit_GoldGrams, "EUR"], _screen.UnitChoices.Select(c => c.Label));
     }
 
     [Fact]

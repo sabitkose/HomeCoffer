@@ -7,51 +7,42 @@ using HomeCoffer.Domain.Snapshots;
 
 namespace HomeCoffer.App.ViewModels;
 
-/// <summary>A label and its value in every valuation unit.</summary>
-public sealed record SnapshotTotalLine(string Label, string Values);
-
-/// <summary>One snapshot in the table: its net worth per unit; opened, everything it counted.</summary>
+/// <summary>One snapshot in the table: a cell per column; opened, what the table does not show.</summary>
 public sealed partial class SnapshotRowViewModel : ObservableObject
 {
     private readonly AssetsViewModel _screen;
+    private readonly Snapshot _snapshot;
+    private readonly IReadOnlyList<SnapshotColumn> _columns;
+    private readonly Dictionary<AssetId, Asset> _assets;
 
-    public SnapshotRowViewModel(Snapshot snapshot, IReadOnlyList<ValuationUnit> units, ValuationUnit main,
-        IReadOnlyDictionary<AssetId, AssetState> states, AssetsViewModel screen)
+    public SnapshotRowViewModel(Snapshot snapshot, IReadOnlyList<SnapshotColumn> columns, IReadOnlyList<ValuationUnit> units, ValuationUnit main,
+        ValuationUnit shown, IReadOnlyDictionary<AssetId, AssetState> states, AssetsViewModel screen)
     {
-        ArgumentNullException.ThrowIfNull(snapshot);
         ArgumentNullException.ThrowIfNull(units);
         ArgumentNullException.ThrowIfNull(states);
+        _snapshot = snapshot ?? throw new ArgumentNullException(nameof(snapshot));
+        _columns = columns ?? throw new ArgumentNullException(nameof(columns));
         _screen = screen ?? throw new ArgumentNullException(nameof(screen));
+        _assets = states.ToDictionary(p => p.Key, p => p.Value.Asset);
         Id = snapshot.Id;
         DateText = DisplayText.Date(snapshot.Date);
         OpenLabel = DisplayText.Format(Strings.Snapshot_OpenLabel, DateText);
-        var assets = states.ToDictionary(p => p.Key, p => p.Value.Asset);
-        var totals = units.Select(u => SnapshotValuation.In(snapshot, u, assets)).ToArray();
-        Cells = totals.Select(t => t is null ? Strings.Snapshots_Missing : SnapshotText.Amount(t.NetWorth, t.Unit)).ToArray();
-        TotalLines =
-        [
-            new(Strings.Snapshot_TotalAssets, SnapshotText.Totals(totals, t => t.TotalAssets)),
-            new(SnapshotText.SubtotalName(Subtotal.MoneyAssets), SnapshotText.Totals(totals, t => t.MoneyAssets)),
-            new(SnapshotText.SubtotalName(Subtotal.Investments), SnapshotText.Totals(totals, t => t.Investments)),
-            new(SnapshotText.SubtotalName(Subtotal.Valuables), SnapshotText.Totals(totals, t => t.Valuables)),
-            new(SnapshotText.SubtotalName(Subtotal.Receivables), SnapshotText.Totals(totals, t => t.Receivables)),
-            new(Strings.Snapshot_TotalDebt, SnapshotText.Totals(totals, t => t.TotalDebt)),
-            new(Strings.Snapshot_NetWorth, SnapshotText.Totals(totals, t => t.NetWorth)),
-        ];
-        AccountLines = snapshot.Accounts
-            .Select(l => DisplayText.Format(Strings.Snapshot_Line, assets[l.Account].Name, SnapshotText.Figure(assets[l.Account], l)))
+        UnitTotalLines = units.Select(u => SnapshotValuation.In(snapshot, u, _assets))
+            .Select(t => DisplayText.Format(Strings.Snapshot_UnitTotals, Total(t, x => x.TotalAssets), Total(t, x => x.TotalDebt), Total(t, x => x.NetWorth)))
             .ToArray();
-        DebtLines = Lines(snapshot, DebtSide.Debt);
-        ReceivableLines = Lines(snapshot, DebtSide.Receivable);
+        CorrectedLines = snapshot.Lines.Where(l => l.Corrected)
+            .Select(l => DisplayText.Format(Strings.Snapshot_Line, SnapshotText.LineName(l), SnapshotText.Amount(l.Amount.Amount, ValuationUnit.Of(l.Amount.Currency))))
+            .ToArray();
         RateLines = snapshot.Rates.UsdPerUnit.Keys.Append(ValuationUnit.Usd)
             .Where(u => u != main && (u != ValuationUnit.Usd || snapshot.Rates.Has(main)))
             .OrderBy(u => u.Code, StringComparer.Ordinal)
             .Select(u => SnapshotText.Rate(u, main, snapshot.Rates))
             .ToArray();
         WarningLines = SnapshotRules.Warnings(snapshot.Date, snapshot.Accounts, states)
-            .Select(w => DisplayText.Format(Strings.Snapshot_Warning, assets[w.Account].Name,
-                AssetText.Quantity(assets[w.Account], w.Held), AssetText.Quantity(assets[w.Account], w.Counted)))
+            .Select(w => DisplayText.Format(Strings.Snapshot_Warning, _assets[w.Account].Name,
+                AssetText.Quantity(_assets[w.Account], w.Held), AssetText.Quantity(_assets[w.Account], w.Counted)))
             .ToArray();
+        ShowTotalsIn(shown);
     }
 
     public SnapshotId Id { get; }
@@ -60,16 +51,16 @@ public sealed partial class SnapshotRowViewModel : ObservableObject
 
     public string OpenLabel { get; }
 
-    /// <summary>The net worth in each valuation unit, in the table's column order.</summary>
-    public IReadOnlyList<string> Cells { get; }
+    /// <summary>A text per column of <see cref="AssetsViewModel.ColumnHeaders"/>: accounts, lines, money totals, then the three totals.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<string> Cells { get; private set; } = [];
 
-    public IReadOnlyList<SnapshotTotalLine> TotalLines { get; }
+    /// <summary>"Total assets … · Total debt … · Net worth …", one per valuation unit.</summary>
+    public IReadOnlyList<string> UnitTotalLines { get; }
 
-    public IReadOnlyList<string> AccountLines { get; }
+    public IReadOnlyList<string> CorrectedLines { get; }
 
-    public IReadOnlyList<string> DebtLines { get; }
-
-    public IReadOnlyList<string> ReceivableLines { get; }
+    public bool HasCorrected => CorrectedLines.Count > 0;
 
     public IReadOnlyList<string> RateLines { get; }
 
@@ -82,6 +73,14 @@ public sealed partial class SnapshotRowViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool ConfirmingDelete { get; private set; }
+
+    /// <summary>Recomputes the last three cells in <paramref name="unit"/>; the other cells do not depend on it.</summary>
+    internal void ShowTotalsIn(ValuationUnit unit)
+    {
+        var totals = SnapshotValuation.In(_snapshot, unit, _assets);
+        Cells = [.. _columns.Select(c => SnapshotText.Cell(_snapshot, c, _assets)),
+            Total(totals, t => t.TotalAssets), Total(totals, t => t.TotalDebt), Total(totals, t => t.NetWorth)];
+    }
 
     [RelayCommand]
     private void Toggle() => IsOpen = !IsOpen;
@@ -98,11 +97,6 @@ public sealed partial class SnapshotRowViewModel : ObservableObject
     [RelayCommand]
     private void ConfirmDelete() => _screen.DeleteSnapshot(Id);
 
-    private static string[] Lines(Snapshot snapshot, DebtSide side) => snapshot.Lines.Where(l => l.Side == side)
-        .Select(l =>
-        {
-            var text = DisplayText.Format(Strings.Snapshot_Line, SnapshotText.LineName(l), SnapshotText.Amount(l.Amount.Amount, ValuationUnit.Of(l.Amount.Currency)));
-            return l.Corrected ? DisplayText.Format(Strings.Snapshot_Corrected, text) : text;
-        })
-        .ToArray();
+    private static string Total(SnapshotTotals? totals, Func<SnapshotTotals, decimal> figure) =>
+        totals is null ? Strings.Snapshots_Missing : SnapshotText.Amount(figure(totals), totals.Unit);
 }

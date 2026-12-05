@@ -396,6 +396,11 @@
   <data name="Snapshots_None" xml:space="preserve"><value>Henüz sayım yok.</value></data>
   <data name="Snapshots_Date" xml:space="preserve"><value>Tarih</value></data>
   <data name="Snapshots_Missing" xml:space="preserve"><value>—</value></data>
+  <data name="Snapshots_ShowTotalsIn" xml:space="preserve"><value>Toplamları göster</value></data>
+  <data name="Snapshots_UnitTotal" xml:space="preserve"><value>{0} toplamı</value></data>
+  <data name="Snapshots_OverdueColumn" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Snapshot_UnitTotals" xml:space="preserve"><value>Toplam varlık {0} · Toplam borç {1} · Net varlık {2}</value></data>
+  <data name="Snapshot_CorrectedLines" xml:space="preserve"><value>Elle düzeltilenler</value></data>
   <data name="Snapshot_OpenLabel" xml:space="preserve"><value>{0} sayımını aç</value></data>
   <data name="Unit_GoldGrams" xml:space="preserve"><value>gr altın</value></data>
   <data name="Unit_GoldAmount" xml:space="preserve"><value>{0} gr altın</value></data>
@@ -410,7 +415,6 @@
   <data name="Snapshot_TotalAssets" xml:space="preserve"><value>Toplam varlık</value></data>
   <data name="Snapshot_TotalDebt" xml:space="preserve"><value>Toplam borç</value></data>
   <data name="Snapshot_NetWorth" xml:space="preserve"><value>Net varlık</value></data>
-  <data name="Snapshot_Accounts" xml:space="preserve"><value>Hesaplar</value></data>
   <data name="Snapshot_Debts" xml:space="preserve"><value>Borçlar</value></data>
   <data name="Snapshot_Rates" xml:space="preserve"><value>Kurlar</value></data>
   <data name="Snapshot_Warnings" xml:space="preserve"><value>Alım satımlarla farklar</value></data>
