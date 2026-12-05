@@ -10,6 +10,8 @@ public static class AssetText
 {
     public static string Kind(AssetKind kind) => kind switch
     {
+        AssetKind.Cash => Strings.AssetKind_Cash,
+        AssetKind.BankAccount => Strings.AssetKind_BankAccount,
         AssetKind.Metal => Strings.AssetKind_Metal,
         AssetKind.Currency => Strings.AssetKind_Currency,
         AssetKind.Investment => Strings.AssetKind_Investment,
@@ -21,6 +23,7 @@ public static class AssetText
     /// <summary>The heading of the kind's group on the Assets screen; home and car share one.</summary>
     public static string Group(AssetKind kind) => kind switch
     {
+        AssetKind.Cash or AssetKind.BankAccount => Strings.AssetGroup_CashAndBank,
         AssetKind.Metal => Strings.AssetGroup_Metals,
         AssetKind.Currency => Strings.AssetGroup_Currency,
         AssetKind.Investment => Strings.AssetGroup_Investments,

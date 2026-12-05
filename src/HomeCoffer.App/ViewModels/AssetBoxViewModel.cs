@@ -12,24 +12,29 @@ public sealed record AssetGroupViewModel(string Title, IReadOnlyList<AssetBoxVie
 /// <summary>One open asset account: holdings, value, cost and results.</summary>
 public sealed class AssetBoxViewModel
 {
-    public AssetBoxViewModel(AssetState state, AssetPosition position, AssetsViewModel screen)
+    public AssetBoxViewModel(AssetState state, AssetPosition position, (Money Balance, DateOnly Date)? balance, AssetsViewModel screen)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(position);
         ArgumentNullException.ThrowIfNull(screen);
         var asset = state.Asset;
+        IsBalance = asset.Kind.IsBalance();
         var counted = asset.Kind.HasQuantity();
         Id = asset.Id;
         Kind = asset.Kind;
         Name = asset.Name;
         QuantityText = counted ? AssetText.Quantity(asset, position.Quantity) : null;
-        ValueText = position.CurrentValue is { } value
-            ? DisplayText.Format(Strings.Asset_Value, DisplayText.AmountWithCurrency(value.Amount), DisplayText.Date(value.Date))
-            : Strings.Asset_NoValue;
+        ValueText = IsBalance
+            ? balance is { } b
+                ? DisplayText.Format(Strings.Asset_Balance, DisplayText.AmountWithCurrency(b.Balance), DisplayText.Date(b.Date))
+                : Strings.Asset_NotCounted
+            : position.CurrentValue is { } value
+                ? DisplayText.Format(Strings.Asset_Value, DisplayText.AmountWithCurrency(value.Amount), DisplayText.Date(value.Date))
+                : Strings.Asset_NoValue;
         AverageCostText = counted && position.AverageCost is { } average
             ? DisplayText.Format(Strings.Asset_AverageCost, DisplayText.AmountWithCurrency(average))
             : null;
-        CostText = DisplayText.Format(Strings.Asset_Cost, DisplayText.AmountWithCurrency(position.Cost));
+        CostText = IsBalance ? null : DisplayText.Format(Strings.Asset_Cost, DisplayText.AmountWithCurrency(position.Cost));
         UnrealizedText = position.Unrealized is { } unrealized ? DisplayText.Format(Strings.Asset_Unrealized, AssetText.WithSign(unrealized)) : null;
         RealizedText = position.HasSale ? DisplayText.Format(Strings.Asset_Realized, AssetText.WithSign(position.Realized)) : null;
         StartText = asset.Start is { } start
@@ -38,6 +43,8 @@ public sealed class AssetBoxViewModel
             : null;
         EditCommand = new RelayCommand(() => screen.EditAsset(asset.Id));
         EditLabel = DisplayText.Format(Strings.Asset_EditLabel, asset.Name);
+        CloseCommand = new RelayCommand(() => screen.CloseAsset(asset.Id));
+        CloseLabel = DisplayText.Format(Strings.Loan_ActionLabel, Strings.Asset_Close, asset.Name);
         CanBuy = counted || position.Quantity == 0;
         CanSell = position.Quantity > 0;
         CanUpdateValue = position.Start is not null;
@@ -51,6 +58,15 @@ public sealed class AssetBoxViewModel
 
     public AssetId Id { get; }
 
+    /// <summary>A cash or bank account: a balance, Edit and Close, no trades.</summary>
+    public bool IsBalance { get; }
+
+    public bool IsTraded => !IsBalance;
+
+    public IRelayCommand CloseCommand { get; }
+
+    public string CloseLabel { get; }
+
     public AssetKind Kind { get; }
 
     public string Name { get; }
@@ -63,7 +79,7 @@ public sealed class AssetBoxViewModel
 
     public string? AverageCostText { get; }
 
-    public string CostText { get; }
+    public string? CostText { get; }
 
     public string? UnrealizedText { get; }
 
@@ -99,7 +115,7 @@ public sealed class AssetBoxViewModel
     public string UpdateValueLabel { get; }
 }
 
-/// <summary>One sold-off account in the collapsed "Closed assets" list.</summary>
+/// <summary>One sold-off or closed account in the collapsed "Closed assets" list.</summary>
 public sealed class ClosedAssetRowViewModel
 {
     public ClosedAssetRowViewModel(AssetState state, AssetPosition position, AssetsViewModel screen)
@@ -110,7 +126,9 @@ public sealed class ClosedAssetRowViewModel
         var closedOn = position.ClosedOn ?? throw new ArgumentException("The asset is not closed.", nameof(position));
         Id = state.Asset.Id;
         Name = state.Asset.Name;
-        Text = DisplayText.Format(Strings.Asset_Closed, DisplayText.Date(closedOn), AssetText.WithSign(position.Realized));
+        Text = state.Asset.Kind.IsBalance()
+            ? DisplayText.Format(Strings.Asset_ClosedOn, DisplayText.Date(closedOn))
+            : DisplayText.Format(Strings.Asset_Closed, DisplayText.Date(closedOn), AssetText.WithSign(position.Realized));
         var id = state.Asset.Id;
         EditCommand = new RelayCommand(() => screen.EditAsset(id));
         EditLabel = DisplayText.Format(Strings.Asset_EditLabel, state.Asset.Name);

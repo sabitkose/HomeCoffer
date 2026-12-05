@@ -218,5 +218,40 @@ internal static class Migrations
             seq INTEGER NOT NULL);
         CREATE INDEX asset_values_by_account ON asset_values (account_id, date, seq);
         """,
+        """
+        ALTER TABLE asset_accounts ADD COLUMN close_date TEXT NULL;
+
+        CREATE TABLE snapshots (
+            id TEXT PRIMARY KEY NOT NULL,
+            date TEXT NOT NULL UNIQUE);
+
+        CREATE TABLE snapshot_rates (
+            snapshot_id TEXT NOT NULL REFERENCES snapshots (id) ON DELETE CASCADE,
+            unit TEXT NOT NULL,
+            usd_per_unit TEXT NOT NULL,
+            PRIMARY KEY (snapshot_id, unit));
+
+        CREATE TABLE snapshot_accounts (
+            snapshot_id TEXT NOT NULL REFERENCES snapshots (id) ON DELETE CASCADE,
+            account_id TEXT NOT NULL REFERENCES asset_accounts (id),
+            amount TEXT NOT NULL,
+            currency TEXT NULL,
+            seq INTEGER NOT NULL,
+            PRIMARY KEY (snapshot_id, account_id));
+        CREATE INDEX snapshot_accounts_by_account ON snapshot_accounts (account_id);
+
+        CREATE TABLE snapshot_lines (
+            id TEXT PRIMARY KEY NOT NULL,
+            snapshot_id TEXT NOT NULL REFERENCES snapshots (id) ON DELETE CASCADE,
+            side TEXT NOT NULL,
+            source_kind TEXT NOT NULL,
+            source_id TEXT NULL,
+            name TEXT NULL,
+            currency TEXT NOT NULL,
+            amount TEXT NOT NULL,
+            corrected INTEGER NOT NULL,
+            seq INTEGER NOT NULL);
+        CREATE INDEX snapshot_lines_by_snapshot ON snapshot_lines (snapshot_id, seq);
+        """,
     ];
 }

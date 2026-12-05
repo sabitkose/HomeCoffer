@@ -325,8 +325,8 @@
   <data name="AssetGroup_Other" xml:space="preserve"><value>OTHER</value></data>
   <data name="Asset_Grams" xml:space="preserve"><value>{0} g</value></data>
   <data name="Asset_Units" xml:space="preserve"><value>{0} units</value></data>
-  <data name="Nav_Assets" xml:space="preserve"><value>Assets</value></data>
-  <data name="Assets_Title" xml:space="preserve"><value>Assets</value></data>
+  <data name="Nav_Assets" xml:space="preserve"><value>Net worth history</value></data>
+  <data name="Assets_Title" xml:space="preserve"><value>Net worth history</value></data>
   <data name="Assets_None" xml:space="preserve"><value>No assets.</value></data>
   <data name="Assets_Total" xml:space="preserve"><value>Total: {0}</value></data>
   <data name="Assets_Closed" xml:space="preserve"><value>Closed assets ({0})</value></data>
@@ -376,4 +376,75 @@
   <data name="TradeEditor_SellsAll" xml:space="preserve"><value>The sale closes the asset.</value></data>
   <data name="ValueEditor_Title" xml:space="preserve"><value>Update value: {0}</value></data>
   <data name="ValueEditor_TitleEdit" xml:space="preserve"><value>Edit value: {0}</value></data>
+  <data name="AssetKind_Cash" xml:space="preserve"><value>Cash</value></data>
+  <data name="AssetKind_BankAccount" xml:space="preserve"><value>Bank account</value></data>
+  <data name="AssetGroup_CashAndBank" xml:space="preserve"><value>CASH AND BANK</value></data>
+  <data name="Asset_Balance" xml:space="preserve"><value>Balance: {0} ({1})</value></data>
+  <data name="Asset_NotCounted" xml:space="preserve"><value>Not counted yet</value></data>
+  <data name="Asset_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Asset_ClosedOn" xml:space="preserve"><value>Closed on {0}</value></data>
+  <data name="Asset_NotTraded" xml:space="preserve"><value>Cash and bank accounts have no purchases, sales or values.</value></data>
+  <data name="Asset_Counted" xml:space="preserve"><value>A snapshot counts this account: its kind and currency cannot change and it cannot be deleted.</value></data>
+  <data name="Asset_Invalidates" xml:space="preserve"><value>A saved snapshot counts this account on a day it would no longer have been held.</value></data>
+  <data name="Asset_CloseBeforeSnapshot" xml:space="preserve"><value>A snapshot counts this account on or after that day; pick a later date.</value></data>
+  <data name="CloseAsset_Title" xml:space="preserve"><value>Close {0}</value></data>
+  <data name="CloseAsset_Hint" xml:space="preserve"><value>Last counted on {0}.</value></data>
+  <data name="AssetEditor_CountedLocked" xml:space="preserve"><value>A snapshot counts it, so the kind and currency cannot be changed.</value></data>
+  <data name="AssetEditor_CountedDeleteBlocked" xml:space="preserve"><value>A snapshot counts this account, so it cannot be deleted.</value></data>
+  <data name="AssetEditor_Reopen" xml:space="preserve"><value>Reopen</value></data>
+  <data name="Snapshots_Title" xml:space="preserve"><value>Snapshots</value></data>
+  <data name="Snapshots_None" xml:space="preserve"><value>No snapshots yet.</value></data>
+  <data name="Snapshots_Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Snapshots_Missing" xml:space="preserve"><value>—</value></data>
+  <data name="Snapshots_ShowTotalsIn" xml:space="preserve"><value>Show totals in</value></data>
+  <data name="Snapshots_UnitTotal" xml:space="preserve"><value>{0} total</value></data>
+  <data name="Snapshots_OverdueColumn" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Snapshot_UnitTotals" xml:space="preserve"><value>{0}: Total assets {1} · Total debt {2} · Net worth {3}</value></data>
+  <data name="Snapshot_CorrectedLines" xml:space="preserve"><value>Corrected by hand</value></data>
+  <data name="Snapshot_OpenLabel" xml:space="preserve"><value>Open the snapshot of {0}</value></data>
+  <data name="Unit_GoldGrams" xml:space="preserve"><value>g gold</value></data>
+  <data name="Unit_GoldAmount" xml:space="preserve"><value>{0} g gold</value></data>
+  <data name="Snapshot_Rate" xml:space="preserve"><value>1 {0} = {1} {2}</value></data>
+  <data name="Snapshot_Line" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Snapshot_Overdue" xml:space="preserve"><value>Overdue payments</value></data>
+  <data name="Subtotal_MoneyAssets" xml:space="preserve"><value>Money assets</value></data>
+  <data name="Subtotal_Investments" xml:space="preserve"><value>Investments</value></data>
+  <data name="Subtotal_Valuables" xml:space="preserve"><value>Valuables</value></data>
+  <data name="Subtotal_Receivables" xml:space="preserve"><value>Receivables</value></data>
+  <data name="Snapshot_TotalAssets" xml:space="preserve"><value>Total assets</value></data>
+  <data name="Snapshot_TotalDebt" xml:space="preserve"><value>Total debt</value></data>
+  <data name="Snapshot_NetWorth" xml:space="preserve"><value>Net worth</value></data>
+  <data name="Snapshot_Debts" xml:space="preserve"><value>Debts</value></data>
+  <data name="Snapshot_Rates" xml:space="preserve"><value>Rates</value></data>
+  <data name="Snapshot_Warnings" xml:space="preserve"><value>Differences from purchases and sales</value></data>
+  <data name="Snapshot_Warning" xml:space="preserve"><value>{0}: purchases and sales say {1}, this snapshot says {2}</value></data>
+  <data name="Snapshot_Delete" xml:space="preserve"><value>Delete snapshot</value></data>
+  <data name="Snapshot_DeleteConfirm" xml:space="preserve"><value>Delete this snapshot?</value></data>
+  <data name="Snapshot_DateTaken" xml:space="preserve"><value>There is already a snapshot on this date.</value></data>
+  <data name="Snapshot_NotEligible" xml:space="preserve"><value>An account was not held on this date.</value></data>
+  <data name="Snapshot_Negative" xml:space="preserve"><value>Only a bank balance can be negative.</value></data>
+  <data name="Snapshot_RateRequired" xml:space="preserve"><value>Rate required</value></data>
+  <data name="Snapshot_Changed" xml:space="preserve"><value>The accounts changed meanwhile. Close the dialog and try again.</value></data>
+  <data name="Snapshots_New" xml:space="preserve"><value>+ New snapshot</value></data>
+  <data name="Snapshots_First" xml:space="preserve"><value>Take the first snapshot</value></data>
+  <data name="SnapshotEditor_TitleNew" xml:space="preserve"><value>New snapshot</value></data>
+  <data name="SnapshotEditor_TitleEdit" xml:space="preserve"><value>Edit snapshot</value></data>
+  <data name="SnapshotEditor_RateLabel" xml:space="preserve"><value>1 {0} =</value></data>
+  <data name="SnapshotEditor_Preview" xml:space="preserve"><value>Net worth: {0}</value></data>
+  <data name="SnapshotEditor_BackToComputed" xml:space="preserve"><value>↺ Back to computed</value></data>
+  <data name="SnapshotEditor_Corrected" xml:space="preserve"><value>corrected by hand</value></data>
+  <data name="SnapshotEditor_Warning" xml:space="preserve"><value>Purchases and sales say {0}, this snapshot says {1}</value></data>
+  <data name="SnapshotEditor_NoLines" xml:space="preserve"><value>None</value></data>
+  <data name="Unit_Grams" xml:space="preserve"><value>g</value></data>
+  <data name="Snapshots_Units" xml:space="preserve"><value>Units…</value></data>
+  <data name="UnitsEditor_Title" xml:space="preserve"><value>Units</value></data>
+  <data name="UnitsEditor_Main" xml:space="preserve"><value>Main currency</value></data>
+  <data name="UnitsEditor_MainHint" xml:space="preserve"><value>Rates are shown and entered in the main currency.</value></data>
+  <data name="UnitsEditor_Units" xml:space="preserve"><value>Net worth is shown in</value></data>
+  <data name="UnitsEditor_Add" xml:space="preserve"><value>Add</value></data>
+  <data name="UnitsEditor_AddLabel" xml:space="preserve"><value>Unit to add</value></data>
+  <data name="UnitsEditor_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="UnitsEditor_RemoveLabel" xml:space="preserve"><value>Remove {0}</value></data>
+  <data name="Unit_GoldGramsChoice" xml:space="preserve"><value>Grams of gold</value></data>
+  <data name="SnapshotEditor_LeftEmpty" xml:space="preserve"><value>Left empty, not counted</value></data>
 </root>

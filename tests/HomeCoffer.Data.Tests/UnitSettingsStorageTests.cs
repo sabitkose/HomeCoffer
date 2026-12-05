@@ -1,0 +1,56 @@
+using HomeCoffer.Domain.Periods;
+using HomeCoffer.Domain.Snapshots;
+using static HomeCoffer.Data.Tests.StoreFixture;
+
+namespace HomeCoffer.Data.Tests;
+
+public sealed class UnitSettingsStorageTests : IDisposable
+{
+    private readonly BudgetDatabase _database = BudgetDatabase.OpenInMemory();
+    private readonly BudgetStore _store;
+
+    public UnitSettingsStorageTests() => _store = NewStore(_database);
+
+    public void Dispose() => _database.Dispose();
+
+    [Fact]
+    public void Unit_settings_are_empty_until_saved()
+    {
+        Assert.Null(_store.MainCurrency);
+        Assert.Null(_store.ValuationUnits);
+    }
+
+    [Fact]
+    public void Unit_settings_round_trip_in_one_change()
+    {
+        ValuationUnit[] units = [ValuationUnit.Of(Try), ValuationUnit.Usd, ValuationUnit.GoldGram];
+
+        _store.SaveUnitSettings(Try, units);
+
+        Assert.Equal(Try, _store.MainCurrency);
+        Assert.Equal(units, _store.ValuationUnits);
+        var log = Assert.Single(Log(_database));
+        Assert.Equal("SettingsChanged", log.Kind);
+        Assert.Contains("\"valuationUnits\":\"TRY,USD,XAU-g\"", log.Payload, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_main_currency_must_be_a_valuation_unit_and_units_cannot_repeat()
+    {
+        Assert.Throws<ArgumentException>(() => _store.SaveUnitSettings(Try, [ValuationUnit.Usd]));
+        Assert.Throws<ArgumentException>(() => _store.SaveUnitSettings(Try, [ValuationUnit.Of(Try), ValuationUnit.Of(Try)]));
+        Assert.Empty(Log(_database));
+    }
+
+    [Fact]
+    public void Period_settings_still_load_next_to_text_settings()
+    {
+        _store.SavePeriodSettings(new PeriodSettings(25, 4));
+        _store.SaveUnitSettings(Usd, [ValuationUnit.Usd]);
+
+        var reopened = NewStore(_database);
+
+        Assert.Equal(new PeriodSettings(25, 4), reopened.LoadPeriodSettings());
+        Assert.Equal(Usd, reopened.MainCurrency);
+    }
+}

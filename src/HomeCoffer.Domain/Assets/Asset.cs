@@ -21,12 +21,38 @@ public enum AssetKind
     Home,
     Car,
     Other,
+
+    /// <summary>Cash in a wallet or at home: a balance typed in each snapshot.</summary>
+    Cash,
+
+    /// <summary>A bank account: a balance typed in each snapshot; it may be overdrawn.</summary>
+    BankAccount,
 }
 
 public static class AssetKinds
 {
     /// <summary>Metals (grams), currencies (the held currency) and investments (units) count a quantity; the others are one thing.</summary>
     public static bool HasQuantity(this AssetKind kind) => kind is AssetKind.Metal or AssetKind.Currency or AssetKind.Investment;
+
+    /// <summary>Cash and bank accounts: a balance in their currency; no trades, start position or value records.</summary>
+    public static bool IsBalance(this AssetKind kind) => kind is AssetKind.Cash or AssetKind.BankAccount;
+
+    /// <summary>Investments, home, car and other: a snapshot gives their value as an amount in a chosen currency.</summary>
+    public static bool IsValued(this AssetKind kind) => kind is AssetKind.Investment or AssetKind.Home or AssetKind.Car or AssetKind.Other;
+
+    /// <summary>The account names the currency it holds: a currency account, cash and bank accounts.</summary>
+    public static bool HoldsCurrency(this AssetKind kind) => kind == AssetKind.Currency || kind.IsBalance();
+
+    /// <summary>The order of the account groups: cash and bank, metals, currencies, investments, home and car, other.</summary>
+    public static int GroupRank(this AssetKind kind) => kind switch
+    {
+        AssetKind.Cash or AssetKind.BankAccount => 0,
+        AssetKind.Metal => 1,
+        AssetKind.Currency => 2,
+        AssetKind.Investment => 3,
+        AssetKind.Home or AssetKind.Car => 4,
+        _ => 5,
+    };
 }
 
 /// <summary>What was held before the app: taken as a purchase of <see cref="Quantity"/> for <see cref="Value"/> (cost currency).</summary>
@@ -49,7 +75,7 @@ public sealed record StartPosition
 }
 
 /// <summary>
-/// An asset account. Every trade amount and the start value are in <see cref="CostCurrency"/>; a currency account also
+/// An asset account (including cash and bank accounts). Every trade amount and the start value are in <see cref="CostCurrency"/>; a currency account also
 /// names the currency it holds. Home, car and other accounts hold one thing (a quantity of 1).
 /// </summary>
 public sealed record Asset
@@ -57,9 +83,14 @@ public sealed record Asset
     public Asset(AssetId Id, string Name, AssetKind Kind, Currency? HeldCurrency, Currency CostCurrency, StartPosition? Start = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(Name);
-        if ((Kind == AssetKind.Currency) != (HeldCurrency is not null))
+        if (Kind.HoldsCurrency() != (HeldCurrency is not null))
         {
-            throw new ArgumentException("A currency asset needs the currency it holds; other kinds have none.", nameof(HeldCurrency));
+            throw new ArgumentException("A currency, cash or bank account needs the currency it holds; other kinds have none.", nameof(HeldCurrency));
+        }
+
+        if (Kind.IsBalance() && (Start is not null || CostCurrency != HeldCurrency))
+        {
+            throw new ArgumentException("A cash or bank account has no start position and costs in the currency it holds.", nameof(Start));
         }
 
         if (Start is not null && !Kind.HasQuantity() && Start.Quantity != 1)
@@ -86,6 +117,15 @@ public sealed record Asset
     public Currency CostCurrency { get; }
 
     public StartPosition? Start { get; }
+
+    /// <summary>The day a cash or bank account was closed; other kinds close by selling everything.</summary>
+    public DateOnly? CloseDate
+    {
+        get;
+        init => field = value is not null && !Kind.IsBalance()
+            ? throw new ArgumentException("Only a cash or bank account is closed by date.", nameof(CloseDate))
+            : value;
+    }
 }
 
 public enum TradeKind

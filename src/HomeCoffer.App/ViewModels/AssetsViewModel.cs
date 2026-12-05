@@ -5,10 +5,18 @@ using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
 using HomeCoffer.Data;
 using HomeCoffer.Domain.Assets;
+using HomeCoffer.Domain.Monetary;
+using HomeCoffer.Domain.Snapshots;
 
 namespace HomeCoffer.App.ViewModels;
 
-/// <summary>The Assets screen: totals per currency, open accounts grouped by kind, and the closed ones.</summary>
+/// <summary>A valuation unit in the "Show totals in" choice.</summary>
+public sealed record UnitChoice(ValuationUnit Unit, string Label)
+{
+    public override string ToString() => Label;
+}
+
+/// <summary>The Net worth history screen: snapshots, totals per currency, open accounts grouped by kind, and the closed ones.</summary>
 public sealed partial class AssetsViewModel : ObservableObject
 {
     private readonly BudgetStore _store;
@@ -22,6 +30,60 @@ public sealed partial class AssetsViewModel : ObservableObject
     }
 
     internal DateOnly Today => DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
+
+    /// <summary>Every snapshot by date, as loaded by the last <see cref="Refresh"/>.</summary>
+    public IReadOnlyList<Snapshot> Snapshots { get; private set; } = [];
+
+    /// <summary>The main currency as a unit; rates are shown in it.</summary>
+    public ValuationUnit MainUnit { get; private set; } = ValuationUnit.Usd;
+
+    /// <summary>The valuation units, main currency first.</summary>
+    public IReadOnlyList<ValuationUnit> Units { get; private set; } = [];
+
+    /// <summary>The table's headers after the Date column: accounts, lines, money totals, then the three totals.</summary>
+    public ObservableCollection<string> ColumnHeaders { get; } = [];
+
+    /// <summary>The "Show totals in" choices: the valuation units, main currency first.</summary>
+    public ObservableCollection<UnitChoice> UnitChoices { get; } = [];
+
+    /// <summary>The unit of the table's three total columns; not saved.</summary>
+    [ObservableProperty]
+    public partial UnitChoice? ShownUnit { get; set; }
+
+    partial void OnShownUnitChanged(UnitChoice? value)
+    {
+        if (value is null)
+        {
+            return;
+        }
+
+        foreach (var row in SnapshotRows)
+        {
+            row.ShowTotalsIn(value.Unit);
+        }
+    }
+
+    /// <summary>Newest first.</summary>
+    public ObservableCollection<SnapshotRowViewModel> SnapshotRows { get; } = [];
+
+    [ObservableProperty]
+    public partial bool HasNoSnapshots { get; private set; }
+
+    internal void DeleteSnapshot(SnapshotId id)
+    {
+        try
+        {
+            _store.DeleteSnapshot(id);
+        }
+        catch (KeyNotFoundException)
+        {
+            // Already gone: the refresh below shows the table as stored.
+        }
+
+        Refresh();
+    }
+
+    internal void CloseAsset(AssetId asset) => Dialog = new CloseAssetViewModel(_store, this, asset);
 
     public string TodayText => DisplayText.Format(Strings.PaymentTracking_Today, DisplayText.LongDate(Today));
 
@@ -60,6 +122,14 @@ public sealed partial class AssetsViewModel : ObservableObject
     [RelayCommand]
     private void AddAsset() => Dialog = AssetEditorViewModel.ForNew(_store, this);
 
+    [RelayCommand]
+    private void EditUnits() => Dialog = new UnitsEditorViewModel(_store, this);
+
+    [RelayCommand]
+    private void NewSnapshot() => Dialog = SnapshotEditorViewModel.ForNew(_store, this);
+
+    internal void EditSnapshot(SnapshotId snapshot) => Dialog = SnapshotEditorViewModel.ForExisting(_store, this, snapshot);
+
     internal void EditAsset(AssetId asset) => Dialog = AssetEditorViewModel.ForExisting(_store, this, asset);
 
     internal void AddPurchase(AssetId asset) => Dialog = TradeEditorViewModel.ForNew(_store, this, asset, TradeKind.Buy);
@@ -97,34 +167,78 @@ public sealed partial class AssetsViewModel : ObservableObject
     {
         Groups.Clear();
         ClosedAssets.Clear();
+        Snapshots = _store.LoadSnapshots();
         var positions = new List<AssetPosition>();
+        var balances = new List<Money>();
         var open = new List<AssetBoxViewModel>();
-        foreach (var state in _store.LoadAssetStates())
+        var states = _store.LoadAssetStates();
+        foreach (var stored in states)
         {
+            // Snapshot figures of valued accounts count as value records; on the same date the snapshot wins (it comes last).
+            var asset = stored.Asset;
+            var state = AssetState.Of(asset, stored.Trades, [.. stored.Values, .. SnapshotRules.ValuesOf(asset, Snapshots)]);
             var position = AssetLedger.Position(state);
             positions.Add(position);
             if (position.IsClosed)
             {
                 ClosedAssets.Add(new ClosedAssetRowViewModel(state, position, this));
+                continue;
             }
-            else
+
+            var balance = SnapshotRules.LatestBalance(asset, Snapshots);
+            if (balance is { } b)
             {
-                open.Add(new AssetBoxViewModel(state, position, this));
+                balances.Add(b.Balance);
             }
+
+            open.Add(new AssetBoxViewModel(state, position, balance, this));
         }
 
-        // Home and car share a group; groups follow the kind order, boxes the order added.
-        foreach (var group in open.GroupBy(b => b.Kind == AssetKind.Car ? AssetKind.Home : b.Kind).OrderBy(g => g.Key))
+        // Groups in their rank order; home and car share a group; boxes keep the order added.
+        foreach (var group in open.GroupBy(b => b.Kind switch { AssetKind.Car => AssetKind.Home, AssetKind.BankAccount => AssetKind.Cash, var k => k })
+                     .OrderBy(g => g.Key.GroupRank()))
         {
             Groups.Add(new AssetGroupViewModel(AssetText.Group(group.Key), group.ToArray()));
         }
 
-        var totals = AssetLedger.Totals(positions);
+        var totals = AssetLedger.Totals(positions, balances);
         TotalText = totals.Count > 0
             ? DisplayText.Format(Strings.Assets_Total, string.Join(" · ", totals.Select(DisplayText.AmountWithCurrency)))
             : null;
         HasNoAssets = open.Count == 0;
         HasClosedAssets = ClosedAssets.Count > 0;
         ClosedAssetsText = DisplayText.Format(Strings.Assets_Closed, ClosedAssets.Count);
+
+        var main = UnitSettings.Main(_store);
+        MainUnit = ValuationUnit.Of(main);
+        var units = UnitSettings.Units(_store, main);
+        Units = [.. units.Where(u => u == MainUnit), .. units.Where(u => u != MainUnit)];
+
+        var byId = states.ToDictionary(s => s.Asset.Id);
+        var assets = states.ToDictionary(s => s.Asset.Id, s => s.Asset);
+        var columns = SnapshotTable.Columns(Snapshots, assets, MainUnit);
+        ColumnHeaders.Clear();
+        foreach (var header in columns.Select(c => SnapshotText.Header(c, assets))
+                     .Concat([Strings.Snapshot_TotalAssets, Strings.Snapshot_TotalDebt, Strings.Snapshot_NetWorth]))
+        {
+            ColumnHeaders.Add(header);
+        }
+
+        // Rows are rebuilt before the choice is reset, so OnShownUnitChanged only touches the new rows.
+        var shown = Units.Contains(ShownUnit?.Unit ?? MainUnit) ? ShownUnit?.Unit ?? MainUnit : MainUnit;
+        SnapshotRows.Clear();
+        foreach (var snapshot in Snapshots.OrderByDescending(s => s.Date))
+        {
+            SnapshotRows.Add(new SnapshotRowViewModel(snapshot, columns, Units, MainUnit, shown, byId, this));
+        }
+
+        UnitChoices.Clear();
+        foreach (var unit in Units)
+        {
+            UnitChoices.Add(new UnitChoice(unit, SnapshotText.Unit(unit)));
+        }
+
+        ShownUnit = UnitChoices.FirstOrDefault(c => c.Unit == shown);
+        HasNoSnapshots = Snapshots.Count == 0;
     }
 }

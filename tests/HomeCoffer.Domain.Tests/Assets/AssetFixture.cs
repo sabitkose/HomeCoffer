@@ -16,6 +16,10 @@ internal static class AssetFixture
 
     public static Asset DollarAccount(StartPosition? start = null) => new(AssetId.New(), "Dollar account", AssetKind.Currency, Usd, Try, start);
 
+    public static Asset Wallet() => new(AssetId.New(), "Wallet", AssetKind.Cash, Try, Try);
+
+    public static Asset Bank() => new(AssetId.New(), "Bank account", AssetKind.BankAccount, Try, Try);
+
     public static AssetTrade Buy(Asset asset, DateOnly date, decimal quantity, decimal amount) =>
         new(Guid.NewGuid(), asset.Id, TradeKind.Buy, date, quantity, new MoneyValue(amount, asset.CostCurrency));
 

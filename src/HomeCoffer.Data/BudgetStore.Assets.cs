@@ -1,13 +1,14 @@
 using System.Text.Json;
 using HomeCoffer.Domain.Assets;
 using HomeCoffer.Domain.Monetary;
+using HomeCoffer.Domain.Snapshots;
 using Microsoft.Data.Sqlite;
 
 namespace HomeCoffer.Data;
 
 public sealed partial class BudgetStore
 {
-    private const string AssetColumns = "id, name, kind, held_currency, cost_currency, start_quantity, start_value, start_date";
+    private const string AssetColumns = "id, name, kind, held_currency, cost_currency, start_quantity, start_value, start_date, close_date";
 
     private const string AssetTradeQuery =
         "SELECT t.id, t.account_id, t.kind, t.date, t.quantity, t.amount, a.cost_currency FROM asset_trades t JOIN asset_accounts a ON a.id = t.account_id";
@@ -54,7 +55,7 @@ public sealed partial class BudgetStore
             using var command = _database.Command(
                 $"""
                 INSERT INTO asset_accounts ({AssetColumns}, sort_order)
-                VALUES ($id, $name, $kind, $held, $cost, $quantity, $value, $date, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM asset_accounts));
+                VALUES ($id, $name, $kind, $held, $cost, $quantity, $value, $date, $close, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM asset_accounts));
                 """, transaction);
             BindAsset(command, asset);
             command.ExecuteNonQuery();
@@ -71,6 +72,7 @@ public sealed partial class BudgetStore
         ArgumentNullException.ThrowIfNull(asset);
         var state = LoadAssetState(asset.Id);
         var old = state.Asset;
+        asset = asset.Kind.IsBalance() ? asset with { CloseDate = old.CloseDate } : asset;
         if (asset == old)
         {
             return;
@@ -81,14 +83,20 @@ public sealed partial class BudgetStore
             throw new AssetRefusedException(AssetProblem.Locked, $"'{old.Name}' has purchases or sales; its kind and currencies cannot change.");
         }
 
+        if ((asset.Kind != old.Kind || asset.HeldCurrency != old.HeldCurrency) && IsCounted(old.Id))
+        {
+            throw new AssetRefusedException(AssetProblem.Counted, $"A snapshot counts '{old.Name}'; its kind and currency cannot change.");
+        }
+
         CheckHistory(AssetState.Of(asset, state.Trades, state.Values));
+        CheckCounted(AssetState.Of(asset, state.Trades, state.Values));
         Write("AssetChanged", AssetPayload(asset), transaction =>
         {
             using var command = _database.Command(
                 """
                 UPDATE asset_accounts
                 SET name = $name, kind = $kind, held_currency = $held, cost_currency = $cost, start_quantity = $quantity,
-                    start_value = $value, start_date = $date
+                    start_value = $value, start_date = $date, close_date = $close
                 WHERE id = $id;
                 """, transaction);
             BindAsset(command, asset);
@@ -107,12 +115,63 @@ public sealed partial class BudgetStore
             throw new AssetRefusedException(AssetProblem.HasTrades, $"'{state.Asset.Name}' has purchases or sales; it cannot be deleted.");
         }
 
+        if (IsCounted(id))
+        {
+            throw new AssetRefusedException(AssetProblem.Counted, $"A snapshot counts '{state.Asset.Name}'; it can only be closed.");
+        }
+
         Write("AssetDeleted", Payload.Write(w => w.WriteString("assetId", Codec.Id(id.Value))), transaction =>
         {
             using var command = _database.Command("DELETE FROM asset_accounts WHERE id = $id;", transaction); // values cascade
             Add(command, "$id", Codec.Id(id.Value));
             command.ExecuteNonQuery();
         });
+    }
+
+    /// <summary>Closes a cash or bank account on <paramref name="date"/>; it moves to the closed list.</summary>
+    /// <exception cref="KeyNotFoundException">No asset account has this id.</exception>
+    /// <exception cref="InvalidOperationException">The account is not a cash or bank account, or is closed already.</exception>
+    /// <exception cref="AssetRefusedException">The date is in the future.</exception>
+    public void CloseAsset(AssetId id, DateOnly date)
+    {
+        var asset = LoadAssetState(id).Asset;
+        if (!asset.Kind.IsBalance() || asset.CloseDate is not null)
+        {
+            throw new InvalidOperationException($"'{asset.Name}' is not an open cash or bank account.");
+        }
+
+        var closed = asset with { CloseDate = date };
+        CheckHistory(AssetState.Of(closed, [], []));
+        if (CountDates(id) is { Count: > 0 } dates && date <= dates[^1])
+        {
+            throw new AssetRefusedException(AssetProblem.CloseBeforeSnapshot,
+                $"The snapshot of {Codec.Date(dates[^1])} counts '{asset.Name}'; close it after that day.");
+        }
+        Write("AssetClosed", Payload.Write(w =>
+        {
+            w.WriteString("assetId", Codec.Id(id.Value));
+            w.WriteString("closeDate", Codec.Date(date));
+        }), transaction => SetCloseDate(transaction, id, date));
+    }
+
+    /// <summary>Reopens a closed cash or bank account; an open account stays as it is.</summary>
+    /// <exception cref="KeyNotFoundException">No asset account has this id.</exception>
+    public void ReopenAsset(AssetId id)
+    {
+        if (LoadAssetState(id).Asset.CloseDate is null)
+        {
+            return;
+        }
+
+        Write("AssetReopened", Payload.Write(w => w.WriteString("assetId", Codec.Id(id.Value))), transaction => SetCloseDate(transaction, id, null));
+    }
+
+    private void SetCloseDate(SqliteTransaction transaction, AssetId id, DateOnly? date)
+    {
+        using var command = _database.Command("UPDATE asset_accounts SET close_date = $close WHERE id = $id;", transaction);
+        Add(command, "$id", Codec.Id(id.Value));
+        Add(command, "$close", date is { } close ? Codec.Date(close) : null);
+        command.ExecuteNonQuery();
     }
 
     /// <exception cref="KeyNotFoundException">No asset account has the trade's account id.</exception>
@@ -122,7 +181,9 @@ public sealed partial class BudgetStore
     {
         ArgumentNullException.ThrowIfNull(trade);
         var state = LoadAssetState(trade.Asset);
-        CheckHistory(AssetState.Of(state.Asset, [.. state.Trades, trade], state.Values));
+        var changed = AssetState.Of(state.Asset, [.. state.Trades, trade], state.Values);
+        CheckHistory(changed);
+        CheckCounted(changed);
         Write("TradeAdded", Payload.Write(w => WriteTrade(w, trade)), transaction => InsertTrade(transaction, trade));
     }
 
@@ -139,7 +200,9 @@ public sealed partial class BudgetStore
         }
 
         var state = LoadAssetState(trade.Asset);
-        CheckHistory(AssetState.Of(state.Asset, state.Trades.Select(t => t.Id == trade.Id ? trade : t), state.Values));
+        var changed = AssetState.Of(state.Asset, state.Trades.Select(t => t.Id == trade.Id ? trade : t), state.Values);
+        CheckHistory(changed);
+        CheckCounted(changed);
         Write("TradeChanged", Payload.Write(w => WriteTrade(w, trade)), transaction =>
         {
             using var command = _database.Command(
@@ -155,7 +218,9 @@ public sealed partial class BudgetStore
     {
         var trade = FindAssetRow(AssetTradeQuery, "t.id", id, ReadTrade) ?? throw new KeyNotFoundException($"No trade with id {id}.");
         var state = LoadAssetState(trade.Asset);
-        CheckHistory(AssetState.Of(state.Asset, state.Trades.Where(t => t.Id != id), state.Values));
+        var changed = AssetState.Of(state.Asset, state.Trades.Where(t => t.Id != id), state.Values);
+        CheckHistory(changed);
+        CheckCounted(changed);
         Write("TradeDeleted", Payload.Write(w => WriteTrade(w, trade)), transaction =>
         {
             using var command = _database.Command("DELETE FROM asset_trades WHERE id = $id;", transaction);
@@ -282,6 +347,7 @@ public sealed partial class BudgetStore
             AssetProblem.NoHoldings => $"'{name}' has no start position or purchase yet.",
             AssetProblem.Oversold => $"'{name}' does not hold that much on that date.",
             AssetProblem.AlreadyHeld => $"'{name}' is already held.",
+            AssetProblem.NotTraded => $"'{name}' is a cash or bank account: it has no purchases, sales or values.",
             AssetProblem.AfterClose => $"'{name}' was sold off before that date.",
             _ => $"The history of '{name}' is not valid.",
         });
@@ -294,6 +360,7 @@ public sealed partial class BudgetStore
         w.WriteString("kind", asset.Kind.ToString());
         w.WriteString("heldCurrency", asset.HeldCurrency?.Code);
         w.WriteString("costCurrency", asset.CostCurrency.Code);
+        w.WriteString("closeDate", asset.CloseDate is { } close ? Codec.Date(close) : null);
         if (asset.Start is { } start)
         {
             w.WriteStartObject("start");
@@ -314,6 +381,7 @@ public sealed partial class BudgetStore
         Add(command, "$quantity", asset.Start is { } q ? Codec.Amount(q.Quantity) : null);
         Add(command, "$value", asset.Start is { } v ? Codec.Amount(v.Value) : null);
         Add(command, "$date", asset.Start is { } d ? Codec.Date(d.Date) : null);
+        Add(command, "$close", asset.CloseDate is { } close ? Codec.Date(close) : null);
     }
 
     private static List<Asset> ReadAssets(SqliteCommand command)
@@ -325,8 +393,9 @@ public sealed partial class BudgetStore
             var start = Text(reader, 5) is { } quantity
                 ? new StartPosition(Codec.ParseAmount(quantity), Codec.ParseAmount(reader.GetString(6)), Codec.ParseDate(reader.GetString(7)))
                 : null;
-            assets.Add(new Asset(new AssetId(Guid.Parse(reader.GetString(0))), reader.GetString(1), Codec.ParseEnum<AssetKind>(reader.GetString(2)),
-                Text(reader, 3) is { } held ? Currency.Parse(held) : null, Currency.Parse(reader.GetString(4)), start));
+            var asset = new Asset(new AssetId(Guid.Parse(reader.GetString(0))), reader.GetString(1), Codec.ParseEnum<AssetKind>(reader.GetString(2)),
+                Text(reader, 3) is { } held ? Currency.Parse(held) : null, Currency.Parse(reader.GetString(4)), start);
+            assets.Add(Text(reader, 8) is { } close ? asset with { CloseDate = Codec.ParseDate(close) } : asset);
         }
 
         return assets;
