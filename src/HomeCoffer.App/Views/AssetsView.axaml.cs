@@ -33,7 +33,8 @@ public partial class AssetsView : UserControl
     /// <summary>A table strip scrolled sideways: move every other strip to the same offset.</summary>
     private void OnStripScrolled(object? sender, ScrollChangedEventArgs e)
     {
-        if (_syncing || sender is not ScrollViewer source || source.Offset.X == _stripOffset)
+        // Extent or viewport changes (a new row laying out, a resize) also raise this: only a real sideways move counts.
+        if (_syncing || e.OffsetDelta.X == 0 || sender is not ScrollViewer source || source.Offset.X == _stripOffset)
         {
             return;
         }
