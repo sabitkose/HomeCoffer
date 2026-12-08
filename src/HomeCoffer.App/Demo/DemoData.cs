@@ -4,6 +4,7 @@ using HomeCoffer.Data;
 using HomeCoffer.Domain.Assets;
 using HomeCoffer.Domain.Cards;
 using HomeCoffer.Domain.Debts;
+using HomeCoffer.Domain.Family;
 using HomeCoffer.Domain.Loans;
 using HomeCoffer.Domain.Monetary;
 using HomeCoffer.Domain.Periods;
@@ -161,9 +162,13 @@ public static class DemoData
                 PrincipalSource.Instalment));
         }
 
+        // A family of three; the gold belongs to Mum, the other accounts are shared.
+        var mum = new FamilyMember(FamilyMemberId.New(), N("Mum", "Anne"));
+        store.SaveFamilyMembers([mum, new FamilyMember(FamilyMemberId.New(), N("Dad", "Baba")), new FamilyMember(FamilyMemberId.New(), "Ali")]);
+
         // A gold account: 20 g held from a year before the budget year, 5 g bought on its first day, valued last month.
         var gold = new Asset(AssetId.New(), N("Gold", "Altın"), AssetKind.Metal, null, lira,
-            new StartPosition(20, 60000, calendar.RangeOf(first).Start.AddYears(-1)));
+            new StartPosition(20, 60000, calendar.RangeOf(first).Start.AddYears(-1))) { Owner = mum.Id };
         store.AddAsset(gold);
         store.AddTrade(new AssetTrade(Guid.NewGuid(), gold.Id, TradeKind.Buy, calendar.RangeOf(first).Start, 5, TL(17500)));
         store.AddAssetValue(new AssetValue(Guid.NewGuid(), gold.Id, calendar.RangeOf(current.Previous()).Start, TL(90000)));

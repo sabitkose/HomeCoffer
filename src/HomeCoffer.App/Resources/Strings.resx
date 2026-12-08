@@ -567,4 +567,21 @@
   <data name="SnapshotEditor_MetalPriceHelp" xml:space="preserve"><value>For the real value, type the buying price: what you would get if you sold.</value></data>
   <data name="Snapshot_ByHand" xml:space="preserve"><value>✎ typed by hand</value></data>
   <data name="UnitsEditor_WeightUnit" xml:space="preserve"><value>Weight unit for metals</value></data>
+  <data name="Snapshots_Family" xml:space="preserve"><value>Family</value></data>
+  <data name="FamilyEditor_Title" xml:space="preserve"><value>Family members</value></data>
+  <data name="FamilyEditor_Hint" xml:space="preserve"><value>An account can belong to one of them or be shared.</value></data>
+  <data name="FamilyEditor_None" xml:space="preserve"><value>No family members yet.</value></data>
+  <data name="FamilyEditor_NameLabel" xml:space="preserve"><value>Family member name</value></data>
+  <data name="FamilyEditor_AddLabel" xml:space="preserve"><value>Name to add</value></data>
+  <data name="FamilyEditor_OwnsAccounts" xml:space="preserve"><value>If {0} is removed, {1} account(s) become shared.</value></data>
+  <data name="FamilyEditor_NameRequired" xml:space="preserve"><value>Every family member needs a name.</value></data>
+  <data name="FamilyEditor_NameTaken" xml:space="preserve"><value>Two family members have the same name.</value></data>
+  <data name="AssetEditor_Owner" xml:space="preserve"><value>Owner</value></data>
+  <data name="Owner_Shared" xml:space="preserve"><value>Shared</value></data>
+  <data name="AssetEditor_Liquid" xml:space="preserve"><value>Liquid (can be turned into cash quickly)</value></data>
+  <data name="Assets_OwnerFilter" xml:space="preserve"><value>Owner</value></data>
+  <data name="Assets_AllOwners" xml:space="preserve"><value>Everyone</value></data>
+  <data name="Assets_FilterBanner" xml:space="preserve"><value>Owner: {0}. Only these assets are shown; debts, receivables and net worth are hidden.</value></data>
+  <data name="Assets_ClearFilter" xml:space="preserve"><value>Clear</value></data>
+  <data name="Snapshot_UnitAssets" xml:space="preserve"><value>{0}: Total assets {1}</value></data>
 </root>

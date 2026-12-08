@@ -16,11 +16,14 @@ public sealed partial class SnapshotRowViewModel : ObservableObject
     private readonly Dictionary<AssetId, Asset> _assets;
     private readonly string[] _columnCells;
     private readonly WeightUnit _weight;
+    private readonly bool _assetsOnly;
 
     public SnapshotRowViewModel(Snapshot snapshot, IReadOnlyList<SnapshotColumn> columns, IReadOnlyList<ValuationUnit> units, ValuationUnit main,
-        ValuationUnit shown, IReadOnlyDictionary<AssetId, AssetState> states, AssetsViewModel screen, WeightUnit weight = WeightUnit.Gram)
+        ValuationUnit shown, IReadOnlyDictionary<AssetId, AssetState> states, AssetsViewModel screen, WeightUnit weight = WeightUnit.Gram,
+        bool assetsOnly = false)
     {
         _weight = weight;
+        _assetsOnly = assetsOnly;
         ArgumentNullException.ThrowIfNull(units);
         ArgumentNullException.ThrowIfNull(states);
         _snapshot = snapshot ?? throw new ArgumentNullException(nameof(snapshot));
@@ -32,8 +35,10 @@ public sealed partial class SnapshotRowViewModel : ObservableObject
         OpenLabel = DisplayText.Format(Strings.Snapshot_OpenLabel, DateText);
         _columnCells = _columns.Select(c => SnapshotText.Cell(_snapshot, c, _assets, weight)).ToArray();
         UnitTotalLines = units.Select(u => (Unit: u, Totals: SnapshotValuation.In(snapshot, u, _assets)))
-            .Select(t => DisplayText.Format(Strings.Snapshot_UnitTotals, SnapshotText.Unit(t.Unit, weight),
-                Total(t.Totals, x => x.TotalAssets), Total(t.Totals, x => x.TotalDebt), Total(t.Totals, x => x.NetWorth)))
+            .Select(t => assetsOnly
+                ? DisplayText.Format(Strings.Snapshot_UnitAssets, SnapshotText.Unit(t.Unit, weight), Total(t.Totals, x => x.TotalAssets))
+                : DisplayText.Format(Strings.Snapshot_UnitTotals, SnapshotText.Unit(t.Unit, weight),
+                    Total(t.Totals, x => x.TotalAssets), Total(t.Totals, x => x.TotalDebt), Total(t.Totals, x => x.NetWorth)))
             .ToArray();
         CorrectedLines = snapshot.Lines.Where(l => l.Corrected)
             .Select(l => DisplayText.Format(Strings.Snapshot_Line, SnapshotText.LineName(l), SnapshotText.LineAmount(l)))
@@ -79,12 +84,16 @@ public sealed partial class SnapshotRowViewModel : ObservableObject
     [ObservableProperty]
     public partial bool ConfirmingDelete { get; private set; }
 
-    /// <summary>Sets the cells to the column cells (computed once, they do not depend on the unit) plus the three totals in <paramref name="unit"/>.</summary>
+    /// <summary>
+    /// Sets the cells to the column cells (computed once, they do not depend on the unit) plus the three totals in <paramref name="unit"/>;
+    /// a snapshot narrowed to an owner's accounts shows only total assets.
+    /// </summary>
     internal void ShowTotalsIn(ValuationUnit unit)
     {
         var totals = SnapshotValuation.In(_snapshot, unit, _assets);
-        Cells = [.. _columnCells,
-            Total(totals, t => t.TotalAssets), Total(totals, t => t.TotalDebt), Total(totals, t => t.NetWorth)];
+        Cells = _assetsOnly
+            ? [.. _columnCells, Total(totals, t => t.TotalAssets)]
+            : [.. _columnCells, Total(totals, t => t.TotalAssets), Total(totals, t => t.TotalDebt), Total(totals, t => t.NetWorth)];
     }
 
     [RelayCommand]

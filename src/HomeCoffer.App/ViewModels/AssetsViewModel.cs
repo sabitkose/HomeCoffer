@@ -5,6 +5,7 @@ using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
 using HomeCoffer.Data;
 using HomeCoffer.Domain.Assets;
+using HomeCoffer.Domain.Family;
 using HomeCoffer.Domain.Monetary;
 using HomeCoffer.Domain.Snapshots;
 
@@ -16,12 +17,21 @@ public sealed record UnitChoice(ValuationUnit Unit, string Label)
     public override string ToString() => Label;
 }
 
+/// <summary>A choice of the owner filter: everyone, a family member, or shared accounts (<see cref="Member"/> null).</summary>
+public sealed record OwnerFilterOption(bool Everyone, FamilyMemberId? Member, string Label)
+{
+    public bool Keeps(Asset asset) => Everyone || asset.Owner == Member;
+
+    public override string ToString() => Label;
+}
+
 /// <summary>The Net worth history screen: snapshots, totals per currency, open accounts grouped by kind, and the closed ones.</summary>
 public sealed partial class AssetsViewModel : ObservableObject
 {
     private readonly BudgetStore _store;
     private readonly TimeProvider _time;
     private readonly IRateSource _rates;
+    private bool _refreshing;
 
     public AssetsViewModel(BudgetStore store, TimeProvider time, IRateSource? rates = null)
     {
@@ -70,6 +80,34 @@ public sealed partial class AssetsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool HasNoSnapshots { get; private set; }
+
+    /// <summary>Everyone, each family member, then shared; offered once the household has family members.</summary>
+    public ObservableCollection<OwnerFilterOption> OwnerFilters { get; } = [];
+
+    [ObservableProperty]
+    public partial bool HasOwnerFilter { get; private set; }
+
+    /// <summary>The owner whose accounts the screen shows; not saved.</summary>
+    [ObservableProperty]
+    public partial OwnerFilterOption? OwnerFilter { get; set; }
+
+    partial void OnOwnerFilterChanged(OwnerFilterOption? value)
+    {
+        if (!_refreshing)
+        {
+            Refresh();
+        }
+    }
+
+    /// <summary>"Owner: Mum. Only these assets are shown; …"; null without a filter.</summary>
+    [ObservableProperty]
+    public partial string? FilterBannerText { get; private set; }
+
+    [RelayCommand]
+    private void ClearFilter() => OwnerFilter = OwnerFilters.FirstOrDefault();
+
+    [RelayCommand]
+    private void EditFamily() => Dialog = new FamilyEditorViewModel(_store, this);
 
     internal void DeleteSnapshot(SnapshotId id)
     {
@@ -167,6 +205,18 @@ public sealed partial class AssetsViewModel : ObservableObject
 
     internal void Refresh()
     {
+        _refreshing = true;
+        try
+        {
+            RefreshOwnerFilters();
+        }
+        finally
+        {
+            _refreshing = false;
+        }
+
+        var filter = OwnerFilter is { Everyone: false } chosen ? chosen : null;
+        FilterBannerText = filter is null ? null : DisplayText.Format(Strings.Assets_FilterBanner, filter.Label);
         Groups.Clear();
         ClosedAssets.Clear();
         Snapshots = _store.LoadSnapshots();
@@ -178,6 +228,11 @@ public sealed partial class AssetsViewModel : ObservableObject
         {
             // Snapshot figures of valued accounts count as value records; on the same date the snapshot wins (it comes last).
             var asset = stored.Asset;
+            if (filter is not null && !filter.Keeps(asset))
+            {
+                continue;
+            }
+
             var state = AssetState.Of(asset, stored.Trades, [.. stored.Values, .. SnapshotRules.ValuesOf(asset, Snapshots)]);
             var position = AssetLedger.Position(state);
             positions.Add(position);
@@ -219,10 +274,15 @@ public sealed partial class AssetsViewModel : ObservableObject
 
         var byId = states.ToDictionary(s => s.Asset.Id);
         var assets = states.ToDictionary(s => s.Asset.Id, s => s.Asset);
-        var columns = SnapshotTable.Columns(Snapshots, assets, MainUnit);
+        // An owner filter narrows each snapshot to that owner's accounts: debts, receivables and net worth have no owner and are hidden.
+        var shownSnapshots = filter is null ? Snapshots
+            : Snapshots.Select(s => SnapshotTable.AccountsOnly(s, assets, filter.Keeps)).OfType<Snapshot>().ToArray();
+        var columns = SnapshotTable.Columns(shownSnapshots, assets, MainUnit);
         ColumnHeaders.Clear();
-        foreach (var header in columns.Select(c => SnapshotText.Header(c, assets, weight))
-                     .Concat([Strings.Snapshot_TotalAssets, Strings.Snapshot_TotalDebt, Strings.Snapshot_NetWorth]))
+        string[] totalHeaders = filter is null
+            ? [Strings.Snapshot_TotalAssets, Strings.Snapshot_TotalDebt, Strings.Snapshot_NetWorth]
+            : [Strings.Snapshot_TotalAssets];
+        foreach (var header in columns.Select(c => SnapshotText.Header(c, assets, weight)).Concat(totalHeaders))
         {
             ColumnHeaders.Add(header);
         }
@@ -230,9 +290,9 @@ public sealed partial class AssetsViewModel : ObservableObject
         // Rows are rebuilt before the choice is reset, so OnShownUnitChanged only touches the new rows.
         var shown = Units.Contains(ShownUnit?.Unit ?? MainUnit) ? ShownUnit?.Unit ?? MainUnit : MainUnit;
         SnapshotRows.Clear();
-        foreach (var snapshot in Snapshots.OrderByDescending(s => s.Date))
+        foreach (var snapshot in shownSnapshots.OrderByDescending(s => s.Date))
         {
-            SnapshotRows.Add(new SnapshotRowViewModel(snapshot, columns, Units, MainUnit, shown, byId, this, weight));
+            SnapshotRows.Add(new SnapshotRowViewModel(snapshot, columns, Units, MainUnit, shown, byId, this, weight, assetsOnly: filter is not null));
         }
 
         UnitChoices.Clear();
@@ -242,6 +302,25 @@ public sealed partial class AssetsViewModel : ObservableObject
         }
 
         ShownUnit = UnitChoices.FirstOrDefault(c => c.Unit == shown);
-        HasNoSnapshots = Snapshots.Count == 0;
+        HasNoSnapshots = shownSnapshots.Count == 0;
+    }
+
+    /// <summary>Rebuilds the owner choices from the family list and keeps the chosen one while it still exists.</summary>
+    private void RefreshOwnerFilters()
+    {
+        var members = _store.LoadFamilyMembers();
+        var kept = OwnerFilter;
+        OwnerFilters.Clear();
+        OwnerFilters.Add(new OwnerFilterOption(true, null, Strings.Assets_AllOwners));
+        foreach (var member in members)
+        {
+            OwnerFilters.Add(new OwnerFilterOption(false, member.Id, member.Name));
+        }
+
+        OwnerFilters.Add(new OwnerFilterOption(false, null, Strings.Owner_Shared));
+        HasOwnerFilter = members.Count > 0;
+        OwnerFilter = HasOwnerFilter
+            ? OwnerFilters.FirstOrDefault(o => o.Everyone == kept?.Everyone && o.Member == kept?.Member) ?? OwnerFilters[0]
+            : OwnerFilters[0];
     }
 }
