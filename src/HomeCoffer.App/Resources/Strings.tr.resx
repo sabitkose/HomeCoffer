@@ -502,4 +502,23 @@
   <data name="Setup_NotMainCurrency" xml:space="preserve"><value>Ana para biriminden farklı bir para birimi seçin.</value></data>
   <data name="Setup_FixRows" xml:space="preserve"><value>Bazı satırların düzeltilmesi gerekiyor.</value></data>
   <data name="Setup_FixRates" xml:space="preserve"><value>Eksik kurları girin.</value></data>
+  <data name="Dashboard_ThisMonth" xml:space="preserve"><value>Bu ay ({0})</value></data>
+  <data name="Dashboard_Income" xml:space="preserve"><value>Gelir</value></data>
+  <data name="Dashboard_Expense" xml:space="preserve"><value>Gider</value></data>
+  <data name="Dashboard_Difference" xml:space="preserve"><value>Fark</value></data>
+  <data name="Dashboard_NothingThisMonth" xml:space="preserve"><value>Bu ay planlanan ya da girilen kayıt yok.</value></data>
+  <data name="Dashboard_Upcoming" xml:space="preserve"><value>Yaklaşan ödemeler ({0} gün)</value></data>
+  <data name="Dashboard_NoUpcoming" xml:space="preserve"><value>Önümüzdeki {0} günde vadesi gelen ödeme yok.</value></data>
+  <data name="Dashboard_MoreUpcoming" xml:space="preserve"><value>+{0} kayıt daha</value></data>
+  <data name="Dashboard_Overdue" xml:space="preserve"><value>Gecikmiş ödemeler</value></data>
+  <data name="Dashboard_NoOverdue" xml:space="preserve"><value>Gecikmiş ödeme yok.</value></data>
+  <data name="Dashboard_OverdueCount" xml:space="preserve"><value>Kayıt sayısı: {0}</value></data>
+  <data name="Dashboard_DebtSummary" xml:space="preserve"><value>Borç özeti</value></data>
+  <data name="Dashboard_NoDebts" xml:space="preserve"><value>Borç yok.</value></data>
+  <data name="Dashboard_Open" xml:space="preserve"><value>{0}: {1} ekranını aç</value></data>
+  <data name="Debts_SummarySection" xml:space="preserve"><value>ÖZET</value></data>
+  <data name="DebtSummary_Total" xml:space="preserve"><value>Toplam borç</value></data>
+  <data name="DebtSummary_ThisMonth" xml:space="preserve"><value>Bu ay ödenecek</value></data>
+  <data name="DebtSummary_OverdueEarlier" xml:space="preserve"><value>Önceki aylardan gecikmiş</value></data>
+  <data name="DebtSummary_Receivable" xml:space="preserve"><value>Toplam alacak</value></data>
 </root>
