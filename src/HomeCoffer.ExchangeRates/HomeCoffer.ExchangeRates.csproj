@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Online exchange rates for snapshots: free sources with no key; only the date is sent. -->
+  <ItemGroup>
+    <ProjectReference Include="..\HomeCoffer.Domain\HomeCoffer.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="HomeCoffer.ExchangeRates.Tests" />
+  </ItemGroup>
+</Project>

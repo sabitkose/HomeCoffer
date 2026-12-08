@@ -21,11 +21,13 @@ public sealed partial class AssetsViewModel : ObservableObject
 {
     private readonly BudgetStore _store;
     private readonly TimeProvider _time;
+    private readonly IRateSource _rates;
 
-    public AssetsViewModel(BudgetStore store, TimeProvider time)
+    public AssetsViewModel(BudgetStore store, TimeProvider time, IRateSource? rates = null)
     {
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _time = time ?? throw new ArgumentNullException(nameof(time));
+        _rates = rates ?? NoRateSource.Instance;
         Refresh();
     }
 
@@ -126,9 +128,9 @@ public sealed partial class AssetsViewModel : ObservableObject
     private void EditUnits() => Dialog = new UnitsEditorViewModel(_store, this);
 
     [RelayCommand]
-    private void NewSnapshot() => Dialog = SnapshotEditorViewModel.ForNew(_store, this);
+    private void NewSnapshot() => Dialog = SnapshotEditorViewModel.ForNew(_store, this, _rates);
 
-    internal void EditSnapshot(SnapshotId snapshot) => Dialog = SnapshotEditorViewModel.ForExisting(_store, this, snapshot);
+    internal void EditSnapshot(SnapshotId snapshot) => Dialog = SnapshotEditorViewModel.ForExisting(_store, this, snapshot, _rates);
 
     internal void EditAsset(AssetId asset) => Dialog = AssetEditorViewModel.ForExisting(_store, this, asset);
 

@@ -36,6 +36,7 @@ Architecture rules:
 | `src/HomeCoffer.Domain` | Business rules and calculations. No I/O, no UI, no platform code. |
 | `src/HomeCoffer.Data` | Local SQLite storage. |
 | `src/HomeCoffer.Sync` | Change records, end-to-end encryption, cloud folder sync, conflicts. |
+| `src/HomeCoffer.ExchangeRates` | Online snapshot rates: free keyless currency-api, with the ECB (Frankfurter) as fallback; requests carry only a date. |
 | `src/HomeCoffer.Platform` | OS integration contracts (notifications, tray, autostart, key storage). |
 | `src/HomeCoffer.Platform.{Linux,Windows,MacOS}` | Per-OS implementations of those contracts. |
 | `src/HomeCoffer.App` | Avalonia UI: views, view models, localized strings (`Resources/Strings*.resx`). |

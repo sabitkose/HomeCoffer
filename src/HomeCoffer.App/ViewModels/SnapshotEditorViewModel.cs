@@ -189,6 +189,7 @@ public sealed partial class SnapshotLineFieldViewModel : ObservableObject
 public sealed partial class SnapshotRateFieldViewModel : ObservableObject
 {
     private readonly Action _changed;
+    private bool _filling;
 
     internal SnapshotRateFieldViewModel(ValuationUnit unit, ValuationUnit main, string text, Action changed)
     {
@@ -196,7 +197,7 @@ public sealed partial class SnapshotRateFieldViewModel : ObservableObject
         Label = DisplayText.Format(Strings.SnapshotEditor_RateLabel, SnapshotText.Unit(unit));
         MainText = SnapshotText.Unit(main);
         _changed = changed;
-        Text = text;
+        Fill(text, null);
     }
 
     public ValuationUnit Unit { get; }
@@ -211,7 +212,38 @@ public sealed partial class SnapshotRateFieldViewModel : ObservableObject
     [ObservableProperty]
     public partial string? Error { get; private set; }
 
-    partial void OnTextChanged(string value) => _changed();
+    /// <summary>Where the rate came from when that needs saying: an earlier day, or not found online.</summary>
+    [ObservableProperty]
+    public partial string? Note { get; private set; }
+
+    /// <summary>The user changed the text; fetched rates no longer replace it.</summary>
+    public bool IsTyped { get; private set; }
+
+    partial void OnTextChanged(string value)
+    {
+        if (!_filling)
+        {
+            IsTyped = true;
+            Note = null;
+        }
+
+        _changed();
+    }
+
+    /// <summary>Sets a rate the user did not type.</summary>
+    internal void Fill(string text, string? note)
+    {
+        _filling = true;
+        try
+        {
+            Text = text;
+            Note = note;
+        }
+        finally
+        {
+            _filling = false;
+        }
+    }
 
     internal decimal? Parse()
     {
@@ -242,13 +274,19 @@ public sealed partial class SnapshotEditorViewModel : ObservableObject
     private readonly ValuationUnit _mainUnit;
     private readonly IReadOnlyList<ValuationUnit> _units;
     private readonly IReadOnlyList<CurrencyOption> _currencies;
+    private readonly IRateSource _rateSource;
     private bool _ready;
+    private int _fetchVersion;
+    private DateOnly? _requestedFor;
+    private DateOnly? _fetchedFor;
+    private IReadOnlyDictionary<ValuationUnit, RateQuote>? _fetched;
     private DateOnly _builtFor;
     private Snapshot? _snapshot;
 
-    private SnapshotEditorViewModel(BudgetStore store, AssetsViewModel screen, Snapshot? existing)
+    private SnapshotEditorViewModel(BudgetStore store, AssetsViewModel screen, Snapshot? existing, IRateSource rateSource)
     {
         _store = store;
+        _rateSource = rateSource;
         _screen = screen;
         _existing = existing;
         _id = existing?.Id ?? SnapshotId.New();
@@ -270,20 +308,29 @@ public sealed partial class SnapshotEditorViewModel : ObservableObject
         Update();
     }
 
-    public static SnapshotEditorViewModel ForNew(BudgetStore store, AssetsViewModel screen)
+    public static SnapshotEditorViewModel ForNew(BudgetStore store, AssetsViewModel screen, IRateSource? rateSource = null)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(screen);
-        return new SnapshotEditorViewModel(store, screen, null);
+        return new SnapshotEditorViewModel(store, screen, null, rateSource ?? NoRateSource.Instance);
     }
 
     /// <exception cref="InvalidOperationException">No snapshot has this id.</exception>
-    public static SnapshotEditorViewModel ForExisting(BudgetStore store, AssetsViewModel screen, SnapshotId id)
+    public static SnapshotEditorViewModel ForExisting(BudgetStore store, AssetsViewModel screen, SnapshotId id,
+        IRateSource? rateSource = null)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(screen);
-        return new SnapshotEditorViewModel(store, screen, store.LoadSnapshots().Single(s => s.Id == id));
+        return new SnapshotEditorViewModel(store, screen, store.LoadSnapshots().Single(s => s.Id == id),
+            rateSource ?? NoRateSource.Instance);
     }
+
+    /// <summary>True while the rates of the picked date are being fetched.</summary>
+    [ObservableProperty]
+    public partial bool IsFetchingRates { get; private set; }
+
+    /// <summary>The fetch started last; tests await it.</summary>
+    internal Task RatesFetched { get; private set; } = Task.CompletedTask;
 
     public string Title { get; }
 
@@ -406,7 +453,10 @@ public sealed partial class SnapshotEditorViewModel : ObservableObject
         HasNoReceivables = Receivables.Count == 0;
     }
 
-    /// <summary>A rate field per unit the dialog needs; typed rates stay, new ones start from the last known rate.</summary>
+    /// <summary>
+    /// A rate field per unit the dialog needs. Fields already shown stay as they are; a new one starts from the fetched
+    /// rate if there is one, else from the snapshot's own or the last known rate.
+    /// </summary>
     private void BuildRates(IEnumerable<SnapshotAccountFieldViewModel> fields, IEnumerable<SnapshotLineFieldViewModel> lines)
     {
         var figureUnits = fields.Select(f => f.Unit).Where(u => u is not null).Select(u => u!.Value)
@@ -417,17 +467,94 @@ public sealed partial class SnapshotEditorViewModel : ObservableObject
             return;
         }
 
-        var typed = Rates.ToDictionary(r => r.Unit, r => r.Text);
-        var prefill = new RateTable(SnapshotPrefill.Rates(_builtFor, _others));
+        var shown = Rates.ToDictionary(r => r.Unit);
         Rates.Clear();
         foreach (var unit in wanted)
         {
-            var text = typed.TryGetValue(unit, out var kept)
-                ? kept
-                : (_existing?.Rates.ShownIn(unit, _mainUnit) ?? prefill.ShownIn(unit, _mainUnit))?.ToString(CultureInfo.CurrentCulture) ?? "";
-            Rates.Add(new SnapshotRateFieldViewModel(unit, _mainUnit, text, Update));
+            if (!shown.TryGetValue(unit, out var field))
+            {
+                field = new SnapshotRateFieldViewModel(unit, _mainUnit, (_existing?.Rates.ShownIn(unit, _mainUnit))?.ToString(CultureInfo.CurrentCulture) ?? LastKnown(unit), Update);
+                if (_fetchedFor == _builtFor && _fetched is not null)
+                {
+                    ApplyFetched(field, _fetched);
+                }
+            }
+
+            Rates.Add(field);
         }
     }
+
+    /// <summary>Fetches the rates of <paramref name="date"/> and fills the fields the user has not typed.</summary>
+    private void FetchRates(DateOnly date)
+    {
+        var version = ++_fetchVersion;
+        _requestedFor = date;
+        _fetched = null;
+        _fetchedFor = null;
+        IsFetchingRates = true;
+        foreach (var field in Rates.Where(NeedsFetch))
+        {
+            field.Fill(field.Text, null);
+        }
+
+        RatesFetched = Run();
+
+        async Task Run()
+        {
+            var quotes = await _rateSource.FetchAsync(date, CancellationToken.None).ConfigureAwait(true);
+            if (version != _fetchVersion)
+            {
+                return;
+            }
+
+            _fetched = quotes;
+            _fetchedFor = date;
+            IsFetchingRates = false;
+            _ready = false;
+            try
+            {
+                foreach (var field in Rates)
+                {
+                    ApplyFetched(field, quotes);
+                }
+            }
+            finally
+            {
+                _ready = true;
+            }
+
+            Update();
+        }
+    }
+
+    private bool NeedsFetch(SnapshotRateFieldViewModel field) => !field.IsTyped && _existing?.Rates.Has(field.Unit) != true;
+
+    /// <summary>
+    /// Puts a fetched rate in a field the user has not typed. An edited snapshot keeps its frozen rates; only a unit it
+    /// has no rate for is filled.
+    /// </summary>
+    private void ApplyFetched(SnapshotRateFieldViewModel field, IReadOnlyDictionary<ValuationUnit, RateQuote> quotes)
+    {
+        if (!NeedsFetch(field))
+        {
+            return;
+        }
+
+        if (RateQuotes.Shown(quotes, field.Unit, _mainUnit) is { } found)
+        {
+            field.Fill(found.Rate.ToString(CultureInfo.CurrentCulture),
+                found.Date == _builtFor ? null : DisplayText.Format(Strings.SnapshotEditor_RateFrom, DisplayText.LongDate(found.Date)));
+        }
+        else
+        {
+            var last = LastKnown(field.Unit);
+            field.Fill(last, last.Length == 0 ? Strings.SnapshotEditor_RateNotFound : Strings.SnapshotEditor_RateNotFoundKept);
+        }
+    }
+
+    /// <summary>The unit's rate in the latest snapshot before the date that has one; empty when none has.</summary>
+    private string LastKnown(ValuationUnit unit) =>
+        new RateTable(SnapshotPrefill.Rates(_builtFor, _others)).ShownIn(unit, _mainUnit)?.ToString(CultureInfo.CurrentCulture) ?? "";
 
     private void Update()
     {
@@ -490,6 +617,11 @@ public sealed partial class SnapshotEditorViewModel : ObservableObject
         var lineFields = Debts.Concat(Receivables).ToArray();
         var lines = lineFields.Select(f => f.Parse()).ToArray();
         BuildRates(fields.Where(f => !f.IsSkipped), lineFields);
+        if (DateError is null && _requestedFor != date && Rates.Any(NeedsFetch))
+        {
+            FetchRates(date);
+        }
+
         var shown = Rates.Select(r => (r.Unit, Rate: r.Parse())).ToArray();
         if (DateError is not null || accounts.Any(a => a is null) || lines.Any(l => l is null) || shown.Any(r => r.Rate is null))
         {

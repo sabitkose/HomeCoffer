@@ -1,17 +1,18 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HomeCoffer.Data;
+using HomeCoffer.Domain.Snapshots;
 
 namespace HomeCoffer.App.ViewModels;
 
 /// <summary>The main window: a top screen switcher (Payment tracking · Debts · Assets) and the current screen.</summary>
 public sealed partial class ShellViewModel : ObservableObject
 {
-    public ShellViewModel(BudgetStore store, TimeProvider time)
+    public ShellViewModel(BudgetStore store, TimeProvider time, IRateSource? rates = null)
     {
         PaymentTracking = new PaymentTrackingViewModel(store, time, () => Show(Debts!), () => Show(Assets!));
         Debts = new DebtsViewModel(store, time);
-        Assets = new AssetsViewModel(store, time);
+        Assets = new AssetsViewModel(store, time, rates);
         Current = PaymentTracking;
     }
 
