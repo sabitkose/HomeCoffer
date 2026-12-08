@@ -16,6 +16,7 @@
     <ProjectReference Include="..\HomeCoffer.Data\HomeCoffer.Data.csproj" />
     <ProjectReference Include="..\HomeCoffer.Sync\HomeCoffer.Sync.csproj" />
     <ProjectReference Include="..\HomeCoffer.Platform\HomeCoffer.Platform.csproj" />
+    <ProjectReference Include="..\HomeCoffer.ExchangeRates\HomeCoffer.ExchangeRates.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- UI strings: English is the neutral resource; translations sit next to it (Strings.tr.resx, ...). -->

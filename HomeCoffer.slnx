@@ -8,11 +8,13 @@
     <Project Path="src/HomeCoffer.Platform.MacOS/HomeCoffer.Platform.MacOS.csproj" />
     <Project Path="src/HomeCoffer.Platform.Windows/HomeCoffer.Platform.Windows.csproj" />
     <Project Path="src/HomeCoffer.Platform/HomeCoffer.Platform.csproj" />
+    <Project Path="src/HomeCoffer.ExchangeRates/HomeCoffer.ExchangeRates.csproj" />
     <Project Path="src/HomeCoffer.Sync/HomeCoffer.Sync.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/HomeCoffer.App.Tests/HomeCoffer.App.Tests.csproj" />
     <Project Path="tests/HomeCoffer.Data.Tests/HomeCoffer.Data.Tests.csproj" />
     <Project Path="tests/HomeCoffer.Domain.Tests/HomeCoffer.Domain.Tests.csproj" />
+    <Project Path="tests/HomeCoffer.ExchangeRates.Tests/HomeCoffer.ExchangeRates.Tests.csproj" />
   </Folder>
 </Solution>

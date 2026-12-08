@@ -429,6 +429,10 @@
   <data name="Snapshots_First" xml:space="preserve"><value>Take the first snapshot</value></data>
   <data name="SnapshotEditor_TitleNew" xml:space="preserve"><value>New snapshot</value></data>
   <data name="SnapshotEditor_TitleEdit" xml:space="preserve"><value>Edit snapshot</value></data>
+  <data name="SnapshotEditor_RateFrom" xml:space="preserve"><value>Rate of {0}</value></data>
+  <data name="SnapshotEditor_RateNotFound" xml:space="preserve"><value>Not found online; enter it</value></data>
+  <data name="SnapshotEditor_RateNotFoundKept" xml:space="preserve"><value>Not found online; last snapshot's rate</value></data>
+  <data name="SnapshotEditor_FetchingRates" xml:space="preserve"><value>Fetching rates…</value></data>
   <data name="SnapshotEditor_RateLabel" xml:space="preserve"><value>1 {0} =</value></data>
   <data name="SnapshotEditor_Preview" xml:space="preserve"><value>Net worth: {0}</value></data>
   <data name="SnapshotEditor_BackToComputed" xml:space="preserve"><value>↺ Back to computed</value></data>
