@@ -95,6 +95,26 @@ public sealed partial class BudgetStore
         });
     }
 
+    /// <summary>The household's country (ISO 3166 two-letter code), saved by the setup wizard; null before setup.</summary>
+    public string? Country => ReadSetting("country");
+
+    /// <summary>A new installation that has not been through the setup wizard: empty and without a country.</summary>
+    public bool NeedsSetup => IsEmpty && Country is null;
+
+    /// <exception cref="ArgumentException">The code is not two ASCII letters.</exception>
+    public void SaveCountry(string country)
+    {
+        ArgumentNullException.ThrowIfNull(country);
+        if (country.Length != 2 || !country.All(char.IsAsciiLetter))
+        {
+            throw new ArgumentException("A country is a two-letter ISO 3166 code.", nameof(country));
+        }
+
+        var code = country.ToUpperInvariant();
+        var payload = Payload.Write(w => w.WriteString("country", code));
+        Write("SettingsChanged", payload, transaction => SaveSetting(transaction, "country", code));
+    }
+
     /// <exception cref="InvalidOperationException">
     /// The parent is unknown or of another kind or currency, or a sibling already has this name.
     /// </exception>

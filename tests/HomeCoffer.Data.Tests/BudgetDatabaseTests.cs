@@ -97,4 +97,26 @@ public sealed class BudgetDatabaseTests : IDisposable
 
         Assert.Equal(expected, BudgetDatabase.DefaultPath);
     }
+    [Fact]
+    public void Copying_replaces_the_file_with_the_whole_database()
+    {
+        using (var old = BudgetDatabase.OpenFile(DbPath))
+        {
+            StoreFixture.NewStore(old).SaveCountry("US");
+        }
+
+        using var staging = BudgetDatabase.OpenInMemory();
+        var store = StoreFixture.NewStore(staging);
+        store.SaveCountry("TR");
+        store.AddItem(StoreFixture.Monthly("Rent", Domain.Tracking.ItemKind.Expense, StoreFixture.TL(100)));
+
+        staging.CopyTo(DbPath);
+
+        using var reopened = BudgetDatabase.OpenFile(DbPath);
+        var copy = StoreFixture.NewStore(reopened);
+        Assert.Equal("TR", copy.Country);
+        Assert.Single(copy.LoadItems());
+        Assert.Equal(staging.DeviceId, reopened.DeviceId);
+        Assert.Equal(2, StoreFixture.Log(reopened).Count);
+    }
 }

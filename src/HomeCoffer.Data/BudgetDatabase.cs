@@ -62,6 +62,16 @@ public sealed class BudgetDatabase : IDisposable
         return new BudgetDatabase(connection, writeAheadLog: false);
     }
 
+    /// <summary>
+    /// Replaces the database file at <paramref name="path"/> with a copy of this database (device id and change log
+    /// included), in one step. Close every other connection to that file first.
+    /// </summary>
+    public void CopyTo(string path)
+    {
+        using var target = OpenFile(path);
+        Connection.BackupDatabase(target.Connection);
+    }
+
     public void Dispose() => Connection.Dispose();
 
     internal SqliteCommand Command(string sql, SqliteTransaction? transaction = null)
