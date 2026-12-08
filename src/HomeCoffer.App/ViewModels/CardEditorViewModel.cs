@@ -58,7 +58,7 @@ public sealed partial class CardEditorViewModel : ObservableObject
     public static CardEditorViewModel ForNew(BudgetStore store, DebtsViewModel screen)
     {
         ArgumentNullException.ThrowIfNull(store);
-        var currency = CurrencyCatalog.DefaultFor(store.LoadItems().Select(i => i.Currency));
+        var currency = CurrencyCatalog.DefaultFor(store.LoadItems().Select(i => i.Currency), store.MainCurrency);
         return new CardEditorViewModel(store, screen, null, CardDraft.New(currency), hasPayments: false);
     }
 

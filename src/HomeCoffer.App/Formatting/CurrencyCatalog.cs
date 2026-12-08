@@ -30,13 +30,18 @@ public static class CurrencyCatalog
             .ToArray();
     }
 
-    /// <summary>The currency for a new item: the most used one, else the current region's, else USD.</summary>
-    public static Currency DefaultFor(IEnumerable<Currency> used)
+    /// <summary>The currency for a new item: the most used one, else <paramref name="main"/>, else the current region's, else USD.</summary>
+    public static Currency DefaultFor(IEnumerable<Currency> used, Currency? main = null)
     {
         var first = ByUsage(used);
         if (first.Count > 0)
         {
             return first[0];
+        }
+
+        if (main is { } household)
+        {
+            return household;
         }
 
         try

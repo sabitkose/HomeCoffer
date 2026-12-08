@@ -227,7 +227,7 @@ public sealed partial class ItemEditorViewModel : ObservableObject
 
     internal static ItemEditorViewModel ForNew(BudgetStore store, PaymentTrackingViewModel screen, ItemKind kind)
     {
-        var currency = CurrencyCatalog.DefaultFor(store.LoadItems().Select(i => i.Currency));
+        var currency = CurrencyCatalog.DefaultFor(store.LoadItems().Select(i => i.Currency), store.MainCurrency);
         return new ItemEditorViewModel(store, screen, null, ItemDraft.New(kind, currency, screen.Today, store.Calendar), hasRealizedCells: false);
     }
 

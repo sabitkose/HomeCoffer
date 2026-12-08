@@ -36,11 +36,14 @@ and Turkish and follow the UI language. Each template item has a kind, a frequen
 non-monthly items, an optional usual first month (e.g. TR motor vehicle tax: January, semi-annual).
 
 Item rows: checkbox, name, amount (optional), and a first-month picker on non-monthly rows (usual month, else the
-current month). Items are added in the main currency, with no due day and no end. No amount → no planned amount.
+current month). Items are added in the main currency, with no due day and no end, starting this budget month (non-monthly: the
+first month at or after this one with the picked month of year). No amount → no planned amount.
 
 Asset rows (country based: cash, bank account, foreign currencies, gold grams, home, car): checkbox, editable name,
-today's amount; the user can add a row of any kind. Each checked row opens an asset **without a start position** and
-its amount goes into a snapshot dated today. Valuation units default to main currency, USD and gold grams and can be
+today's amount; the user can add a row of any kind. Each checked row opens an asset and its amount goes into a
+snapshot dated today. No purchase is asked: following the "start value" rule, rows other than cash and bank accounts
+get a start position dated today whose value is today's worth in the main currency (amount × rate; home, car and
+other: the amount, quantity 1). The real purchase can be entered later on the Assets screen. Valuation units default to main currency, USD and gold grams and can be
 changed in the step. Rates for the units and the rows' currencies are fetched online; the fields can be typed when
 the fetch fails. When step-5 debts bring in a currency with no rate, its rate field appears on step 5.
 

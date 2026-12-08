@@ -71,7 +71,7 @@ public sealed partial class PersonalDebtEditorViewModel : ObservableObject
     public static PersonalDebtEditorViewModel ForNew(BudgetStore store, DebtsViewModel screen, DebtDirection direction)
     {
         ArgumentNullException.ThrowIfNull(store);
-        var currency = CurrencyCatalog.DefaultFor(store.LoadItems().Select(i => i.Currency));
+        var currency = CurrencyCatalog.DefaultFor(store.LoadItems().Select(i => i.Currency), store.MainCurrency);
         return new PersonalDebtEditorViewModel(store, screen, direction, null, DebtDraft.New(direction, currency));
     }
 

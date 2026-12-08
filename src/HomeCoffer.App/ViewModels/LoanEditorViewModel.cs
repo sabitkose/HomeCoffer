@@ -125,7 +125,7 @@ public sealed partial class LoanEditorViewModel : ObservableObject
     public static LoanEditorViewModel ForNew(BudgetStore store, DebtsViewModel screen)
     {
         ArgumentNullException.ThrowIfNull(store);
-        return new LoanEditorViewModel(store, screen, null, LoanDraft.New(CurrencyCatalog.DefaultFor(store.LoadItems().Select(i => i.Currency))));
+        return new LoanEditorViewModel(store, screen, null, LoanDraft.New(CurrencyCatalog.DefaultFor(store.LoadItems().Select(i => i.Currency), store.MainCurrency)));
     }
 
     public static LoanEditorViewModel ForExisting(BudgetStore store, DebtsViewModel screen, LoanId id)
