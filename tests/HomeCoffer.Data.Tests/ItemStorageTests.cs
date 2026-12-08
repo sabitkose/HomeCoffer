@@ -87,6 +87,15 @@ public sealed class ItemStorageTests : IDisposable
     }
 
     [Fact]
+    public void A_store_with_only_a_group_is_not_empty()
+    {
+        _store.AddGroup(new Group(GroupId.New(), "Home", ItemKind.Expense, Try, Parent: null));
+
+        Assert.Empty(_store.LoadItems());
+        Assert.False(_store.IsEmpty);
+    }
+
+    [Fact]
     public void Period_settings_default_until_saved_and_then_drive_the_calendar()
     {
         Assert.Equal(PeriodSettings.Default, _store.LoadPeriodSettings());
