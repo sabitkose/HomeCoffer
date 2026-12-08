@@ -95,7 +95,7 @@ public sealed partial class AssetEditorViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(screen);
-        return new AssetEditorViewModel(store, screen, null, AssetDraft.New(CurrencyCatalog.DefaultFor(store.LoadItems().Select(i => i.Currency))));
+        return new AssetEditorViewModel(store, screen, null, AssetDraft.New(CurrencyCatalog.DefaultFor(store.LoadItems().Select(i => i.Currency), store.MainCurrency)));
     }
 
     public static AssetEditorViewModel ForExisting(BudgetStore store, AssetsViewModel screen, AssetId id)

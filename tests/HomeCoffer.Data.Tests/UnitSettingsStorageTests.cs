@@ -53,4 +53,32 @@ public sealed class UnitSettingsStorageTests : IDisposable
         Assert.Equal(new PeriodSettings(25, 4), reopened.LoadPeriodSettings());
         Assert.Equal(Usd, reopened.MainCurrency);
     }
+    [Fact]
+    public void A_new_store_needs_setup_until_a_country_is_saved()
+    {
+        Assert.True(_store.NeedsSetup);
+        Assert.Null(_store.Country);
+
+        _store.SaveCountry("tr");
+
+        Assert.Equal("TR", NewStore(_database).Country);
+        Assert.False(_store.NeedsSetup);
+        Assert.Contains("\"country\":\"TR\"", Assert.Single(Log(_database)).Payload, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_store_with_data_does_not_need_setup()
+    {
+        _store.AddItem(Monthly("Rent", Domain.Tracking.ItemKind.Expense, TL(100)));
+
+        Assert.False(_store.NeedsSetup);
+    }
+
+    [Fact]
+    public void A_country_is_two_letters()
+    {
+        Assert.Throws<ArgumentException>(() => _store.SaveCountry("TUR"));
+        Assert.Throws<ArgumentException>(() => _store.SaveCountry("1A"));
+        Assert.Empty(Log(_database));
+    }
 }

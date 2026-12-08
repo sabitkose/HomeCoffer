@@ -462,4 +462,44 @@
   <data name="Dashboard_ChangePercent" xml:space="preserve"><value>{0} ({1}%)</value></data>
   <data name="Dashboard_NoSnapshots" xml:space="preserve"><value>No net worth snapshot yet. Cards show your gross and net worth once you count what you own and owe.</value></data>
   <data name="Dashboard_FirstSnapshot" xml:space="preserve"><value>Make the first snapshot</value></data>
+  <data name="Setup_Title" xml:space="preserve"><value>Set up HomeCoffer</value></data>
+  <data name="Setup_Welcome" xml:space="preserve"><value>Welcome! A few questions set the app up for your family. You can skip any step and change everything later.</value></data>
+  <data name="Setup_StepOf" xml:space="preserve"><value>Step {0} of {1}</value></data>
+  <data name="Setup_BasicsTitle" xml:space="preserve"><value>Language, country and currency</value></data>
+  <data name="Setup_PeriodTitle" xml:space="preserve"><value>Budget periods</value></data>
+  <data name="Setup_ItemsTitle" xml:space="preserve"><value>Ready-made items</value></data>
+  <data name="Setup_AssetsTitle" xml:space="preserve"><value>My assets</value></data>
+  <data name="Setup_DebtsTitle" xml:space="preserve"><value>My debts</value></data>
+  <data name="Setup_Language" xml:space="preserve"><value>Language (this device only)</value></data>
+  <data name="Setup_Country" xml:space="preserve"><value>Country</value></data>
+  <data name="Setup_MainCurrency" xml:space="preserve"><value>Main currency</value></data>
+  <data name="Setup_GenericListHint" xml:space="preserve"><value>There is no ready-made list for this country yet; you will see a general one.</value></data>
+  <data name="Setup_MonthStartDay" xml:space="preserve"><value>The budget month starts on day</value></data>
+  <data name="Setup_MonthStartHint" xml:space="preserve"><value>For example 15 if you budget from payday to payday.</value></data>
+  <data name="Setup_YearStartMonth" xml:space="preserve"><value>The budget year starts in</value></data>
+  <data name="Setup_ItemsHint" xml:space="preserve"><value>Untick what you do not need. An amount is optional; items without one are added without a planned amount.</value></data>
+  <data name="Setup_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Setup_Amount" xml:space="preserve"><value>Amount</value></data>
+  <data name="Setup_FirstMonth" xml:space="preserve"><value>First month</value></data>
+  <data name="Setup_Income" xml:space="preserve"><value>Income</value></data>
+  <data name="Setup_Expense" xml:space="preserve"><value>Expense</value></data>
+  <data name="Setup_AssetsHint" xml:space="preserve"><value>Tick what you have and enter today's balance, quantity or worth. These make your first snapshot; the worth today is taken as the cost.</value></data>
+  <data name="Setup_AddRow" xml:space="preserve"><value>Add</value></data>
+  <data name="Setup_AddKind" xml:space="preserve"><value>Kind</value></data>
+  <data name="Setup_AddCurrency" xml:space="preserve"><value>Currency</value></data>
+  <data name="Setup_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Setup_Units" xml:space="preserve"><value>Show net worth in</value></data>
+  <data name="Setup_Rates" xml:space="preserve"><value>Today's rates</value></data>
+  <data name="Setup_FetchingRates" xml:space="preserve"><value>Fetching today's rates…</value></data>
+  <data name="Setup_DebtsHint" xml:space="preserve"><value>Add your cards, loans and personal debts here, or later on the Debts screen.</value></data>
+  <data name="Setup_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Setup_Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Setup_Skip" xml:space="preserve"><value>Skip</value></data>
+  <data name="Setup_Finish" xml:space="preserve"><value>Finish</value></data>
+  <data name="Setup_NameRequired" xml:space="preserve"><value>Enter a name.</value></data>
+  <data name="Setup_AmountRequired" xml:space="preserve"><value>Enter an amount.</value></data>
+  <data name="Setup_NotNegative" xml:space="preserve"><value>Enter zero or more.</value></data>
+  <data name="Setup_NotMainCurrency" xml:space="preserve"><value>Choose a currency other than the main currency.</value></data>
+  <data name="Setup_FixRows" xml:space="preserve"><value>Some rows need fixing.</value></data>
+  <data name="Setup_FixRates" xml:space="preserve"><value>Enter the missing rates.</value></data>
 </root>

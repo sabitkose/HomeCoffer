@@ -14,8 +14,8 @@ using HomeCoffer.Domain.Tracking;
 namespace HomeCoffer.App.Demo;
 
 /// <summary>
-/// Fictional family budget written into an empty database on first run, until the setup wizard and item editing
-/// exist. Everything planned before the current month is realized (with some variation); the current month is
+/// Fictional family budget written into an empty database when the app starts with --demo (instead of the setup
+/// wizard). Everything planned before the current month is realized (with some variation); the current month is
 /// partly realized; a home loan is paid up to last month; a gold account has a purchase this budget year and a value from last month; a wallet and a bank account are counted, with the gold, in two snapshots (first day of last month and of this month). Delete the database file to start over.
 /// </summary>
 public static class DemoData
