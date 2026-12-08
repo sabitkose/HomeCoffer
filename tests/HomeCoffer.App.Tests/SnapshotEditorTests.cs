@@ -57,7 +57,7 @@ public sealed class SnapshotEditorTests : EditorFixture
         Assert.Equal("2000", Field(editor, _wallet).AmountText);
         Assert.Equal("TRY", Field(editor, _wallet).UnitText);
         Assert.Equal("20", Field(editor, _gold).AmountText);
-        Assert.Equal(Strings.Unit_Grams, Field(editor, _gold).UnitText);
+        Assert.Equal(Strings.Weight_Gram, Field(editor, _gold).UnitText);
         Assert.Equal([ValuationUnit.Usd, ValuationUnit.GoldGram], editor.Rates.Select(r => r.Unit));
         Assert.Equal("40", Rate(editor, ValuationUnit.Usd).Text);
         Assert.Equal("3000", Rate(editor, ValuationUnit.GoldGram).Text);

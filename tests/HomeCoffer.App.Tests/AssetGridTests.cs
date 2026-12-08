@@ -113,7 +113,7 @@ public sealed class AssetGridTests : EditorFixture
         var car = new Asset(AssetId.New(), "Car", AssetKind.Car, null, Try);
         var carSale = new AssetTrade(Guid.NewGuid(), car.Id, TradeKind.Sell, new DateOnly(2026, 4, 1), 1, new Money(400000, Try));
 
-        Assert.Equal(DisplayText.Format(Strings.Asset_Grams, AssetText.Number(30.5m)), AssetText.Quantity(_gold, 30.5m));
+        Assert.Equal(DisplayText.Format(Strings.Asset_Weight, AssetText.Number(30.5m), Strings.Weight_Gram), AssetText.Quantity(_gold, 30.5m));
         Assert.Equal($"{AssetText.Number(1200)} USD", AssetText.Quantity(dollars, 1200));
         Assert.Equal(DisplayText.Format(Strings.Asset_Units, AssetText.Number(150)), AssetText.Quantity(fund, 150));
         Assert.Equal(

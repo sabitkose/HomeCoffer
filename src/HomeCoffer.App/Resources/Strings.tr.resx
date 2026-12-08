@@ -323,7 +323,6 @@
   <data name="AssetGroup_Investments" xml:space="preserve"><value>YATIRIMLAR</value></data>
   <data name="AssetGroup_HomeAndCar" xml:space="preserve"><value>EV VE ARABA</value></data>
   <data name="AssetGroup_Other" xml:space="preserve"><value>DİĞER</value></data>
-  <data name="Asset_Grams" xml:space="preserve"><value>{0} g</value></data>
   <data name="Asset_Units" xml:space="preserve"><value>{0} adet</value></data>
   <data name="Nav_Assets" xml:space="preserve"><value>Varlık Geçmişi</value></data>
   <data name="Assets_Title" xml:space="preserve"><value>Varlık Geçmişi</value></data>
@@ -402,8 +401,6 @@
   <data name="Snapshot_UnitTotals" xml:space="preserve"><value>{0}: Toplam varlık {1} · Toplam borç {2} · Net varlık {3}</value></data>
   <data name="Snapshot_CorrectedLines" xml:space="preserve"><value>Elle düzeltilenler</value></data>
   <data name="Snapshot_OpenLabel" xml:space="preserve"><value>{0} sayımını aç</value></data>
-  <data name="Unit_GoldGrams" xml:space="preserve"><value>gr altın</value></data>
-  <data name="Unit_GoldAmount" xml:space="preserve"><value>{0} gr altın</value></data>
   <data name="Snapshot_Rate" xml:space="preserve"><value>1 {0} = {1} {2}</value></data>
   <data name="Snapshot_Line" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Snapshot_Overdue" xml:space="preserve"><value>Geciken ödemeler</value></data>
@@ -439,7 +436,6 @@
   <data name="SnapshotEditor_Corrected" xml:space="preserve"><value>elle düzeltildi</value></data>
   <data name="SnapshotEditor_Warning" xml:space="preserve"><value>Alım satımlara göre {0}, bu sayımda {1}</value></data>
   <data name="SnapshotEditor_NoLines" xml:space="preserve"><value>Yok</value></data>
-  <data name="Unit_Grams" xml:space="preserve"><value>gr</value></data>
   <data name="Snapshots_Units" xml:space="preserve"><value>Birimler…</value></data>
   <data name="UnitsEditor_Title" xml:space="preserve"><value>Birimler</value></data>
   <data name="UnitsEditor_Main" xml:space="preserve"><value>Ana para birimi</value></data>
@@ -449,7 +445,6 @@
   <data name="UnitsEditor_AddLabel" xml:space="preserve"><value>Eklenecek birim</value></data>
   <data name="UnitsEditor_Remove" xml:space="preserve"><value>Kaldır</value></data>
   <data name="UnitsEditor_RemoveLabel" xml:space="preserve"><value>{0} birimini kaldır</value></data>
-  <data name="Unit_GoldGramsChoice" xml:space="preserve"><value>Gram altın</value></data>
   <data name="SnapshotEditor_LeftEmpty" xml:space="preserve"><value>Boş bırakılırsa sayılmaz</value></data>
   <data name="Nav_Dashboard" xml:space="preserve"><value>Gösterge Paneli</value></data>
   <data name="Dashboard_Title" xml:space="preserve"><value>Gösterge Paneli</value></data>
@@ -531,4 +526,45 @@
   <data name="Debts_PartOfLoan" xml:space="preserve"><value>🔗 kredinin parçası</value></data>
   <data name="Debts_PartOfCard" xml:space="preserve"><value>🔗 kartın parçası</value></data>
   <data name="Debts_PartOfPersonalDebt" xml:space="preserve"><value>🔗 kişisel borcun parçası</value></data>
+  <data name="Metal_Gold" xml:space="preserve"><value>altın</value></data>
+  <data name="Metal_Silver" xml:space="preserve"><value>gümüş</value></data>
+  <data name="Metal_Platinum" xml:space="preserve"><value>platin</value></data>
+  <data name="Metal_Palladium" xml:space="preserve"><value>paladyum</value></data>
+  <data name="MetalChoice_Gold" xml:space="preserve"><value>Altın</value></data>
+  <data name="MetalChoice_Silver" xml:space="preserve"><value>Gümüş</value></data>
+  <data name="MetalChoice_Platinum" xml:space="preserve"><value>Platin</value></data>
+  <data name="MetalChoice_Palladium" xml:space="preserve"><value>Paladyum</value></data>
+  <data name="Weight_Gram" xml:space="preserve"><value>gr</value></data>
+  <data name="Weight_TroyOunce" xml:space="preserve"><value>ons</value></data>
+  <data name="Weight_Tola" xml:space="preserve"><value>tola</value></data>
+  <data name="WeightChoice_Gram" xml:space="preserve"><value>Gram</value></data>
+  <data name="WeightChoice_TroyOunce" xml:space="preserve"><value>Troy ons</value></data>
+  <data name="WeightChoice_Tola" xml:space="preserve"><value>Tola</value></data>
+  <data name="MetalForm_Pure24" xml:space="preserve"><value>24 ayar</value></data>
+  <data name="MetalForm_Pure" xml:space="preserve"><value>Saf</value></data>
+  <data name="MetalForm_Karat22" xml:space="preserve"><value>22 ayar</value></data>
+  <data name="MetalForm_Karat18" xml:space="preserve"><value>18 ayar</value></data>
+  <data name="MetalForm_Karat14" xml:space="preserve"><value>14 ayar</value></data>
+  <data name="MetalForm_Custom" xml:space="preserve"><value>Özel</value></data>
+  <data name="MetalForm_Quarter" xml:space="preserve"><value>Çeyrek</value></data>
+  <data name="MetalForm_Half" xml:space="preserve"><value>Yarım</value></data>
+  <data name="MetalForm_Full" xml:space="preserve"><value>Tam</value></data>
+  <data name="MetalForm_Ata" xml:space="preserve"><value>Ata (Cumhuriyet)</value></data>
+  <data name="MetalForm_Sovereign" xml:space="preserve"><value>Sovereign</value></data>
+  <data name="MetalForm_HalfSovereign" xml:space="preserve"><value>Yarım sovereign</value></data>
+  <data name="Asset_Weight" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="Asset_WeightOfMetal" xml:space="preserve"><value>{0} {1} {2}</value></data>
+  <data name="Asset_Coins" xml:space="preserve"><value>{0} adet {1}</value></data>
+  <data name="Unit_Metal" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="Unit_MetalAmount" xml:space="preserve"><value>{0} {1} {2}</value></data>
+  <data name="AssetEditor_Metal" xml:space="preserve"><value>Metal</value></data>
+  <data name="AssetEditor_MetalForm" xml:space="preserve"><value>Tür</value></data>
+  <data name="AssetEditor_WeightUnit" xml:space="preserve"><value>Ağırlık birimi</value></data>
+  <data name="AssetEditor_Karat" xml:space="preserve"><value>Ayar (1–24)</value></data>
+  <data name="AssetEditor_Millesimal" xml:space="preserve"><value>Saflık (binde, ör. 925)</value></data>
+  <data name="AssetEditor_KaratRange" xml:space="preserve"><value>1 ile 24 arasında bir ayar girin.</value></data>
+  <data name="AssetEditor_MillesimalRange" xml:space="preserve"><value>1 ile 1000 arasında bir saflık girin.</value></data>
+  <data name="SnapshotEditor_MetalPriceHelp" xml:space="preserve"><value>Gerçek değer için alış fiyatını, yani satarsan eline geçecek fiyatı girin.</value></data>
+  <data name="Snapshot_ByHand" xml:space="preserve"><value>✎ elle girildi</value></data>
+  <data name="UnitsEditor_WeightUnit" xml:space="preserve"><value>Metaller için ağırlık birimi</value></data>
 </root>

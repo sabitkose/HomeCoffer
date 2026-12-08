@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
 using HomeCoffer.Data;
+using HomeCoffer.Domain.Assets;
 using HomeCoffer.Domain.Monetary;
 using HomeCoffer.Domain.Snapshots;
 
@@ -12,7 +13,10 @@ namespace HomeCoffer.App.ViewModels;
 /// <summary>One valuation unit in the Units dialog; the main currency cannot be removed.</summary>
 public sealed record UnitRowViewModel(ValuationUnit Unit, string Text, bool CanRemove, IRelayCommand RemoveCommand, string RemoveLabel);
 
-/// <summary>The household's main currency and the units net worth is shown in. A new main currency joins the list.</summary>
+/// <summary>
+/// The household's main currency, the units net worth is shown in (currencies and grams of metals) and the weight unit
+/// metal units are shown in. A new main currency joins the list.
+/// </summary>
 public sealed partial class UnitsEditorViewModel : ObservableObject
 {
     private readonly BudgetStore _store;
@@ -30,7 +34,9 @@ public sealed partial class UnitsEditorViewModel : ObservableObject
         var main = UnitSettings.Main(store);
         _units = [.. UnitSettings.Units(store, main)];
         CurrencyChoices = _currencies.Select(c => c.Display).ToArray();
-        AddChoices = [Strings.Unit_GoldGramsChoice, .. CurrencyChoices];
+        AddChoices = [.. Enum.GetValues<Metal>().Select(AssetText.MetalChoice), .. CurrencyChoices];
+        WeightChoices = Enum.GetValues<WeightUnit>().Select(u => new WeightUnitOption(u, AssetText.WeightChoice(u))).ToArray();
+        SelectedWeight = WeightChoices.Single(c => c.Unit == UnitSettings.Weight(store, main));
         MainCurrencyText = _currencies.FirstOrDefault(c => c.Currency == main)?.Display ?? main.Code;
         _ready = true;
         Update();
@@ -38,8 +44,13 @@ public sealed partial class UnitsEditorViewModel : ObservableObject
 
     public IReadOnlyList<string> CurrencyChoices { get; }
 
-    /// <summary>Grams of gold, then every currency.</summary>
+    /// <summary>The metals, then every currency.</summary>
     public IReadOnlyList<string> AddChoices { get; }
+
+    public IReadOnlyList<WeightUnitOption> WeightChoices { get; }
+
+    [ObservableProperty]
+    public partial WeightUnitOption SelectedWeight { get; set; }
 
     public ObservableCollection<UnitRowViewModel> Units { get; } = [];
 
@@ -63,12 +74,15 @@ public sealed partial class UnitsEditorViewModel : ObservableObject
 
     partial void OnMainCurrencyTextChanged(string value) => Update();
 
+    partial void OnSelectedWeightChanged(WeightUnitOption value) => Update();
+
     partial void OnAddTextChanged(string value) => AddError = null;
 
     [RelayCommand]
     private void Add()
     {
-        var unit = AddText.Trim() == Strings.Unit_GoldGramsChoice ? ValuationUnit.GoldGram
+        var metal = Enum.GetValues<Metal>().Where(m => AssetText.MetalChoice(m) == AddText.Trim()).Select(m => (Metal?)m).FirstOrDefault();
+        var unit = metal is { } chosen ? ValuationUnit.MetalGram(chosen)
             : CurrencyCatalog.Find(_currencies, AddText)?.Currency is { } currency ? ValuationUnit.Of(currency)
             : (ValuationUnit?)null;
         if (unit is not { } added)
@@ -96,7 +110,7 @@ public sealed partial class UnitsEditorViewModel : ObservableObject
 
         try
         {
-            _store.SaveUnitSettings(main, _units);
+            _store.SaveUnitSettings(main, _units, SelectedWeight.Unit);
             _screen.CloseDialog(changed: true);
         }
         catch (Exception error) when (error is ArgumentException or InvalidOperationException)
@@ -132,7 +146,7 @@ public sealed partial class UnitsEditorViewModel : ObservableObject
         Units.Clear();
         foreach (var unit in _units)
         {
-            var text = SnapshotText.Unit(unit);
+            var text = SnapshotText.Unit(unit, SelectedWeight.Unit);
             Units.Add(new UnitRowViewModel(unit, text, unit != main, new RelayCommand(() => Remove(unit)),
                 DisplayText.Format(Strings.UnitsEditor_RemoveLabel, text)));
         }

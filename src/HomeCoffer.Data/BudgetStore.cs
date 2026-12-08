@@ -1,4 +1,5 @@
 using System.Globalization;
+using HomeCoffer.Domain.Assets;
 using HomeCoffer.Domain.Monetary;
 using HomeCoffer.Domain.Periods;
 using HomeCoffer.Domain.Snapshots;
@@ -72,9 +73,14 @@ public sealed partial class BudgetStore
     public IReadOnlyList<ValuationUnit>? ValuationUnits =>
         ReadSetting("valuation_units") is { } text ? text.Split(',').Select(ValuationUnit.Parse).ToArray() : null;
 
-    /// <summary>Saves the main currency and the valuation units for the whole household, in one change.</summary>
+    /// <summary>The weight unit metal valuation units are shown in; null until saved with <see cref="SaveUnitSettings"/>.</summary>
+    public WeightUnit? MetalWeightUnit => ReadSetting("metal_weight_unit") is { } unit ? Codec.ParseEnum<WeightUnit>(unit) : null;
+
+    /// <summary>
+    /// Saves the main currency, the valuation units and (when given) the metal weight unit for the whole household, in one change.
+    /// </summary>
     /// <exception cref="ArgumentException">The units leave out the main currency or repeat a unit.</exception>
-    public void SaveUnitSettings(Currency main, IReadOnlyList<ValuationUnit> units)
+    public void SaveUnitSettings(Currency main, IReadOnlyList<ValuationUnit> units, WeightUnit? weight = null)
     {
         ArgumentNullException.ThrowIfNull(units);
         if (!units.Contains(ValuationUnit.Of(main)) || units.Distinct().Count() != units.Count)
@@ -87,11 +93,19 @@ public sealed partial class BudgetStore
         {
             w.WriteString("mainCurrency", main.Code);
             w.WriteString("valuationUnits", codes);
+            if (weight is { } unit)
+            {
+                w.WriteString("metalWeightUnit", unit.ToString());
+            }
         });
         Write("SettingsChanged", payload, transaction =>
         {
             SaveSetting(transaction, "main_currency", main.Code);
             SaveSetting(transaction, "valuation_units", codes);
+            if (weight is { } unit)
+            {
+                SaveSetting(transaction, "metal_weight_unit", unit.ToString());
+            }
         });
     }
 

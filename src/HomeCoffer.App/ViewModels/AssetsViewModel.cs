@@ -214,13 +214,14 @@ public sealed partial class AssetsViewModel : ObservableObject
         var main = UnitSettings.Main(_store);
         MainUnit = ValuationUnit.Of(main);
         var units = UnitSettings.Units(_store, main);
+        var weight = UnitSettings.Weight(_store, main);
         Units = [.. units.Where(u => u == MainUnit), .. units.Where(u => u != MainUnit)];
 
         var byId = states.ToDictionary(s => s.Asset.Id);
         var assets = states.ToDictionary(s => s.Asset.Id, s => s.Asset);
         var columns = SnapshotTable.Columns(Snapshots, assets, MainUnit);
         ColumnHeaders.Clear();
-        foreach (var header in columns.Select(c => SnapshotText.Header(c, assets))
+        foreach (var header in columns.Select(c => SnapshotText.Header(c, assets, weight))
                      .Concat([Strings.Snapshot_TotalAssets, Strings.Snapshot_TotalDebt, Strings.Snapshot_NetWorth]))
         {
             ColumnHeaders.Add(header);
@@ -231,13 +232,13 @@ public sealed partial class AssetsViewModel : ObservableObject
         SnapshotRows.Clear();
         foreach (var snapshot in Snapshots.OrderByDescending(s => s.Date))
         {
-            SnapshotRows.Add(new SnapshotRowViewModel(snapshot, columns, Units, MainUnit, shown, byId, this));
+            SnapshotRows.Add(new SnapshotRowViewModel(snapshot, columns, Units, MainUnit, shown, byId, this, weight));
         }
 
         UnitChoices.Clear();
         foreach (var unit in Units)
         {
-            UnitChoices.Add(new UnitChoice(unit, SnapshotText.Unit(unit)));
+            UnitChoices.Add(new UnitChoice(unit, SnapshotText.Unit(unit, weight)));
         }
 
         ShownUnit = UnitChoices.FirstOrDefault(c => c.Unit == shown);

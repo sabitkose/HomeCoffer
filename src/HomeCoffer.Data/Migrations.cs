@@ -253,5 +253,14 @@ internal static class Migrations
             seq INTEGER NOT NULL);
         CREATE INDEX snapshot_lines_by_snapshot ON snapshot_lines (snapshot_id, seq);
         """,
+        """
+        ALTER TABLE asset_accounts ADD COLUMN metal TEXT NULL;
+        ALTER TABLE asset_accounts ADD COLUMN metal_form TEXT NULL;
+        ALTER TABLE asset_accounts ADD COLUMN fineness TEXT NULL;
+        ALTER TABLE asset_accounts ADD COLUMN weight_unit TEXT NULL;
+        UPDATE asset_accounts SET metal = 'Gold', metal_form = 'Pure', fineness = '1', weight_unit = 'Gram' WHERE kind = 'Metal';
+
+        ALTER TABLE snapshot_rates ADD COLUMN by_hand INTEGER NOT NULL DEFAULT 0;
+        """,
     ];
 }

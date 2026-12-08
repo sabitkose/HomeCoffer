@@ -38,7 +38,7 @@ public static class SnapshotValuation
         foreach (var line in accounts)
         {
             var asset = assets[line.Account];
-            sums[(int)SnapshotRules.SubtotalOf(asset.Kind)] += rates.Convert(line.Amount, SnapshotRules.UnitOf(asset, line), unit);
+            sums[(int)SnapshotRules.SubtotalOf(asset.Kind)] += rates.Convert(SnapshotRules.Worth(asset, line), SnapshotRules.UnitOf(asset, line), unit);
         }
 
         var debt = 0m;

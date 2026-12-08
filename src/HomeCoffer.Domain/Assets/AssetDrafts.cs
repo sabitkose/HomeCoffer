@@ -29,6 +29,9 @@ public sealed record AssetDraft
 
     public Currency CostCurrency { get; init; }
 
+    /// <summary>Used for metal accounts; 24 karat gold in grams when not set.</summary>
+    public MetalSpec? Metal { get; init; }
+
     /// <summary>Only used when the kind counts a quantity.</summary>
     public decimal? StartQuantity { get; init; }
 
@@ -47,6 +50,7 @@ public sealed record AssetDraft
             Kind = asset.Kind,
             HeldCurrency = asset.HeldCurrency,
             CostCurrency = asset.CostCurrency,
+            Metal = asset.Metal,
             StartQuantity = asset.Kind.HasQuantity() ? asset.Start?.Quantity : null,
             StartValue = asset.Start?.Value,
             StartDate = asset.Start?.Date,
@@ -126,7 +130,10 @@ public sealed record AssetDraft
         }
 
         var start = HasStart ? new StartPosition(Kind.HasQuantity() ? StartQuantity!.Value : 1m, StartValue!.Value, StartDate!.Value) : null;
-        return new Asset(id, Name.Trim(), Kind, Kind == AssetKind.Currency ? HeldCurrency : null, CostCurrency, start);
+        return new Asset(id, Name.Trim(), Kind, Kind == AssetKind.Currency ? HeldCurrency : null, CostCurrency, start)
+        {
+            Metal = Kind == AssetKind.Metal ? Metal : null,
+        };
     }
 }
 

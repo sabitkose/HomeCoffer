@@ -44,7 +44,8 @@ public static class SnapshotTable
             .Where(l => SnapshotRules.SubtotalOf(assets[l.Account].Kind) == Subtotal.MoneyAssets)
             .Select(l => SnapshotRules.UnitOf(assets[l.Account], l))
             .Distinct()
-            .OrderBy(u => u == main ? 0 : u.IsGoldGram ? 2 : 1)
+            .OrderBy(u => u == main ? 0 : u.IsMetal ? 2 : 1)
+            .ThenBy(u => u.Metal)
             .ThenBy(u => u.Code, StringComparer.Ordinal)
             .Select(u => new SnapshotColumn(SnapshotColumnGroup.CurrencyTotals, Unit: u));
 
@@ -65,7 +66,7 @@ public static class SnapshotTable
         return column.Line is { } line ? snapshot.Lines.FirstOrDefault(l => l.Key == line.Key) : null;
     }
 
-    /// <summary>The snapshot's money-account figures in the column's unit, added up; null when it has none in that unit.</summary>
+    /// <summary>The snapshot's money-account figures in the column's unit (metals as pure grams), added up; null when it has none in that unit.</summary>
     public static decimal? CurrencyTotal(Snapshot snapshot, SnapshotColumn column, IReadOnlyDictionary<AssetId, Asset> assets)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
@@ -74,7 +75,7 @@ public static class SnapshotTable
         var figures = snapshot.Accounts
             .Where(l => SnapshotRules.SubtotalOf(assets[l.Account].Kind) == Subtotal.MoneyAssets
                         && SnapshotRules.UnitOf(assets[l.Account], l) == column.Unit)
-            .Select(l => l.Amount)
+            .Select(l => SnapshotRules.Worth(assets[l.Account], l))
             .ToArray();
         return figures.Length == 0 ? null : figures.Sum();
     }

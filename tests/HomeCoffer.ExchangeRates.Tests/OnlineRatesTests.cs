@@ -17,7 +17,7 @@ public sealed class OnlineRatesTests
     private static string At(string format, string tag) => string.Format(System.Globalization.CultureInfo.InvariantCulture, format, tag);
 
     private static string CurrencyApi(string date) =>
-        "{\"date\":\"" + date + "\",\"usd\":{\"try\":40,\"eur\":0.8,\"xau\":0.0003215074656862798,\"usd\":1,\"btc\":0.00001,\"1inch\":5,\"bad\":\"x\",\"zero\":0}}";
+        "{\"date\":\"" + date + "\",\"usd\":{\"try\":40,\"eur\":0.8,\"xau\":0.0003215074656862798,\"xag\":0.03215074656862798,\"usd\":1,\"btc\":0.00001,\"1inch\":5,\"bad\":\"x\",\"zero\":0}}";
 
     private static Task<IReadOnlyDictionary<ValuationUnit, RateQuote>> Fetch(StubHttp http, DateOnly day) =>
         OnlineRates.Create(http.Client()).FetchAsync(day, TestContext.Current.CancellationToken);
@@ -32,9 +32,10 @@ public sealed class OnlineRatesTests
         Assert.Equal(new RateQuote(0.025m, Sunday), quotes[Lira]);
         Assert.Equal(new RateQuote(1.25m, Sunday), quotes[Euro]);
         Assert.Equal(100m, Math.Round(quotes[ValuationUnit.GoldGram].UsdPerUnit, 6));
+        Assert.Equal(1m, Math.Round(quotes[ValuationUnit.MetalGram(HomeCoffer.Domain.Assets.Metal.Silver)].UsdPerUnit, 6));
         Assert.Equal(100000m, quotes[ValuationUnit.Of(Currency.Parse("BTC"))].UsdPerUnit);
         Assert.False(quotes.ContainsKey(ValuationUnit.Usd));
-        Assert.Equal(4, quotes.Count);
+        Assert.Equal(5, quotes.Count);
         Assert.Single(http.Asked);
     }
 

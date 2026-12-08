@@ -104,6 +104,7 @@ public sealed record Asset
         this.HeldCurrency = HeldCurrency;
         this.CostCurrency = CostCurrency;
         this.Start = Start;
+        Metal = null;
     }
 
     public AssetId Id { get; }
@@ -117,6 +118,15 @@ public sealed record Asset
     public Currency CostCurrency { get; }
 
     public StartPosition? Start { get; }
+
+    /// <summary>What a metal account holds (24 karat gold in grams unless set); null for other kinds.</summary>
+    public MetalSpec? Metal
+    {
+        get;
+        init => field = value is not null && Kind != AssetKind.Metal
+            ? throw new ArgumentException("Only a metal account has a metal.", nameof(Metal))
+            : value ?? (Kind == AssetKind.Metal ? MetalSpec.GoldGram : null);
+    }
 
     /// <summary>The day a cash or bank account was closed; other kinds close by selling everything.</summary>
     public DateOnly? CloseDate

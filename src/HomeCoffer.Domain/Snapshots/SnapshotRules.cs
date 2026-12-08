@@ -24,17 +24,25 @@ public static class SnapshotRules
         _ => Subtotal.Valuables,
     };
 
-    /// <summary>Grams of gold for a metal, the held currency for currency, cash and bank accounts, else the line's currency.</summary>
+    /// <summary>Grams of the pure metal for a metal, the held currency for currency, cash and bank accounts, else the line's currency.</summary>
     public static ValuationUnit UnitOf(Asset asset, SnapshotAccountLine line)
     {
         ArgumentNullException.ThrowIfNull(asset);
         ArgumentNullException.ThrowIfNull(line);
-        if (asset.Kind == AssetKind.Metal)
+        if (asset.Metal is { } metal)
         {
-            return ValuationUnit.GoldGram;
+            return ValuationUnit.MetalGram(metal.Metal);
         }
 
         return ValuationUnit.Of(asset.Kind.HoldsCurrency() ? asset.HeldCurrency!.Value : line.Currency ?? asset.CostCurrency);
+    }
+
+    /// <summary>The line's figure in <see cref="UnitOf"/>: a metal's quantity (in the account's unit) as grams of pure metal, else the amount.</summary>
+    public static decimal Worth(Asset asset, SnapshotAccountLine line)
+    {
+        ArgumentNullException.ThrowIfNull(asset);
+        ArgumentNullException.ThrowIfNull(line);
+        return asset.Metal is { } metal ? line.Amount * metal.PureGrams : line.Amount;
     }
 
     /// <summary>
@@ -60,7 +68,7 @@ public static class SnapshotRules
         ArgumentNullException.ThrowIfNull(state);
         var asset = state.Asset;
         var kept = asset.Start is { } start && start.Date > date
-            ? new Asset(asset.Id, asset.Name, asset.Kind, asset.HeldCurrency, asset.CostCurrency)
+            ? new Asset(asset.Id, asset.Name, asset.Kind, asset.HeldCurrency, asset.CostCurrency) { Metal = asset.Metal }
             : asset;
         return AssetState.Of(kept, state.Trades.Where(t => t.Date <= date), state.Values.Where(v => v.Date <= date));
     }

@@ -8,7 +8,7 @@ namespace HomeCoffer.Data;
 
 public sealed partial class BudgetStore
 {
-    private const string AssetColumns = "id, name, kind, held_currency, cost_currency, start_quantity, start_value, start_date, close_date";
+    private const string AssetColumns = "id, name, kind, held_currency, cost_currency, start_quantity, start_value, start_date, close_date, metal, metal_form, fineness, weight_unit";
 
     private const string AssetTradeQuery =
         "SELECT t.id, t.account_id, t.kind, t.date, t.quantity, t.amount, a.cost_currency FROM asset_trades t JOIN asset_accounts a ON a.id = t.account_id";
@@ -55,7 +55,7 @@ public sealed partial class BudgetStore
             using var command = _database.Command(
                 $"""
                 INSERT INTO asset_accounts ({AssetColumns}, sort_order)
-                VALUES ($id, $name, $kind, $held, $cost, $quantity, $value, $date, $close, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM asset_accounts));
+                VALUES ($id, $name, $kind, $held, $cost, $quantity, $value, $date, $close, $metal, $form, $fineness, $weight, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM asset_accounts));
                 """, transaction);
             BindAsset(command, asset);
             command.ExecuteNonQuery();
@@ -78,14 +78,15 @@ public sealed partial class BudgetStore
             return;
         }
 
-        if (state.HasTrades && (asset.Kind != old.Kind || asset.HeldCurrency != old.HeldCurrency || asset.CostCurrency != old.CostCurrency))
+        if (state.HasTrades && (asset.Kind != old.Kind || asset.HeldCurrency != old.HeldCurrency || asset.CostCurrency != old.CostCurrency
+                                || asset.Metal != old.Metal))
         {
-            throw new AssetRefusedException(AssetProblem.Locked, $"'{old.Name}' has purchases or sales; its kind and currencies cannot change.");
+            throw new AssetRefusedException(AssetProblem.Locked, $"'{old.Name}' has purchases or sales; its kind, metal and currencies cannot change.");
         }
 
-        if ((asset.Kind != old.Kind || asset.HeldCurrency != old.HeldCurrency) && IsCounted(old.Id))
+        if ((asset.Kind != old.Kind || asset.HeldCurrency != old.HeldCurrency || asset.Metal != old.Metal) && IsCounted(old.Id))
         {
-            throw new AssetRefusedException(AssetProblem.Counted, $"A snapshot counts '{old.Name}'; its kind and currency cannot change.");
+            throw new AssetRefusedException(AssetProblem.Counted, $"A snapshot counts '{old.Name}'; its kind, metal and currency cannot change.");
         }
 
         CheckHistory(AssetState.Of(asset, state.Trades, state.Values));
@@ -96,7 +97,8 @@ public sealed partial class BudgetStore
                 """
                 UPDATE asset_accounts
                 SET name = $name, kind = $kind, held_currency = $held, cost_currency = $cost, start_quantity = $quantity,
-                    start_value = $value, start_date = $date, close_date = $close
+                    start_value = $value, start_date = $date, close_date = $close, metal = $metal, metal_form = $form,
+                    fineness = $fineness, weight_unit = $weight
                 WHERE id = $id;
                 """, transaction);
             BindAsset(command, asset);
@@ -361,6 +363,16 @@ public sealed partial class BudgetStore
         w.WriteString("heldCurrency", asset.HeldCurrency?.Code);
         w.WriteString("costCurrency", asset.CostCurrency.Code);
         w.WriteString("closeDate", asset.CloseDate is { } close ? Codec.Date(close) : null);
+        if (asset.Metal is { } metal)
+        {
+            w.WriteStartObject("metal");
+            w.WriteString("metal", metal.Metal.ToString());
+            w.WriteString("form", metal.Form.ToString());
+            w.WriteString("fineness", Codec.Amount(metal.Fineness));
+            w.WriteString("weightUnit", metal.Weight?.ToString());
+            w.WriteEndObject();
+        }
+
         if (asset.Start is { } start)
         {
             w.WriteStartObject("start");
@@ -382,6 +394,10 @@ public sealed partial class BudgetStore
         Add(command, "$value", asset.Start is { } v ? Codec.Amount(v.Value) : null);
         Add(command, "$date", asset.Start is { } d ? Codec.Date(d.Date) : null);
         Add(command, "$close", asset.CloseDate is { } close ? Codec.Date(close) : null);
+        Add(command, "$metal", asset.Metal?.Metal.ToString());
+        Add(command, "$form", asset.Metal?.Form.ToString());
+        Add(command, "$fineness", asset.Metal is { } metal ? Codec.Amount(metal.Fineness) : null);
+        Add(command, "$weight", asset.Metal?.Weight?.ToString());
     }
 
     private static List<Asset> ReadAssets(SqliteCommand command)
@@ -395,6 +411,17 @@ public sealed partial class BudgetStore
                 : null;
             var asset = new Asset(new AssetId(Guid.Parse(reader.GetString(0))), reader.GetString(1), Codec.ParseEnum<AssetKind>(reader.GetString(2)),
                 Text(reader, 3) is { } held ? Currency.Parse(held) : null, Currency.Parse(reader.GetString(4)), start);
+            if (Text(reader, 9) is { } metal)
+            {
+                var form = Codec.ParseEnum<MetalForm>(reader.GetString(10));
+                asset = asset with
+                {
+                    Metal = new MetalSpec(Codec.ParseEnum<Metal>(metal), form,
+                        Text(reader, 12) is { } weight ? Codec.ParseEnum<WeightUnit>(weight) : null,
+                        form == MetalForm.Custom ? Codec.ParseAmount(reader.GetString(11)) : null),
+                };
+            }
+
             assets.Add(Text(reader, 8) is { } close ? asset with { CloseDate = Codec.ParseDate(close) } : asset);
         }
 

@@ -107,7 +107,7 @@ public sealed partial class SetupAssetRowViewModel : ObservableObject
         KindText = AssetText.Kind(kind);
         UnitText = kind switch
         {
-            AssetKind.Metal => Strings.Unit_GoldGrams,
+            AssetKind.Metal => SnapshotText.Unit(ValuationUnit.GoldGram),
             AssetKind.Currency or AssetKind.Cash or AssetKind.BankAccount => (held ?? main).Code,
             _ => main.Code,
         };
@@ -648,7 +648,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         {
             if (!shown.TryGetValue(unit, out var field))
             {
-                field = new SnapshotRateFieldViewModel(unit, mainUnit, "", () => { });
+                field = new SnapshotRateFieldViewModel(unit, mainUnit, WeightUnits.DefaultFor(main), null, false, () => { });
                 if (_fetched is not null)
                 {
                     ApplyFetched(field, _fetched, main);
@@ -694,12 +694,12 @@ public sealed partial class SetupWizardViewModel : ObservableObject
 
         if (RateQuotes.Shown(quotes, field.Unit, ValuationUnit.Of(main)) is { } found)
         {
-            field.Fill(found.Rate.ToString(CultureInfo.CurrentCulture),
+            field.Fill(found.Rate,
                 found.Date == Today ? null : DisplayText.Format(Strings.SnapshotEditor_RateFrom, DisplayText.LongDate(found.Date)));
         }
         else
         {
-            field.Fill("", Strings.SnapshotEditor_RateNotFound);
+            field.Fill(null, Strings.SnapshotEditor_RateNotFound);
         }
     }
 
@@ -757,7 +757,8 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         try
         {
             SetupWriter.SaveSettings(_staging, Country!.Code, main, Period, CheckedUnits());
-            SetupWriter.AddAssetsAndSnapshot(_staging, assets, main, rates.Where(r => r.Rate is not null).ToDictionary(r => r.Unit, r => r.Rate!.Value), Today);
+            SetupWriter.AddAssetsAndSnapshot(_staging, assets, main, rates.Where(r => r.Rate is not null).ToDictionary(r => r.Unit, r => r.Rate!.Value), Today,
+                Rates.Where(r => r.IsByHand).Select(r => r.Unit));
             SetupWriter.AddItems(_staging, items, main, Today);
         }
         catch (Exception error) when (error is InvalidOperationException or ArgumentException)

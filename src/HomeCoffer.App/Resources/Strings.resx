@@ -323,7 +323,6 @@
   <data name="AssetGroup_Investments" xml:space="preserve"><value>INVESTMENTS</value></data>
   <data name="AssetGroup_HomeAndCar" xml:space="preserve"><value>HOME AND CAR</value></data>
   <data name="AssetGroup_Other" xml:space="preserve"><value>OTHER</value></data>
-  <data name="Asset_Grams" xml:space="preserve"><value>{0} g</value></data>
   <data name="Asset_Units" xml:space="preserve"><value>{0} units</value></data>
   <data name="Nav_Assets" xml:space="preserve"><value>Net worth history</value></data>
   <data name="Assets_Title" xml:space="preserve"><value>Net worth history</value></data>
@@ -402,8 +401,6 @@
   <data name="Snapshot_UnitTotals" xml:space="preserve"><value>{0}: Total assets {1} · Total debt {2} · Net worth {3}</value></data>
   <data name="Snapshot_CorrectedLines" xml:space="preserve"><value>Corrected by hand</value></data>
   <data name="Snapshot_OpenLabel" xml:space="preserve"><value>Open the snapshot of {0}</value></data>
-  <data name="Unit_GoldGrams" xml:space="preserve"><value>g gold</value></data>
-  <data name="Unit_GoldAmount" xml:space="preserve"><value>{0} g gold</value></data>
   <data name="Snapshot_Rate" xml:space="preserve"><value>1 {0} = {1} {2}</value></data>
   <data name="Snapshot_Line" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Snapshot_Overdue" xml:space="preserve"><value>Overdue payments</value></data>
@@ -439,7 +436,6 @@
   <data name="SnapshotEditor_Corrected" xml:space="preserve"><value>corrected by hand</value></data>
   <data name="SnapshotEditor_Warning" xml:space="preserve"><value>Purchases and sales say {0}, this snapshot says {1}</value></data>
   <data name="SnapshotEditor_NoLines" xml:space="preserve"><value>None</value></data>
-  <data name="Unit_Grams" xml:space="preserve"><value>g</value></data>
   <data name="Snapshots_Units" xml:space="preserve"><value>Units…</value></data>
   <data name="UnitsEditor_Title" xml:space="preserve"><value>Units</value></data>
   <data name="UnitsEditor_Main" xml:space="preserve"><value>Main currency</value></data>
@@ -449,7 +445,6 @@
   <data name="UnitsEditor_AddLabel" xml:space="preserve"><value>Unit to add</value></data>
   <data name="UnitsEditor_Remove" xml:space="preserve"><value>Remove</value></data>
   <data name="UnitsEditor_RemoveLabel" xml:space="preserve"><value>Remove {0}</value></data>
-  <data name="Unit_GoldGramsChoice" xml:space="preserve"><value>Grams of gold</value></data>
   <data name="SnapshotEditor_LeftEmpty" xml:space="preserve"><value>Left empty, not counted</value></data>
   <data name="Nav_Dashboard" xml:space="preserve"><value>Dashboard</value></data>
   <data name="Dashboard_Title" xml:space="preserve"><value>Dashboard</value></data>
@@ -531,4 +526,45 @@
   <data name="Debts_PartOfLoan" xml:space="preserve"><value>🔗 part of the loan</value></data>
   <data name="Debts_PartOfCard" xml:space="preserve"><value>🔗 part of the card</value></data>
   <data name="Debts_PartOfPersonalDebt" xml:space="preserve"><value>🔗 part of the personal debt</value></data>
+  <data name="Metal_Gold" xml:space="preserve"><value>gold</value></data>
+  <data name="Metal_Silver" xml:space="preserve"><value>silver</value></data>
+  <data name="Metal_Platinum" xml:space="preserve"><value>platinum</value></data>
+  <data name="Metal_Palladium" xml:space="preserve"><value>palladium</value></data>
+  <data name="MetalChoice_Gold" xml:space="preserve"><value>Gold</value></data>
+  <data name="MetalChoice_Silver" xml:space="preserve"><value>Silver</value></data>
+  <data name="MetalChoice_Platinum" xml:space="preserve"><value>Platinum</value></data>
+  <data name="MetalChoice_Palladium" xml:space="preserve"><value>Palladium</value></data>
+  <data name="Weight_Gram" xml:space="preserve"><value>g</value></data>
+  <data name="Weight_TroyOunce" xml:space="preserve"><value>oz</value></data>
+  <data name="Weight_Tola" xml:space="preserve"><value>tola</value></data>
+  <data name="WeightChoice_Gram" xml:space="preserve"><value>Gram</value></data>
+  <data name="WeightChoice_TroyOunce" xml:space="preserve"><value>Troy ounce</value></data>
+  <data name="WeightChoice_Tola" xml:space="preserve"><value>Tola</value></data>
+  <data name="MetalForm_Pure24" xml:space="preserve"><value>24 karat</value></data>
+  <data name="MetalForm_Pure" xml:space="preserve"><value>Pure</value></data>
+  <data name="MetalForm_Karat22" xml:space="preserve"><value>22 karat</value></data>
+  <data name="MetalForm_Karat18" xml:space="preserve"><value>18 karat</value></data>
+  <data name="MetalForm_Karat14" xml:space="preserve"><value>14 karat</value></data>
+  <data name="MetalForm_Custom" xml:space="preserve"><value>Custom</value></data>
+  <data name="MetalForm_Quarter" xml:space="preserve"><value>Quarter</value></data>
+  <data name="MetalForm_Half" xml:space="preserve"><value>Half</value></data>
+  <data name="MetalForm_Full" xml:space="preserve"><value>Full</value></data>
+  <data name="MetalForm_Ata" xml:space="preserve"><value>Ata (Republic)</value></data>
+  <data name="MetalForm_Sovereign" xml:space="preserve"><value>Sovereign</value></data>
+  <data name="MetalForm_HalfSovereign" xml:space="preserve"><value>Half sovereign</value></data>
+  <data name="Asset_Weight" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="Asset_WeightOfMetal" xml:space="preserve"><value>{0} {1} {2}</value></data>
+  <data name="Asset_Coins" xml:space="preserve"><value>{0} × {1}</value></data>
+  <data name="Unit_Metal" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="Unit_MetalAmount" xml:space="preserve"><value>{0} {1} {2}</value></data>
+  <data name="AssetEditor_Metal" xml:space="preserve"><value>Metal</value></data>
+  <data name="AssetEditor_MetalForm" xml:space="preserve"><value>Type</value></data>
+  <data name="AssetEditor_WeightUnit" xml:space="preserve"><value>Weight unit</value></data>
+  <data name="AssetEditor_Karat" xml:space="preserve"><value>Karat (1–24)</value></data>
+  <data name="AssetEditor_Millesimal" xml:space="preserve"><value>Fineness (‰, e.g. 925)</value></data>
+  <data name="AssetEditor_KaratRange" xml:space="preserve"><value>Enter a karat from 1 to 24.</value></data>
+  <data name="AssetEditor_MillesimalRange" xml:space="preserve"><value>Enter a fineness from 1 to 1000.</value></data>
+  <data name="SnapshotEditor_MetalPriceHelp" xml:space="preserve"><value>For the real value, type the buying price: what you would get if you sold.</value></data>
+  <data name="Snapshot_ByHand" xml:space="preserve"><value>✎ typed by hand</value></data>
+  <data name="UnitsEditor_WeightUnit" xml:space="preserve"><value>Weight unit for metals</value></data>
 </root>

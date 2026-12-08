@@ -1,5 +1,6 @@
 using HomeCoffer.App.Formatting;
 using HomeCoffer.Data;
+using HomeCoffer.Domain.Assets;
 using HomeCoffer.Domain.Monetary;
 using HomeCoffer.Domain.Snapshots;
 
@@ -14,6 +15,9 @@ internal static class UnitSettings
 
     public static IReadOnlyList<ValuationUnit> Units(BudgetStore store, Currency main) =>
         store.ValuationUnits ?? new[] { ValuationUnit.Of(main), ValuationUnit.Usd, ValuationUnit.GoldGram }.Distinct().ToArray();
+
+    /// <summary>The weight unit metal units are shown in: stored, or the usual one for the main currency.</summary>
+    public static WeightUnit Weight(BudgetStore store, Currency main) => store.MetalWeightUnit ?? WeightUnits.DefaultFor(main);
 
     /// <summary>The currencies of items, cards, personal debts, loans and asset accounts.</summary>
     public static IEnumerable<Currency> CurrenciesInUse(BudgetStore store) =>

@@ -62,6 +62,8 @@ public sealed partial class AssetEditorViewModel : ObservableObject
     private readonly AssetsViewModel _screen;
     private readonly AssetId? _id;
     private readonly IReadOnlyList<CurrencyOption> _currencies;
+    private readonly Currency _main;
+    private readonly MetalSpec? _savedMetal;
     private readonly bool _ready;
     private AssetState? _state;
     private AssetDraft? _draft;
@@ -77,6 +79,15 @@ public sealed partial class AssetEditorViewModel : ObservableObject
         IsNew = state is null;
         Title = IsNew ? Strings.AssetEditor_TitleNew : Strings.AssetEditor_TitleEdit;
         CurrencyChoices = _currencies.Select(c => c.Display).ToArray();
+        _main = UnitSettings.Main(store);
+        _savedMetal = state?.Asset.Metal;
+        var metal = draft.Metal ?? new MetalSpec(Metal.Gold, MetalForm.Pure, UnitSettings.Weight(store, _main));
+        MetalOptions = Enum.GetValues<Metal>().Select(m => new MetalOption(m, AssetText.MetalChoice(m))).ToArray();
+        WeightOptions = Enum.GetValues<WeightUnit>().Select(u => new WeightUnitOption(u, AssetText.WeightChoice(u))).ToArray();
+        SelectedMetal = MetalOptions.Single(o => o.Metal == metal.Metal);
+        RefreshForms(metal.Form);
+        SelectedWeight = WeightOptions.Single(o => o.Unit == (metal.Weight ?? UnitSettings.Weight(store, _main)));
+        FinenessText = metal.Form == MetalForm.Custom ? Text(Math.Round(metal.Fineness * FinenessScale(metal.Metal), 6) / 1.000000m) : "";
         KindOptions = Enum.GetValues<AssetKind>().OrderBy(k => k.IsBalance() ? 0 : 1)
             .Select(k => new AssetKindOption(k, AssetText.Kind(k))).ToArray();
         NameText = draft.Name;
@@ -127,6 +138,40 @@ public sealed partial class AssetEditorViewModel : ObservableObject
 
     /// <summary>The kind counts a quantity (metal, currency, investment).</summary>
     public bool HasQuantity => SelectedKind.Kind.HasQuantity();
+
+    /// <summary>A metal account: metal, type, weight unit and (custom) fineness.</summary>
+    public bool IsMetal => SelectedKind?.Kind == AssetKind.Metal;
+
+    /// <summary>A weighed metal (not a coin): it has a weight unit.</summary>
+    public bool HasWeight => IsMetal && SelectedForm?.Form.IsCoin() == false;
+
+    /// <summary>A custom metal: the fineness is typed.</summary>
+    public bool HasFineness => IsMetal && SelectedForm?.Form == MetalForm.Custom;
+
+    /// <summary>"Karat (1–24)" for gold, "Fineness (‰)" for other metals.</summary>
+    public string FinenessLabel => SelectedMetal.Metal == Metal.Gold ? Strings.AssetEditor_Karat : Strings.AssetEditor_Millesimal;
+
+    public IReadOnlyList<MetalOption> MetalOptions { get; }
+
+    /// <summary>The types offered for the chosen metal and the main currency, plus the saved one.</summary>
+    public ObservableCollection<MetalFormOption> FormOptions { get; } = [];
+
+    public IReadOnlyList<WeightUnitOption> WeightOptions { get; }
+
+    [ObservableProperty]
+    public partial MetalOption SelectedMetal { get; set; }
+
+    [ObservableProperty]
+    public partial MetalFormOption? SelectedForm { get; set; }
+
+    [ObservableProperty]
+    public partial WeightUnitOption SelectedWeight { get; set; }
+
+    [ObservableProperty]
+    public partial string FinenessText { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string? FinenessError { get; private set; }
 
     public ObservableCollection<AssetHistoryRowViewModel> Trades { get; } = [];
 
@@ -220,6 +265,19 @@ public sealed partial class AssetEditorViewModel : ObservableObject
             OnPropertyChanged(nameof(IsBalanceKind));
             OnPropertyChanged(nameof(IsTradedKind));
             OnPropertyChanged(nameof(HasQuantity));
+            OnPropertyChanged(nameof(IsMetal));
+        }
+
+        if (e.PropertyName == nameof(SelectedMetal) && _ready)
+        {
+            RefreshForms(SelectedForm?.Form ?? MetalForm.Pure);
+            OnPropertyChanged(nameof(FinenessLabel));
+        }
+
+        if (e.PropertyName is nameof(SelectedKind) or nameof(SelectedMetal) or nameof(SelectedForm))
+        {
+            OnPropertyChanged(nameof(HasWeight));
+            OnPropertyChanged(nameof(HasFineness));
         }
 
         if (e.PropertyName is nameof(CanDelete) or nameof(ConfirmingDelete))
@@ -228,7 +286,8 @@ public sealed partial class AssetEditorViewModel : ObservableObject
         }
 
         if (e.PropertyName is nameof(NameText) or nameof(SelectedKind) or nameof(HeldCurrencyText) or nameof(CostCurrencyText)
-            or nameof(StartQuantityText) or nameof(StartValueText) or nameof(StartDate))
+            or nameof(StartQuantityText) or nameof(StartValueText) or nameof(StartDate) or nameof(SelectedMetal) or nameof(SelectedForm)
+            or nameof(SelectedWeight) or nameof(FinenessText))
         {
             Update();
         }
@@ -407,6 +466,7 @@ public sealed partial class AssetEditorViewModel : ObservableObject
             StartQuantity = HasQuantity ? quantity : null,
             StartValue = balance ? null : value,
             StartDate = !balance && StartDate is { } date ? DateOnly.FromDateTime(date) : null,
+            Metal = IsMetal ? ParseMetal() : null,
         };
         var errors = draft.Validate(_screen.Today);
 
@@ -422,7 +482,7 @@ public sealed partial class AssetEditorViewModel : ObservableObject
         StartQuantityError = quantityBad ? InputNumber.ErrorFor(StartQuantityText, Strings.CardEditor_NotANumber) : ErrorOf(AssetField.StartQuantity);
         StartValueError = valueBad ? InputNumber.ErrorFor(StartValueText, Strings.CardEditor_NotANumber) : ErrorOf(AssetField.StartValue);
         StartDateError = ErrorOf(AssetField.StartDate);
-        var valid = errors.Count == 0 && (balance || cost is not null) && !quantityBad && !valueBad;
+        var valid = errors.Count == 0 && (balance || cost is not null) && !quantityBad && !valueBad && (!IsMetal || draft.Metal is not null);
         if (valid && _state is { } state && HistoryProblem(draft, state) is { } problem)
         {
             // The new start would break the stored trades or values: say so under the start fields.
@@ -444,7 +504,8 @@ public sealed partial class AssetEditorViewModel : ObservableObject
 
     private AssetProblem? HistoryProblem(AssetDraft draft, AssetState state)
     {
-        var kindOrHeldChanged = draft.Kind != state.Asset.Kind || draft.HeldCurrency != state.Asset.HeldCurrency;
+        var kindOrHeldChanged = draft.Kind != state.Asset.Kind || draft.HeldCurrency != state.Asset.HeldCurrency
+            || (draft.Kind == AssetKind.Metal && draft.Metal != state.Asset.Metal);
         if ((state.HasTrades && (kindOrHeldChanged || draft.CostCurrency != state.Asset.CostCurrency)) || (IsCounted && kindOrHeldChanged))
         {
             return AssetProblem.Locked;
@@ -453,6 +514,56 @@ public sealed partial class AssetEditorViewModel : ObservableObject
         var asset = draft.ToAsset(state.Asset.Id);
         asset = asset.Kind.IsBalance() ? asset with { CloseDate = state.Asset.CloseDate } : asset;
         return AssetLedger.Problem(AssetState.Of(asset, state.Trades, state.Values), _screen.Today);
+    }
+
+    /// <summary>The metal as chosen; null with the fineness error shown when a custom fineness is missing or out of range.</summary>
+    private MetalSpec? ParseMetal()
+    {
+        FinenessError = null;
+        if (SelectedForm is not { } form)
+        {
+            return null;
+        }
+
+        var metal = SelectedMetal.Metal;
+        var weight = form.Form.IsCoin() ? (WeightUnit?)null : SelectedWeight.Unit;
+        if (form.Form != MetalForm.Custom)
+        {
+            return new MetalSpec(metal, form.Form, weight);
+        }
+
+        var scale = FinenessScale(metal);
+        var typed = InputNumber.ParseDecimal(FinenessText, out var bad);
+        if (bad || typed is not { } value || value <= 0 || value > scale)
+        {
+            FinenessError = FinenessText.Length == 0 && typed is null && !bad ? Strings.CardEditor_Required
+                : metal == Metal.Gold ? Strings.AssetEditor_KaratRange : Strings.AssetEditor_MillesimalRange;
+            return null;
+        }
+
+        return new MetalSpec(metal, MetalForm.Custom, weight, value / scale);
+    }
+
+    /// <summary>Karats out of 24 for gold, thousandths for other metals.</summary>
+    private static decimal FinenessScale(Metal metal) => metal == Metal.Gold ? 24m : 1000m;
+
+    /// <summary>Offers the chosen metal's types and keeps <paramref name="keep"/> when it fits, else the pure form.</summary>
+    private void RefreshForms(MetalForm keep)
+    {
+        var metal = SelectedMetal.Metal;
+        var offered = MetalForms.Offered(metal, _main).ToList();
+        if (_savedMetal is { } saved && saved.Metal == metal && !offered.Contains(saved.Form))
+        {
+            offered.Add(saved.Form);
+        }
+
+        FormOptions.Clear();
+        foreach (var form in offered)
+        {
+            FormOptions.Add(new MetalFormOption(form, AssetText.Form(metal, form)));
+        }
+
+        SelectedForm = FormOptions.FirstOrDefault(o => o.Form == keep) ?? FormOptions[0];
     }
 
     private string Display(Currency currency) => _currencies.FirstOrDefault(c => c.Currency == currency)?.Display ?? currency.Code;

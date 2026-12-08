@@ -25,9 +25,9 @@ public sealed class UnitsEditorTests : EditorFixture
         var editor = Open();
 
         Assert.Equal(Display("TRY"), editor.MainCurrencyText);
-        Assert.Equal(["TRY", "USD", Strings.Unit_GoldGrams], editor.Units.Select(u => u.Text));
+        Assert.Equal(["TRY", "USD", SnapshotText.Unit(ValuationUnit.GoldGram)], editor.Units.Select(u => u.Text));
         Assert.Equal([false, true, true], editor.Units.Select(u => u.CanRemove));
-        Assert.Equal(Strings.Unit_GoldGramsChoice, editor.AddChoices[0]);
+        Assert.Equal(Strings.MetalChoice_Gold, editor.AddChoices[0]);
         Assert.True(editor.CanSave);
     }
 
@@ -39,7 +39,7 @@ public sealed class UnitsEditorTests : EditorFixture
         editor.Units.Single(u => u.Unit == ValuationUnit.Usd).RemoveCommand.Execute(null);
         editor.AddText = Display("EUR");
         editor.AddCommand.Execute(null);
-        editor.AddText = Strings.Unit_GoldGramsChoice;
+        editor.AddText = Strings.MetalChoice_Gold;
         editor.AddCommand.Execute(null);
         editor.AddText = "nothing";
         editor.AddCommand.Execute(null);
@@ -50,7 +50,7 @@ public sealed class UnitsEditorTests : EditorFixture
         Assert.Null(_screen.Dialog);
         Assert.Equal(Try, Store.MainCurrency);
         Assert.Equal([ValuationUnit.Of(Try), ValuationUnit.GoldGram, ValuationUnit.Parse("EUR")], Store.ValuationUnits);
-        Assert.Equal(["TRY", Strings.Unit_GoldGrams, "EUR"], _screen.UnitChoices.Select(c => c.Label));
+        Assert.Equal(["TRY", SnapshotText.Unit(ValuationUnit.GoldGram), "EUR"], _screen.UnitChoices.Select(c => c.Label));
     }
 
     [Fact]
@@ -61,7 +61,7 @@ public sealed class UnitsEditorTests : EditorFixture
 
         editor.MainCurrencyText = Display("USD");
 
-        Assert.Equal(["USD", "TRY", Strings.Unit_GoldGrams], editor.Units.Select(u => u.Text));
+        Assert.Equal(["USD", "TRY", SnapshotText.Unit(ValuationUnit.GoldGram)], editor.Units.Select(u => u.Text));
         Assert.Equal([false, true, true], editor.Units.Select(u => u.CanRemove));
         editor.MainCurrencyText = "nothing";
         Assert.Equal(Strings.Editor_CurrencyUnknown, editor.MainCurrencyError);

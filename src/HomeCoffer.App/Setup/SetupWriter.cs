@@ -120,11 +120,12 @@ public static class SetupWriter
     /// <summary>
     /// Opens the asset accounts and counts them, with the store's debts, in a snapshot dated today. Accounts other than
     /// cash and bank accounts start today at today's worth (the "start value" rule). <paramref name="shownRates"/> are
-    /// "1 unit = x main currency" for every unit of <see cref="RateUnits"/>.
+    /// "1 unit = x main currency" for every unit of <see cref="RateUnits"/> (per gram for metals); <paramref name="byHand"/>
+    /// names those typed by hand.
     /// </summary>
     /// <exception cref="SnapshotRefusedException">A rate is missing.</exception>
     public static void AddAssetsAndSnapshot(BudgetStore store, IReadOnlyList<SetupAsset> assets, Currency main,
-        IReadOnlyDictionary<ValuationUnit, decimal> shownRates, DateOnly today)
+        IReadOnlyDictionary<ValuationUnit, decimal> shownRates, DateOnly today, IEnumerable<ValuationUnit>? byHand = null)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(assets);
@@ -142,7 +143,7 @@ public static class SetupWriter
             throw new SnapshotRefusedException(SnapshotProblem.RateMissing, $"No rate for {missing}.");
         }
 
-        var rates = RateTable.FromShown(mainUnit, shownRates);
+        var rates = RateTable.FromShown(mainUnit, shownRates, byHand);
 
         var lines = new List<SnapshotAccountLine>();
         var opened = new List<Asset>();
