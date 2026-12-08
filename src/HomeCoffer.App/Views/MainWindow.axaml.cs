@@ -14,13 +14,11 @@ public partial class MainWindow : Window
     private static readonly HttpClient RatesHttp = CreateRatesHttp();
 
     private readonly TimeProvider _time = TimeProvider.System;
-    private readonly object? _shellContent;
     private BudgetDatabase _database;
 
     public MainWindow()
     {
         InitializeComponent();
-        _shellContent = Content;
         _database = BudgetDatabase.OpenFile(BudgetDatabase.DefaultPath);
         Closed += (_, _) => _database.Dispose();
         var store = new BudgetStore(_database, _time);
@@ -40,7 +38,6 @@ public partial class MainWindow : Window
 
     private void ShowShell(BudgetStore store)
     {
-        Content = _shellContent;
         DataContext = new ShellViewModel(store, _time, OnlineRates.Create(RatesHttp));
     }
 
@@ -67,6 +64,7 @@ public partial class MainWindow : Window
                 _database.Dispose();
                 staging.CopyTo(BudgetDatabase.DefaultPath);
                 _database = BudgetDatabase.OpenFile(BudgetDatabase.DefaultPath);
+                InitializeComponent(); // the screen switcher again, in the language picked in the wizard
                 ShowShell(new BudgetStore(_database, _time));
             });
         DataContext = null;

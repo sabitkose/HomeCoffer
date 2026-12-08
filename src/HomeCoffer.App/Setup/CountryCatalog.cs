@@ -31,7 +31,8 @@ public static class CountryCatalog
             .OfType<RegionInfo>()
             .Where(region => region.TwoLetterISORegionName.Length == 2 && region.TwoLetterISORegionName.All(char.IsAsciiLetterUpper))
             .GroupBy(region => region.TwoLetterISORegionName, StringComparer.Ordinal)
-            .Select(g => new CountryOption(g.Key, g.First().DisplayName, CurrencyOf(g.First())))
+            .Select(g => ByCode(g.Key) ?? g.First()) // by code: the name in the UI language, not the culture's own
+            .Select(region => new CountryOption(region.TwoLetterISORegionName, region.DisplayName, CurrencyOf(region)))
             .OrderBy(o => o.Name, StringComparer.CurrentCulture)
             .ToArray();
 
@@ -46,6 +47,18 @@ public static class CountryCatalog
         catch (ArgumentException)
         {
             return "US";
+        }
+    }
+
+    private static RegionInfo? ByCode(string code)
+    {
+        try
+        {
+            return new RegionInfo(code);
+        }
+        catch (ArgumentException)
+        {
+            return null; // some regions (e.g. EH) are known only through a culture name
         }
     }
 

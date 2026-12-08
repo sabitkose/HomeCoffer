@@ -39,6 +39,7 @@ public sealed partial class SetupItemRowViewModel : ObservableObject
         KindText = template.Kind == Domain.Tracking.ItemKind.Income ? Strings.Setup_Income : Strings.Setup_Expense;
         GroupText = template.Group?.Text;
         FrequencyText = DisplayText.Frequency(template.Frequency);
+        DetailsText = string.Join(" · ", new[] { KindText, GroupText, FrequencyText }.OfType<string>());
         HasMonth = template.Frequency != Frequency.Monthly;
         Months = months;
         Month = months.FirstOrDefault(m => m.Value == (template.UsualMonth ?? currentMonth));
@@ -63,6 +64,9 @@ public sealed partial class SetupItemRowViewModel : ObservableObject
     public string? GroupText { get; }
 
     public string FrequencyText { get; }
+
+    /// <summary>"Expense · Bills · Monthly".</summary>
+    public string DetailsText { get; }
 
     public bool HasMonth { get; }
 
@@ -308,6 +312,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
             case SetupStep.Basics:
                 var country = CountryCatalog.DefaultCode(CultureInfo.CurrentCulture);
                 Country = Countries.FirstOrDefault(c => c.Code == country) ?? Countries.FirstOrDefault(c => c.Code == "US");
+                OnCountryChanged(Country); // also undoes a typed currency when the country stays the same
                 break;
             case SetupStep.Period:
                 MonthStartDay = MonthStartDays[0];

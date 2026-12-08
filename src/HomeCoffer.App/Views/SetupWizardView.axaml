@@ -82,7 +82,7 @@
     <Panel>
       <!-- Step 1 -->
       <ScrollViewer IsVisible="{Binding IsBasics}">
-        <Border Classes="panel" MaxWidth="640" HorizontalAlignment="Left">
+        <Border Classes="panel" MaxWidth="640" HorizontalAlignment="Left" VerticalAlignment="Top">
           <StackPanel Spacing="16">
             <TextBlock Text="{x:Static res:Strings.Setup_Welcome}" TextWrapping="Wrap" />
             <StackPanel Spacing="4">
@@ -109,7 +109,7 @@
 
       <!-- Step 2 -->
       <ScrollViewer IsVisible="{Binding IsPeriod}">
-        <Border Classes="panel" MaxWidth="640" HorizontalAlignment="Left">
+        <Border Classes="panel" MaxWidth="640" HorizontalAlignment="Left" VerticalAlignment="Top">
           <StackPanel Spacing="16">
             <StackPanel Spacing="4">
               <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Setup_MonthStartDay}" />
@@ -135,15 +135,11 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:SetupItemRowViewModel">
                   <StackPanel Margin="0,4">
-                    <Grid ColumnDefinitions="Auto,280,*,140,180" ColumnSpacing="12">
+                    <Grid ColumnDefinitions="Auto,280,260,140,180" ColumnSpacing="12">
                       <CheckBox IsChecked="{Binding IsChecked}" AutomationProperties.Name="{Binding Name}" VerticalAlignment="Center" />
                       <TextBox Grid.Column="1" Text="{Binding Name}" IsEnabled="{Binding IsChecked}"
                                AutomationProperties.Name="{x:Static res:Strings.Setup_Name}" />
-                      <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                        <TextBlock Classes="caption" Text="{Binding KindText}" />
-                        <TextBlock Classes="caption" Text="{Binding GroupText}" IsVisible="{Binding GroupText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        <TextBlock Classes="caption" Text="{Binding FrequencyText}" />
-                      </StackPanel>
+                      <TextBlock Grid.Column="2" Classes="caption" Text="{Binding DetailsText}" VerticalAlignment="Center" />
                       <TextBox Grid.Column="3" Text="{Binding AmountText}" IsEnabled="{Binding IsChecked}" HorizontalContentAlignment="Right"
                                Watermark="{x:Static res:Strings.Setup_Amount}" AutomationProperties.Name="{x:Static res:Strings.Setup_Amount}" />
                       <ComboBox Grid.Column="4" ItemsSource="{Binding Months}" SelectedItem="{Binding Month}" IsVisible="{Binding HasMonth}"

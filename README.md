@@ -55,6 +55,7 @@ Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 dotnet build                                   # build everything
 dotnet test                                    # run all tests
 dotnet run --project src/HomeCoffer.Desktop    # start the desktop app
+dotnet run --project src/HomeCoffer.Desktop -- --demo  # fill an empty database with sample data instead of the setup wizard
 ```
 
 The spike has its own solution: see [spike/README.md](spike/README.md).
