@@ -46,6 +46,7 @@
                   <TextBlock Grid.Column="2" Text="{Binding MainText}" VerticalAlignment="Center" />
                 </Grid>
                 <TextBlock Classes="caption" Text="{Binding Note}" IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <TextBlock Classes="caption" Text="{Binding Help}" TextWrapping="Wrap" IsVisible="{Binding Help, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <TextBlock Classes="fieldError" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
               </StackPanel>
             </DataTemplate>

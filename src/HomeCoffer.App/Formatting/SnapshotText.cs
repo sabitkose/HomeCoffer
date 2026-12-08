@@ -8,23 +8,31 @@ namespace HomeCoffer.App.Formatting;
 /// <summary>Display text for snapshots: units, amounts in a unit, rates, figures, lines and refusal reasons.</summary>
 public static class SnapshotText
 {
-    /// <summary>"TRY", "USD" or "g gold".</summary>
-    public static string Unit(ValuationUnit unit) => unit.IsGoldGram ? Strings.Unit_GoldGrams : unit.Code;
+    /// <summary>"TRY", "USD", "g gold" or "oz silver": a metal in the household weight unit <paramref name="weight"/>.</summary>
+    public static string Unit(ValuationUnit unit, WeightUnit weight = WeightUnit.Gram) => unit.Metal is { } metal
+        ? DisplayText.Format(Strings.Unit_Metal, AssetText.Weight(weight), AssetText.MetalName(metal))
+        : unit.Code;
 
-    /// <summary>"40,000 TRY" or "13.33 g gold".</summary>
-    public static string Amount(decimal amount, ValuationUnit unit) => unit.IsGoldGram
-        ? DisplayText.Format(Strings.Unit_GoldAmount, AssetText.Number(Math.Round(amount, 2)))
+    /// <summary>"40,000 TRY", "13.33 g gold" or "0.4286 oz gold": metal amounts are grams, shown in <paramref name="weight"/>.</summary>
+    public static string Amount(decimal amount, ValuationUnit unit, WeightUnit weight = WeightUnit.Gram) => unit.Metal is { } metal
+        ? DisplayText.Format(Strings.Unit_MetalAmount, AssetText.Number(Math.Round(amount / weight.Grams(), weight == WeightUnit.Gram ? 2 : 4)),
+            AssetText.Weight(weight), AssetText.MetalName(metal))
         : DisplayText.AmountWithCurrency(new Money(amount, unit.AsCurrency));
 
-    /// <summary>"1 USD = 40 TRY"; in USD when the snapshot has no rate for the main currency.</summary>
-    public static string Rate(ValuationUnit unit, ValuationUnit main, RateTable rates)
+    /// <summary>
+    /// "1 USD = 40 TRY", "1 oz gold = 2,650 USD"; in USD when the snapshot has no rate for the main currency; "✎ typed by
+    /// hand" after a rate typed by hand.
+    /// </summary>
+    public static string Rate(ValuationUnit unit, ValuationUnit main, RateTable rates, WeightUnit weight = WeightUnit.Gram)
     {
         ArgumentNullException.ThrowIfNull(rates);
         var (value, shownIn) = rates.ShownIn(unit, main) is { } shown ? (shown, main) : (rates.RateOf(unit) ?? 0m, ValuationUnit.Usd);
-        return DisplayText.Format(Strings.Snapshot_Rate, Unit(unit), AssetText.Number(value), Unit(shownIn));
+        var perUnit = unit.IsMetal ? Math.Round(value * weight.Grams(), 8) / 1.000000000000000000000000000m : value;
+        var text = DisplayText.Format(Strings.Snapshot_Rate, Unit(unit, weight), AssetText.Number(perUnit), Unit(shownIn));
+        return rates.IsByHand(unit) ? $"{text} {Strings.Snapshot_ByHand}" : text;
     }
 
-    /// <summary>"25 g" for metal and currency accounts (their quantity), else the amount in its unit.</summary>
+    /// <summary>"25 g", "5 × Quarter" for metal and currency accounts (their quantity), else the amount in its unit.</summary>
     public static string Figure(Asset asset, SnapshotAccountLine line)
     {
         ArgumentNullException.ThrowIfNull(asset);
@@ -35,7 +43,7 @@ public static class SnapshotText
     }
 
     /// <summary>The account's name, the line's name ("Overdue payments (TRY)" for overdue lines) or "TRY total".</summary>
-    public static string Header(SnapshotColumn column, IReadOnlyDictionary<AssetId, Asset> assets)
+    public static string Header(SnapshotColumn column, IReadOnlyDictionary<AssetId, Asset> assets, WeightUnit weight = WeightUnit.Gram)
     {
         ArgumentNullException.ThrowIfNull(column);
         ArgumentNullException.ThrowIfNull(assets);
@@ -45,12 +53,13 @@ public static class SnapshotText
             { Line: { Source: DebtSource.Overdue } line } => DisplayText.Format(Strings.Snapshots_OverdueColumn, Strings.Snapshot_Overdue,
                 line.Amount.Currency.Code),
             { Line: { } line } => LineName(line),
-            _ => DisplayText.Format(Strings.Snapshots_UnitTotal, Unit(column.Unit!.Value)),
+            _ => DisplayText.Format(Strings.Snapshots_UnitTotal, Unit(column.Unit!.Value, weight)),
         };
     }
 
     /// <summary>The snapshot's figure in the column in its own unit, "✎" after a corrected line; "—" when it has none.</summary>
-    public static string Cell(Snapshot snapshot, SnapshotColumn column, IReadOnlyDictionary<AssetId, Asset> assets)
+    public static string Cell(Snapshot snapshot, SnapshotColumn column, IReadOnlyDictionary<AssetId, Asset> assets,
+        WeightUnit weight = WeightUnit.Gram)
     {
         ArgumentNullException.ThrowIfNull(column);
         ArgumentNullException.ThrowIfNull(assets);
@@ -62,7 +71,7 @@ public static class SnapshotText
                     : Strings.Snapshots_Missing;
             case SnapshotColumnGroup.CurrencyTotals:
                 return SnapshotTable.CurrencyTotal(snapshot, column, assets) is { } total
-                    ? Amount(total, column.Unit!.Value)
+                    ? Amount(total, column.Unit!.Value, weight)
                     : Strings.Snapshots_Missing;
             default:
                 if (SnapshotTable.DebtLine(snapshot, column) is not { } line)
@@ -107,10 +116,10 @@ public static class SnapshotText
     };
 
     /// <summary>One figure of the totals in every unit: "56,000 TRY · 1,400 USD · 18.67 g gold"; "—" for a unit without a rate.</summary>
-    public static string Totals(IEnumerable<SnapshotTotals?> totals, Func<SnapshotTotals, decimal> figure)
+    public static string Totals(IEnumerable<SnapshotTotals?> totals, Func<SnapshotTotals, decimal> figure, WeightUnit weight = WeightUnit.Gram)
     {
         ArgumentNullException.ThrowIfNull(totals);
         ArgumentNullException.ThrowIfNull(figure);
-        return string.Join(" · ", totals.Select(t => t is null ? Strings.Snapshots_Missing : Amount(figure(t), t.Unit)));
+        return string.Join(" · ", totals.Select(t => t is null ? Strings.Snapshots_Missing : Amount(figure(t), t.Unit, weight)));
     }
 }

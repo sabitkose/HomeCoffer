@@ -34,18 +34,94 @@ public static class AssetText
     /// <summary>A quantity, grouped, with every significant decimal and no trailing zeros (30,5 or 1.200 or 0,00012).</summary>
     public static string Number(decimal value) => value.ToString("#,0.############################", CultureInfo.CurrentCulture);
 
-    /// <summary>"30 g", "1,200 USD", "150 units"; home, car and other show the bare number.</summary>
+    /// <summary>"30 g", "10 oz silver", "5 × Quarter", "1,200 USD", "150 units"; home, car and other show the bare number.</summary>
     public static string Quantity(Asset asset, decimal quantity)
     {
         ArgumentNullException.ThrowIfNull(asset);
         return asset.Kind switch
         {
-            AssetKind.Metal => DisplayText.Format(Strings.Asset_Grams, Number(quantity)),
+            AssetKind.Metal => MetalQuantity(asset.Metal!, quantity),
             AssetKind.Currency => $"{Number(quantity)} {asset.HeldCurrency!.Value.Code}",
             AssetKind.Investment => DisplayText.Format(Strings.Asset_Units, Number(quantity)),
             _ => Number(quantity),
         };
     }
+
+    /// <summary>What a metal account's quantity is counted in: "g", "oz silver" or "Quarter"; empty for other kinds.</summary>
+    public static string QuantityUnit(Asset asset)
+    {
+        ArgumentNullException.ThrowIfNull(asset);
+        return asset.Metal switch
+        {
+            null => "",
+            { Form: var form } when form.IsCoin() => Form(asset.Metal),
+            { Metal: Metal.Gold } metal => Weight(metal.Weight!.Value),
+            var metal => DisplayText.Format(Strings.Unit_Metal, Weight(metal.Weight!.Value), MetalName(metal.Metal)),
+        };
+    }
+
+    private static string MetalQuantity(MetalSpec metal, decimal quantity) => metal switch
+    {
+        { Form: var form } when form.IsCoin() => DisplayText.Format(Strings.Asset_Coins, Number(quantity), Form(metal)),
+        { Metal: Metal.Gold } => DisplayText.Format(Strings.Asset_Weight, Number(quantity), Weight(metal.Weight!.Value)),
+        _ => DisplayText.Format(Strings.Asset_WeightOfMetal, Number(quantity), Weight(metal.Weight!.Value), MetalName(metal.Metal)),
+    };
+
+    /// <summary>"gold", "silver": the metal inside a unit's name.</summary>
+    public static string MetalName(Metal metal) => metal switch
+    {
+        Metal.Silver => Strings.Metal_Silver,
+        Metal.Platinum => Strings.Metal_Platinum,
+        Metal.Palladium => Strings.Metal_Palladium,
+        _ => Strings.Metal_Gold,
+    };
+
+    /// <summary>"Gold", "Silver": the metal on its own, as offered in a list.</summary>
+    public static string MetalChoice(Metal metal) => metal switch
+    {
+        Metal.Silver => Strings.MetalChoice_Silver,
+        Metal.Platinum => Strings.MetalChoice_Platinum,
+        Metal.Palladium => Strings.MetalChoice_Palladium,
+        _ => Strings.MetalChoice_Gold,
+    };
+
+    /// <summary>"g", "oz", "tola".</summary>
+    public static string Weight(WeightUnit unit) => unit switch
+    {
+        WeightUnit.TroyOunce => Strings.Weight_TroyOunce,
+        WeightUnit.Tola => Strings.Weight_Tola,
+        _ => Strings.Weight_Gram,
+    };
+
+    /// <summary>"Gram", "Troy ounce", "Tola", as offered in a list.</summary>
+    public static string WeightChoice(WeightUnit unit) => unit switch
+    {
+        WeightUnit.TroyOunce => Strings.WeightChoice_TroyOunce,
+        WeightUnit.Tola => Strings.WeightChoice_Tola,
+        _ => Strings.WeightChoice_Gram,
+    };
+
+    /// <summary>"24 karat" for pure gold, "Pure" for other metals, "22 karat", "Custom", "Quarter"…</summary>
+    public static string Form(MetalSpec metal)
+    {
+        ArgumentNullException.ThrowIfNull(metal);
+        return Form(metal.Metal, metal.Form);
+    }
+
+    public static string Form(Metal metal, MetalForm form) => form switch
+    {
+        MetalForm.Pure => metal == Metal.Gold ? Strings.MetalForm_Pure24 : Strings.MetalForm_Pure,
+        MetalForm.Karat22 => Strings.MetalForm_Karat22,
+        MetalForm.Karat18 => Strings.MetalForm_Karat18,
+        MetalForm.Karat14 => Strings.MetalForm_Karat14,
+        MetalForm.Custom => Strings.MetalForm_Custom,
+        MetalForm.Quarter => Strings.MetalForm_Quarter,
+        MetalForm.Half => Strings.MetalForm_Half,
+        MetalForm.Full => Strings.MetalForm_Full,
+        MetalForm.Ata => Strings.MetalForm_Ata,
+        MetalForm.Sovereign => Strings.MetalForm_Sovereign,
+        _ => Strings.MetalForm_HalfSovereign,
+    };
 
     /// <summary>A profit or loss: "+3,000 TRY", "-3,000 TRY", "0 TRY".</summary>
     public static string WithSign(Money money) => (money.Amount > 0 ? "+" : "") + DisplayText.AmountWithCurrency(money);

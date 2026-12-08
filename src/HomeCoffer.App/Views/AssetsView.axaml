@@ -313,6 +313,8 @@
                             </StackPanel>
                             <TextBlock Classes="fieldError" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <TextBlock Classes="fieldHint" Text="{Binding Note}" IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <TextBlock Classes="fieldHint" Text="{x:Static res:Strings.Snapshot_ByHand}" IsVisible="{Binding IsByHand}" />
+                            <TextBlock Classes="fieldHint" Text="{Binding Help}" TextWrapping="Wrap" IsVisible="{Binding Help, Converter={x:Static ObjectConverters.IsNotNull}}" />
                           </StackPanel>
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
@@ -456,6 +458,28 @@
                       <TextBlock Classes="fieldError" Text="{Binding CostCurrencyError}" IsVisible="{Binding CostCurrencyError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </StackPanel>
                   </Grid>
+                  <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12" IsVisible="{Binding IsMetal}">
+                    <StackPanel Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.AssetEditor_Metal}" />
+                      <ComboBox ItemsSource="{Binding MetalOptions}" SelectedItem="{Binding SelectedMetal}" IsEnabled="{Binding !IsLocked}"
+                                HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.AssetEditor_Metal}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="4">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.AssetEditor_MetalForm}" />
+                      <ComboBox ItemsSource="{Binding FormOptions}" SelectedItem="{Binding SelectedForm}" IsEnabled="{Binding !IsLocked}"
+                                HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.AssetEditor_MetalForm}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Spacing="4" IsVisible="{Binding HasWeight}">
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.AssetEditor_WeightUnit}" />
+                      <ComboBox ItemsSource="{Binding WeightOptions}" SelectedItem="{Binding SelectedWeight}" IsEnabled="{Binding !IsLocked}"
+                                HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.AssetEditor_WeightUnit}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4" IsVisible="{Binding HasFineness}">
+                      <TextBlock Classes="fieldLabel" Text="{Binding FinenessLabel}" />
+                      <TextBox Text="{Binding FinenessText}" IsEnabled="{Binding !IsLocked}" AutomationProperties.Name="{Binding FinenessLabel}" />
+                      <TextBlock Classes="fieldError" Text="{Binding FinenessError}" IsVisible="{Binding FinenessError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                  </Grid>
                   <TextBlock Text="{Binding LockedText}" IsVisible="{Binding IsLocked}" FontSize="12" Foreground="#4B5563" TextWrapping="Wrap" />
 
                   <StackPanel Spacing="14" IsVisible="{Binding IsTradedKind}">
@@ -551,6 +575,11 @@
                     <Button Grid.Column="1" Content="{x:Static res:Strings.UnitsEditor_Add}" Command="{Binding AddCommand}" />
                   </Grid>
                   <TextBlock Classes="fieldError" Text="{Binding AddError}" IsVisible="{Binding AddError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.UnitsEditor_WeightUnit}" />
+                  <ComboBox ItemsSource="{Binding WeightChoices}" SelectedItem="{Binding SelectedWeight}" HorizontalAlignment="Stretch"
+                            AutomationProperties.Name="{x:Static res:Strings.UnitsEditor_WeightUnit}" />
                 </StackPanel>
                 <TextBlock Classes="fieldError" Text="{Binding SaveError}" IsVisible="{Binding SaveError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">

@@ -24,7 +24,7 @@ public sealed class SnapshotTableTests : EditorFixture
         Assert.True(screen.HasNoSnapshots);
         Assert.Empty(screen.SnapshotRows);
         Assert.Equal(TotalHeaders, screen.ColumnHeaders);
-        Assert.Equal(["TRY", "USD", Strings.Unit_GoldGrams], screen.UnitChoices.Select(c => c.Label));
+        Assert.Equal(["TRY", "USD", SnapshotText.Unit(ValuationUnit.GoldGram)], screen.UnitChoices.Select(c => c.Label));
         Assert.Equal(TryUnit, screen.ShownUnit!.Unit);
     }
 
@@ -60,7 +60,7 @@ public sealed class SnapshotTableTests : EditorFixture
         var screen = new AssetsViewModel(Store, Time);
 
         Assert.Equal(["Gold", "Friend", "Home loan", DisplayText.Format(Strings.Snapshots_OverdueColumn, Strings.Snapshot_Overdue, "TRY"),
-            DisplayText.Format(Strings.Snapshots_UnitTotal, Strings.Unit_GoldGrams), .. TotalHeaders], screen.ColumnHeaders);
+            DisplayText.Format(Strings.Snapshots_UnitTotal, SnapshotText.Unit(ValuationUnit.GoldGram)), .. TotalHeaders], screen.ColumnHeaders);
         var cells = screen.SnapshotRows[0].Cells;
         Assert.Equal(AssetText.Quantity(gold, 22), cells[0]);
         Assert.Equal(SnapshotText.Amount(6000, TryUnit), cells[1]);

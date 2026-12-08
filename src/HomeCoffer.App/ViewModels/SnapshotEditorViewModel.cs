@@ -30,7 +30,7 @@ public sealed partial class SnapshotAccountFieldViewModel : ObservableObject
         var asset = state.Asset;
         Name = asset.Name;
         IsValued = asset.Kind.IsValued();
-        UnitText = asset.Kind == AssetKind.Metal ? Strings.Unit_Grams : asset.Kind.HoldsCurrency() ? asset.HeldCurrency!.Value.Code : "";
+        UnitText = asset.Kind == AssetKind.Metal ? AssetText.QuantityUnit(asset) : asset.Kind.HoldsCurrency() ? asset.HeldCurrency!.Value.Code : "";
         CurrencyChoices = currencies.Select(c => c.Display).ToArray();
         AmountText = line?.Amount.ToString(CultureInfo.CurrentCulture) ?? "";
         var currency = line?.Currency ?? asset.CostCurrency;
@@ -185,19 +185,30 @@ public sealed partial class SnapshotLineFieldViewModel : ObservableObject
     private static string Text(decimal amount) => amount.ToString(CultureInfo.CurrentCulture);
 }
 
-/// <summary>"1 USD = [40] TRY": one rate, shown in the main currency.</summary>
+/// <summary>
+/// "1 USD = [40] TRY": one rate, shown in the main currency; a metal's rate is per the household weight unit ("1 oz gold").
+/// </summary>
 public sealed partial class SnapshotRateFieldViewModel : ObservableObject
 {
     private readonly Action _changed;
+    private readonly decimal _scale;
     private bool _filling;
 
-    internal SnapshotRateFieldViewModel(ValuationUnit unit, ValuationUnit main, string text, Action changed)
+    /// <summary>
+    /// A field for <paramref name="unit"/> showing <paramref name="shown"/> ("1 unit = x main", per gram for metals; null
+    /// leaves it empty) in <paramref name="weight"/> for metals; <paramref name="byHand"/> when the edited snapshot's rate
+    /// was typed by hand. <paramref name="changed"/> runs on every change; <paramref name="main"/> is the main currency.
+    /// </summary>
+    internal SnapshotRateFieldViewModel(ValuationUnit unit, ValuationUnit main, WeightUnit weight, decimal? shown, bool byHand, Action changed)
     {
         Unit = unit;
-        Label = DisplayText.Format(Strings.SnapshotEditor_RateLabel, SnapshotText.Unit(unit));
+        _scale = unit.IsMetal ? weight.Grams() : 1m;
+        Label = DisplayText.Format(Strings.SnapshotEditor_RateLabel, SnapshotText.Unit(unit, weight));
         MainText = SnapshotText.Unit(main);
+        Help = unit.IsMetal ? Strings.SnapshotEditor_MetalPriceHelp : null;
         _changed = changed;
-        Fill(text, null);
+        Fill(shown, null);
+        IsByHand = byHand;
     }
 
     public ValuationUnit Unit { get; }
@@ -205,6 +216,9 @@ public sealed partial class SnapshotRateFieldViewModel : ObservableObject
     public string Label { get; }
 
     public string MainText { get; }
+
+    /// <summary>For metals: type the buying price.</summary>
+    public string? Help { get; }
 
     [ObservableProperty]
     public partial string Text { get; set; } = "";
@@ -219,25 +233,31 @@ public sealed partial class SnapshotRateFieldViewModel : ObservableObject
     /// <summary>The user changed the text; fetched rates no longer replace it.</summary>
     public bool IsTyped { get; private set; }
 
+    /// <summary>The rate was typed by hand (now, or when the snapshot was saved) rather than fetched or carried over.</summary>
+    [ObservableProperty]
+    public partial bool IsByHand { get; private set; }
+
     partial void OnTextChanged(string value)
     {
         if (!_filling)
         {
             IsTyped = true;
+            IsByHand = true;
             Note = null;
         }
 
         _changed();
     }
 
-    /// <summary>Sets a rate the user did not type.</summary>
-    internal void Fill(string text, string? note)
+    /// <summary>Sets a rate the user did not type (per gram for metals); null empties the field.</summary>
+    internal void Fill(decimal? shown, string? note)
     {
         _filling = true;
         try
         {
-            Text = text;
+            Text = shown is { } rate ? (Math.Round(rate * _scale, 8) / 1.000000000000000000000000000m).ToString(CultureInfo.CurrentCulture) : "";
             Note = note;
+            IsByHand = false;
         }
         finally
         {
@@ -245,6 +265,9 @@ public sealed partial class SnapshotRateFieldViewModel : ObservableObject
         }
     }
 
+    internal void ClearNote() => Note = null;
+
+    /// <summary>The typed rate as "1 unit = x main" (per gram for metals); null with the error shown.</summary>
     internal decimal? Parse()
     {
         var rate = InputNumber.ParseDecimal(Text, out var bad);
@@ -252,7 +275,7 @@ public sealed partial class SnapshotRateFieldViewModel : ObservableObject
             : rate is not { } value ? Strings.Snapshot_RateRequired
             : value <= 0 ? Strings.CardEditor_Positive
             : null;
-        return Error is null ? rate : null;
+        return Error is null ? rate / _scale : null;
     }
 }
 
@@ -272,6 +295,7 @@ public sealed partial class SnapshotEditorViewModel : ObservableObject
     private readonly SnapshotSources _sources;
     private readonly Currency _main;
     private readonly ValuationUnit _mainUnit;
+    private readonly WeightUnit _weight;
     private readonly IReadOnlyList<ValuationUnit> _units;
     private readonly IReadOnlyList<CurrencyOption> _currencies;
     private readonly IRateSource _rateSource;
@@ -297,6 +321,7 @@ public sealed partial class SnapshotEditorViewModel : ObservableObject
         _main = UnitSettings.Main(store);
         _mainUnit = ValuationUnit.Of(_main);
         _units = UnitSettings.Units(store, _main);
+        _weight = UnitSettings.Weight(store, _main);
         _currencies = CurrencyCatalog.Options(UnitSettings.CurrenciesInUse(store));
         IsNew = existing is null;
         Title = IsNew ? Strings.SnapshotEditor_TitleNew : Strings.SnapshotEditor_TitleEdit;
@@ -381,7 +406,7 @@ public sealed partial class SnapshotEditorViewModel : ObservableObject
         {
             if (!UnitSettings.IsSaved(_store))
             {
-                _store.SaveUnitSettings(_main, _units);
+                _store.SaveUnitSettings(_main, _units, _weight);
             }
 
             if (_existing is null)
@@ -473,7 +498,8 @@ public sealed partial class SnapshotEditorViewModel : ObservableObject
         {
             if (!shown.TryGetValue(unit, out var field))
             {
-                field = new SnapshotRateFieldViewModel(unit, _mainUnit, (_existing?.Rates.ShownIn(unit, _mainUnit))?.ToString(CultureInfo.CurrentCulture) ?? LastKnown(unit), Update);
+                field = new SnapshotRateFieldViewModel(unit, _mainUnit, _weight, _existing?.Rates.ShownIn(unit, _mainUnit) ?? LastKnown(unit),
+                    _existing?.Rates.IsByHand(unit) == true, Update);
                 if (_fetchedFor == _builtFor && _fetched is not null)
                 {
                     ApplyFetched(field, _fetched);
@@ -494,7 +520,7 @@ public sealed partial class SnapshotEditorViewModel : ObservableObject
         IsFetchingRates = true;
         foreach (var field in Rates.Where(NeedsFetch))
         {
-            field.Fill(field.Text, null);
+            field.ClearNote();
         }
 
         RatesFetched = Run();
@@ -542,19 +568,19 @@ public sealed partial class SnapshotEditorViewModel : ObservableObject
 
         if (RateQuotes.Shown(quotes, field.Unit, _mainUnit) is { } found)
         {
-            field.Fill(found.Rate.ToString(CultureInfo.CurrentCulture),
+            field.Fill(found.Rate,
                 found.Date == _builtFor ? null : DisplayText.Format(Strings.SnapshotEditor_RateFrom, DisplayText.LongDate(found.Date)));
         }
         else
         {
             var last = LastKnown(field.Unit);
-            field.Fill(last, last.Length == 0 ? Strings.SnapshotEditor_RateNotFound : Strings.SnapshotEditor_RateNotFoundKept);
+            field.Fill(last, last is null ? Strings.SnapshotEditor_RateNotFound : Strings.SnapshotEditor_RateNotFoundKept);
         }
     }
 
     /// <summary>The unit's rate in the latest snapshot before the date that has one; empty when none has.</summary>
-    private string LastKnown(ValuationUnit unit) =>
-        new RateTable(SnapshotPrefill.Rates(_builtFor, _others)).ShownIn(unit, _mainUnit)?.ToString(CultureInfo.CurrentCulture) ?? "";
+    private decimal? LastKnown(ValuationUnit unit) =>
+        new RateTable(SnapshotPrefill.Rates(_builtFor, _others)).ShownIn(unit, _mainUnit);
 
     private void Update()
     {
@@ -628,7 +654,8 @@ public sealed partial class SnapshotEditorViewModel : ObservableObject
             return;
         }
 
-        var snapshot = new Snapshot(_id, date, RateTable.FromShown(_mainUnit, shown.ToDictionary(r => r.Unit, r => r.Rate!.Value)),
+        var snapshot = new Snapshot(_id, date, RateTable.FromShown(_mainUnit, shown.ToDictionary(r => r.Unit, r => r.Rate!.Value),
+                Rates.Where(r => r.IsByHand).Select(r => r.Unit)),
             accounts.Select(a => a!).ToArray(), lines.Select(l => l!).ToArray());
         if (SnapshotChecks.Problem(snapshot, _screen.Today, _others.Select(s => s.Date), _byId) is { } problem)
         {
@@ -638,7 +665,7 @@ public sealed partial class SnapshotEditorViewModel : ObservableObject
 
         var assets = _byId.ToDictionary(p => p.Key, p => p.Value.Asset);
         PreviewText = DisplayText.Format(Strings.SnapshotEditor_Preview,
-            SnapshotText.Totals(_units.Select(u => SnapshotValuation.In(snapshot, u, assets)), t => t.NetWorth));
+            SnapshotText.Totals(_units.Select(u => SnapshotValuation.In(snapshot, u, assets)), t => t.NetWorth, _weight));
         _snapshot = snapshot;
         CanSave = true;
     }

@@ -60,3 +60,18 @@ public sealed record AssetKindOption(AssetKind Kind, string Label)
 {
     public override string ToString() => Label;
 }
+
+public sealed record MetalOption(Metal Metal, string Label)
+{
+    public override string ToString() => Label;
+}
+
+public sealed record MetalFormOption(MetalForm Form, string Label)
+{
+    public override string ToString() => Label;
+}
+
+public sealed record WeightUnitOption(WeightUnit Unit, string Label)
+{
+    public override string ToString() => Label;
+}

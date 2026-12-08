@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
 using HomeCoffer.Data;
+using HomeCoffer.Domain.Assets;
 using HomeCoffer.Domain.Loans;
 using HomeCoffer.Domain.Overview;
 using HomeCoffer.Domain.Snapshots;
@@ -184,38 +185,38 @@ public sealed partial class DashboardViewModel : ObservableObject
         Cards.Clear();
         foreach (var card in NetWorthCards.Of([.. units.Where(u => u == main), .. units.Where(u => u != main)], snapshots, assets, yearStart, today))
         {
-            Cards.Add(new NetWorthCardViewModel(card));
+            Cards.Add(new NetWorthCardViewModel(card, UnitSettings.Weight(_store, main.AsCurrency)));
         }
     }
 }
 
 /// <summary>A net worth card's texts; a figure that cannot be counted reads "—".</summary>
-public sealed class NetWorthCardViewModel(NetWorthCard card)
+public sealed class NetWorthCardViewModel(NetWorthCard card, WeightUnit weight = WeightUnit.Gram)
 {
     private const string Missing = "—";
 
-    public string Title { get; } = SnapshotText.Unit(card.Unit);
+    public string Title { get; } = SnapshotText.Unit(card.Unit, weight);
 
-    public string GrossText { get; } = card.Latest is { } t ? SnapshotText.Amount(t.TotalAssets, card.Unit) : Missing;
+    public string GrossText { get; } = card.Latest is { } t ? SnapshotText.Amount(t.TotalAssets, card.Unit, weight) : Missing;
 
-    public string NetText { get; } = card.Latest is { } t ? SnapshotText.Amount(t.NetWorth, card.Unit) : Missing;
+    public string NetText { get; } = card.Latest is { } t ? SnapshotText.Amount(t.NetWorth, card.Unit, weight) : Missing;
 
     /// <summary>"Net at today's rates: 97,800 USD"; null until today's rates are fetched.</summary>
     public string? TodayText { get; } = card.NetAtTodaysRates is { } net
-        ? DisplayText.Format(Strings.Dashboard_NetToday, SnapshotText.Amount(net, card.Unit))
+        ? DisplayText.Format(Strings.Dashboard_NetToday, SnapshotText.Amount(net, card.Unit, weight))
         : null;
 
     /// <summary>"Since previous snapshot: ▲ 2,400 USD (2.5%)"; null without a change to show.</summary>
-    public string? SincePreviousText { get; } = Change(Strings.Dashboard_SincePrevious, card.SincePrevious, card.Unit);
+    public string? SincePreviousText { get; } = Change(Strings.Dashboard_SincePrevious, card.SincePrevious, card.Unit, weight);
 
     public bool SincePreviousIsDown { get; } = card.SincePrevious?.Amount < 0;
 
-    public string? SinceYearStartText { get; } = Change(Strings.Dashboard_SinceYearStart, card.SinceYearStart, card.Unit);
+    public string? SinceYearStartText { get; } = Change(Strings.Dashboard_SinceYearStart, card.SinceYearStart, card.Unit, weight);
 
     public bool SinceYearStartIsDown { get; } = card.SinceYearStart?.Amount < 0;
 
     /// <summary>"▲ 2,400 USD (2.5%)", "▼ 45 g gold (3.3%)", or "0 USD" without an arrow.</summary>
-    internal static string? Change(string label, NetWorthChange? change, ValuationUnit unit)
+    internal static string? Change(string label, NetWorthChange? change, ValuationUnit unit, WeightUnit weight = WeightUnit.Gram)
     {
         if (change is null)
         {
@@ -223,7 +224,7 @@ public sealed class NetWorthCardViewModel(NetWorthCard card)
         }
 
         var arrow = change.Amount > 0 ? "▲ " : change.Amount < 0 ? "▼ " : "";
-        var text = arrow + SnapshotText.Amount(Math.Abs(change.Amount), unit);
+        var text = arrow + SnapshotText.Amount(Math.Abs(change.Amount), unit, weight);
         if (change.Percent is { } percent && change.Amount != 0)
         {
             text = DisplayText.Format(Strings.Dashboard_ChangePercent, text, Math.Abs(Math.Round(percent, 1)).ToString("0.#", CultureInfo.CurrentCulture));
