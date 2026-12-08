@@ -451,4 +451,15 @@
   <data name="UnitsEditor_RemoveLabel" xml:space="preserve"><value>{0} birimini kaldır</value></data>
   <data name="Unit_GoldGramsChoice" xml:space="preserve"><value>Gram altın</value></data>
   <data name="SnapshotEditor_LeftEmpty" xml:space="preserve"><value>Boş bırakılırsa sayılmaz</value></data>
+  <data name="Nav_Dashboard" xml:space="preserve"><value>Gösterge Paneli</value></data>
+  <data name="Dashboard_Title" xml:space="preserve"><value>Gösterge Paneli</value></data>
+  <data name="Dashboard_LastSnapshot" xml:space="preserve"><value>Son sayım: {0}</value></data>
+  <data name="Dashboard_Gross" xml:space="preserve"><value>Brüt</value></data>
+  <data name="Dashboard_Net" xml:space="preserve"><value>Net</value></data>
+  <data name="Dashboard_NetToday" xml:space="preserve"><value>Bugünkü kurla net: {0}</value></data>
+  <data name="Dashboard_SincePrevious" xml:space="preserve"><value>Önceki sayıma göre: {0}</value></data>
+  <data name="Dashboard_SinceYearStart" xml:space="preserve"><value>Yıl başına göre: {0}</value></data>
+  <data name="Dashboard_ChangePercent" xml:space="preserve"><value>{0} (%{1})</value></data>
+  <data name="Dashboard_NoSnapshots" xml:space="preserve"><value>Henüz varlık sayımı yok. Sahip olduklarınızı ve borçlarınızı saydığınızda kartlar brüt ve net varlığınızı gösterir.</value></data>
+  <data name="Dashboard_FirstSnapshot" xml:space="preserve"><value>İlk varlık sayımını yap</value></data>
 </root>

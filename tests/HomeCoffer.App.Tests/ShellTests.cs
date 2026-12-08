@@ -14,10 +14,13 @@ namespace HomeCoffer.App.Tests;
 public sealed class ShellTests : EditorFixture
 {
     [Fact]
-    public void The_shell_starts_on_payment_tracking_and_switches_screens()
+    public void The_shell_starts_on_the_dashboard_and_switches_screens()
     {
         var shell = new ShellViewModel(Store, TimeProvider.System);
 
+        Assert.Same(shell.Dashboard, shell.Current);
+        Assert.True(shell.IsDashboardSelected);
+        shell.ShowPaymentTrackingCommand.Execute(null);
         Assert.Same(shell.PaymentTracking, shell.Current);
         Assert.True(shell.IsPaymentTrackingSelected);
         shell.ShowDebtsCommand.Execute(null);
@@ -56,6 +59,7 @@ public sealed class ShellTests : EditorFixture
     public void Switching_is_ignored_while_a_dialog_is_open()
     {
         var shell = new ShellViewModel(Store, TimeProvider.System);
+        shell.ShowPaymentTrackingCommand.Execute(null);
         shell.PaymentTracking.AddItem(Domain.Tracking.ItemKind.Expense);
 
         shell.ShowDebtsCommand.Execute(null);
@@ -64,7 +68,7 @@ public sealed class ShellTests : EditorFixture
     }
 
     [Fact]
-    public void Ctrl_3_shows_the_assets_screen_refreshed()
+    public void Ctrl_4_shows_the_assets_screen_refreshed()
     {
         var shell = new ShellViewModel(Store, Time);
         Store.AddAsset(new Asset(AssetId.New(), "Gold", AssetKind.Metal, null, Try, new StartPosition(20, 60000, new DateOnly(2025, 6, 1))));

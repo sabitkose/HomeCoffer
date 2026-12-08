@@ -1,0 +1,139 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using HomeCoffer.App.Formatting;
+using HomeCoffer.App.Resources;
+using HomeCoffer.Data;
+using HomeCoffer.Domain.Snapshots;
+
+namespace HomeCoffer.App.ViewModels;
+
+/// <summary>
+/// The Dashboard, the app's start screen: one net worth card per valuation unit from the newest snapshot, or an
+/// invitation to make the first snapshot.
+/// </summary>
+public sealed partial class DashboardViewModel : ObservableObject
+{
+    private readonly BudgetStore _store;
+    private readonly TimeProvider _time;
+    private readonly IRateSource _rates;
+    private readonly Action _firstSnapshot;
+    private IReadOnlyDictionary<ValuationUnit, RateQuote>? _fetched;
+    private DateOnly? _fetchedFor;
+
+    public DashboardViewModel(BudgetStore store, TimeProvider time, IRateSource? rates, Action firstSnapshot)
+    {
+        _store = store ?? throw new ArgumentNullException(nameof(store));
+        _time = time ?? throw new ArgumentNullException(nameof(time));
+        _rates = rates ?? NoRateSource.Instance;
+        _firstSnapshot = firstSnapshot ?? throw new ArgumentNullException(nameof(firstSnapshot));
+        Refresh();
+    }
+
+    private DateOnly Today => DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
+
+    public ObservableCollection<NetWorthCardViewModel> Cards { get; } = [];
+
+    [ObservableProperty]
+    public partial bool HasNoSnapshots { get; private set; }
+
+    /// <summary>"Last snapshot: 1 June 2026"; empty without snapshots.</summary>
+    [ObservableProperty]
+    public partial string LastSnapshotText { get; private set; } = "";
+
+    /// <summary>Today's rates are being fetched once per day the screen is shown; completes when they are in.</summary>
+    internal Task RatesFetched { get; private set; } = Task.CompletedTask;
+
+    [RelayCommand]
+    private void FirstSnapshot() => _firstSnapshot();
+
+    /// <summary>Recounts the cards from the stored snapshots; fetches today's rates the first time each day.</summary>
+    internal void Refresh()
+    {
+        var snapshots = _store.LoadSnapshots();
+        HasNoSnapshots = snapshots.Count == 0;
+        LastSnapshotText = HasNoSnapshots
+            ? ""
+            : DisplayText.Format(Strings.Dashboard_LastSnapshot, DisplayText.LongDate(snapshots.Max(s => s.Date)));
+        Build(snapshots);
+        if (!HasNoSnapshots && _fetchedFor != Today)
+        {
+            Fetch(Today);
+        }
+    }
+
+    private void Fetch(DateOnly day)
+    {
+        _fetchedFor = day;
+        RatesFetched = Run();
+
+        async Task Run()
+        {
+            var quotes = await _rates.FetchAsync(day, CancellationToken.None).ConfigureAwait(true);
+            if (quotes.Count > 0)
+            {
+                _fetched = quotes;
+                Build(_store.LoadSnapshots());
+            }
+        }
+    }
+
+    private void Build(IReadOnlyList<Snapshot> snapshots)
+    {
+        var main = ValuationUnit.Of(UnitSettings.Main(_store));
+        var units = UnitSettings.Units(_store, main.AsCurrency);
+        var assets = _store.LoadAssetStates().ToDictionary(s => s.Asset.Id, s => s.Asset);
+        var yearStart = _store.Calendar.RangeOf(_store.Calendar.YearOf(Today)).Start;
+        var today = _fetched is null ? null : NetWorthCards.TodaysRates(snapshots, _fetched);
+        Cards.Clear();
+        foreach (var card in NetWorthCards.Of([.. units.Where(u => u == main), .. units.Where(u => u != main)], snapshots, assets, yearStart, today))
+        {
+            Cards.Add(new NetWorthCardViewModel(card));
+        }
+    }
+}
+
+/// <summary>A net worth card's texts; a figure that cannot be counted reads "—".</summary>
+public sealed class NetWorthCardViewModel(NetWorthCard card)
+{
+    private const string Missing = "—";
+
+    public string Title { get; } = SnapshotText.Unit(card.Unit);
+
+    public string GrossText { get; } = card.Latest is { } t ? SnapshotText.Amount(t.TotalAssets, card.Unit) : Missing;
+
+    public string NetText { get; } = card.Latest is { } t ? SnapshotText.Amount(t.NetWorth, card.Unit) : Missing;
+
+    /// <summary>"Net at today's rates: 97,800 USD"; null until today's rates are fetched.</summary>
+    public string? TodayText { get; } = card.NetAtTodaysRates is { } net
+        ? DisplayText.Format(Strings.Dashboard_NetToday, SnapshotText.Amount(net, card.Unit))
+        : null;
+
+    /// <summary>"Since previous snapshot: ▲ 2,400 USD (2.5%)"; null without a change to show.</summary>
+    public string? SincePreviousText { get; } = Change(Strings.Dashboard_SincePrevious, card.SincePrevious, card.Unit);
+
+    public bool SincePreviousIsDown { get; } = card.SincePrevious?.Amount < 0;
+
+    public string? SinceYearStartText { get; } = Change(Strings.Dashboard_SinceYearStart, card.SinceYearStart, card.Unit);
+
+    public bool SinceYearStartIsDown { get; } = card.SinceYearStart?.Amount < 0;
+
+    /// <summary>"▲ 2,400 USD (2.5%)", "▼ 45 g gold (3.3%)", or "0 USD" without an arrow.</summary>
+    internal static string? Change(string label, NetWorthChange? change, ValuationUnit unit)
+    {
+        if (change is null)
+        {
+            return null;
+        }
+
+        var arrow = change.Amount > 0 ? "▲ " : change.Amount < 0 ? "▼ " : "";
+        var text = arrow + SnapshotText.Amount(Math.Abs(change.Amount), unit);
+        if (change.Percent is { } percent && change.Amount != 0)
+        {
+            text = DisplayText.Format(Strings.Dashboard_ChangePercent, text, Math.Abs(Math.Round(percent, 1)).ToString("0.#", CultureInfo.CurrentCulture));
+        }
+
+        return DisplayText.Format(label, text);
+    }
+}
