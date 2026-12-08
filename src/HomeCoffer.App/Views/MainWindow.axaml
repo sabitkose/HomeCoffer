@@ -9,9 +9,10 @@
         Background="#F4F5F7"
         Width="1600" Height="900" WindowStartupLocation="CenterScreen">
   <Window.KeyBindings>
-    <KeyBinding Gesture="Ctrl+D1" Command="{Binding ShowPaymentTrackingCommand}" />
-    <KeyBinding Gesture="Ctrl+D2" Command="{Binding ShowDebtsCommand}" />
-    <KeyBinding Gesture="Ctrl+D3" Command="{Binding ShowAssetsCommand}" />
+    <KeyBinding Gesture="Ctrl+D1" Command="{Binding ShowDashboardCommand}" />
+    <KeyBinding Gesture="Ctrl+D2" Command="{Binding ShowPaymentTrackingCommand}" />
+    <KeyBinding Gesture="Ctrl+D3" Command="{Binding ShowDebtsCommand}" />
+    <KeyBinding Gesture="Ctrl+D4" Command="{Binding ShowAssetsCommand}" />
   </Window.KeyBindings>
   <Window.Styles>
     <Style Selector="Button.screen">
@@ -30,16 +31,21 @@
   <DockPanel>
     <Border DockPanel.Dock="Top" Margin="24,16,24,0" Padding="4" Background="#E5E9F0" CornerRadius="10" HorizontalAlignment="Left">
       <StackPanel Orientation="Horizontal" Spacing="4" AutomationProperties.Name="{x:Static res:Strings.Nav_Screens}">
+        <Button Classes="screen" Classes.selected="{Binding IsDashboardSelected}" Content="{x:Static res:Strings.Nav_Dashboard}"
+                Command="{Binding ShowDashboardCommand}" ToolTip.Tip="Ctrl+1" />
         <Button Classes="screen" Classes.selected="{Binding IsPaymentTrackingSelected}" Content="{x:Static res:Strings.Nav_PaymentTracking}"
-                Command="{Binding ShowPaymentTrackingCommand}" ToolTip.Tip="Ctrl+1" />
+                Command="{Binding ShowPaymentTrackingCommand}" ToolTip.Tip="Ctrl+2" />
         <Button Classes="screen" Classes.selected="{Binding IsDebtsSelected}" Content="{x:Static res:Strings.Nav_Debts}"
-                Command="{Binding ShowDebtsCommand}" ToolTip.Tip="Ctrl+2" />
+                Command="{Binding ShowDebtsCommand}" ToolTip.Tip="Ctrl+3" />
         <Button Classes="screen" Classes.selected="{Binding IsAssetsSelected}" Content="{x:Static res:Strings.Nav_Assets}"
-                Command="{Binding ShowAssetsCommand}" ToolTip.Tip="Ctrl+3" />
+                Command="{Binding ShowAssetsCommand}" ToolTip.Tip="Ctrl+4" />
       </StackPanel>
     </Border>
     <ContentControl Content="{Binding Current}">
       <ContentControl.DataTemplates>
+        <DataTemplate DataType="vm:DashboardViewModel">
+          <views:DashboardView />
+        </DataTemplate>
         <DataTemplate DataType="vm:PaymentTrackingViewModel">
           <views:PaymentTrackingView />
         </DataTemplate>

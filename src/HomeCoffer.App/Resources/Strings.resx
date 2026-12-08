@@ -451,4 +451,15 @@
   <data name="UnitsEditor_RemoveLabel" xml:space="preserve"><value>Remove {0}</value></data>
   <data name="Unit_GoldGramsChoice" xml:space="preserve"><value>Grams of gold</value></data>
   <data name="SnapshotEditor_LeftEmpty" xml:space="preserve"><value>Left empty, not counted</value></data>
+  <data name="Nav_Dashboard" xml:space="preserve"><value>Dashboard</value></data>
+  <data name="Dashboard_Title" xml:space="preserve"><value>Dashboard</value></data>
+  <data name="Dashboard_LastSnapshot" xml:space="preserve"><value>Last snapshot: {0}</value></data>
+  <data name="Dashboard_Gross" xml:space="preserve"><value>Gross</value></data>
+  <data name="Dashboard_Net" xml:space="preserve"><value>Net</value></data>
+  <data name="Dashboard_NetToday" xml:space="preserve"><value>Net at today's rates: {0}</value></data>
+  <data name="Dashboard_SincePrevious" xml:space="preserve"><value>Since previous snapshot: {0}</value></data>
+  <data name="Dashboard_SinceYearStart" xml:space="preserve"><value>Since start of year: {0}</value></data>
+  <data name="Dashboard_ChangePercent" xml:space="preserve"><value>{0} ({1}%)</value></data>
+  <data name="Dashboard_NoSnapshots" xml:space="preserve"><value>No net worth snapshot yet. Cards show your gross and net worth once you count what you own and owe.</value></data>
+  <data name="Dashboard_FirstSnapshot" xml:space="preserve"><value>Make the first snapshot</value></data>
 </root>
