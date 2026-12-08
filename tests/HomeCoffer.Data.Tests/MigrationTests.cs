@@ -44,7 +44,7 @@ public sealed class MigrationTests : IDisposable
         using var database = BudgetDatabase.OpenFile(DbPath);
         var store = NewStore(database);
 
-        Assert.Equal(7L, database.Scalar("PRAGMA user_version;"));
+        Assert.Equal(8L, database.Scalar("PRAGMA user_version;"));
         var record = Assert.Single(store.LoadRecords(new Domain.Periods.BudgetYear(2026, 1)));
         Assert.Equal(item, record.Line.Value);
         Assert.Equal(TL(15000), record.PlannedAtRealization);
@@ -92,7 +92,7 @@ public sealed class MigrationTests : IDisposable
         using var database = BudgetDatabase.OpenFile(DbPath);
         var store = NewStore(database);
 
-        Assert.Equal(7L, database.Scalar("PRAGMA user_version;"));
+        Assert.Equal(8L, database.Scalar("PRAGMA user_version;"));
         Assert.Equal("Everyday card", Assert.Single(store.LoadCards()).Name);
         Assert.Equal(TL(12000), Assert.Single(store.LoadRecords(new Domain.Periods.BudgetYear(2026, 1))).Actual);
         Assert.Empty(store.LoadDebts());
@@ -121,7 +121,7 @@ public sealed class MigrationTests : IDisposable
         using var database = BudgetDatabase.OpenFile(DbPath);
         var store = NewStore(database);
 
-        Assert.Equal(7L, database.Scalar("PRAGMA user_version;"));
+        Assert.Equal(8L, database.Scalar("PRAGMA user_version;"));
         Assert.Equal("Brother", Assert.Single(store.LoadDebts()).Counterparty);
         Assert.Empty(store.LoadLoans());
     }
@@ -149,7 +149,7 @@ public sealed class MigrationTests : IDisposable
         using var database = BudgetDatabase.OpenFile(DbPath);
         var store = NewStore(database);
 
-        Assert.Equal(7L, database.Scalar("PRAGMA user_version;"));
+        Assert.Equal(8L, database.Scalar("PRAGMA user_version;"));
         Assert.Equal("Home loan", Assert.Single(store.LoadLoans()).Name);
         Assert.Empty(store.LoadAssetStates());
     }
@@ -178,7 +178,7 @@ public sealed class MigrationTests : IDisposable
         using var database = BudgetDatabase.OpenFile(DbPath);
         var store = NewStore(database);
 
-        Assert.Equal(7L, database.Scalar("PRAGMA user_version;"));
+        Assert.Equal(8L, database.Scalar("PRAGMA user_version;"));
         var state = Assert.Single(store.LoadAssetStates());
         Assert.Equal(gold, state.Asset.Id.Value);
         Assert.Null(state.Asset.CloseDate);
@@ -213,12 +213,45 @@ public sealed class MigrationTests : IDisposable
         using var database = BudgetDatabase.OpenFile(DbPath);
         var store = NewStore(database);
 
-        Assert.Equal(7L, database.Scalar("PRAGMA user_version;"));
+        Assert.Equal(8L, database.Scalar("PRAGMA user_version;"));
         var asset = Assert.Single(store.LoadAssetStates()).Asset;
         Assert.Equal(HomeCoffer.Domain.Assets.MetalSpec.GoldGram, asset.Metal);
         var rates = Assert.Single(store.LoadSnapshots()).Rates;
         Assert.Equal(80m, rates.RateOf(HomeCoffer.Domain.Snapshots.ValuationUnit.GoldGram));
         Assert.Empty(rates.ByHand);
+    }
+
+    [Fact]
+    public void Version_7_accounts_are_shared_and_liquid_except_home_car_and_other()
+    {
+        var cash = Guid.NewGuid();
+        var home = Guid.NewGuid();
+        Directory.CreateDirectory(_folder);
+        using (var raw = new SqliteConnection($"Data Source={DbPath};Pooling=False"))
+        {
+            raw.Open();
+            Exec(raw, "PRAGMA foreign_keys = ON;");
+            for (var i = 0; i < 7; i++)
+            {
+                Exec(raw, Migrations.Scripts[i]);
+            }
+
+            Exec(raw, "PRAGMA user_version = 7;");
+            Exec(raw, $"""
+                INSERT INTO asset_accounts (id, name, kind, held_currency, cost_currency, start_quantity, start_value, start_date, sort_order)
+                VALUES ('{cash}', 'Wallet', 'Cash', 'TRY', 'TRY', NULL, NULL, NULL, 1),
+                       ('{home}', 'Home', 'Home', NULL, 'TRY', '1', '5000000', '2025-06-01', 2);
+                """);
+        }
+
+        using var database = BudgetDatabase.OpenFile(DbPath);
+        var store = NewStore(database);
+
+        Assert.Equal(8L, database.Scalar("PRAGMA user_version;"));
+        var assets = store.LoadAssetStates().Select(s => s.Asset).ToArray();
+        Assert.All(assets, a => Assert.Null(a.Owner));
+        Assert.Equal([true, false], assets.Select(a => a.IsLiquid));
+        Assert.Empty(store.LoadFamilyMembers());
     }
 
     private static void Exec(SqliteConnection connection, string sql)

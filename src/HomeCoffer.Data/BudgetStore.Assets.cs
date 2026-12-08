@@ -1,5 +1,6 @@
 using System.Text.Json;
 using HomeCoffer.Domain.Assets;
+using HomeCoffer.Domain.Family;
 using HomeCoffer.Domain.Monetary;
 using HomeCoffer.Domain.Snapshots;
 using Microsoft.Data.Sqlite;
@@ -8,7 +9,7 @@ namespace HomeCoffer.Data;
 
 public sealed partial class BudgetStore
 {
-    private const string AssetColumns = "id, name, kind, held_currency, cost_currency, start_quantity, start_value, start_date, close_date, metal, metal_form, fineness, weight_unit";
+    private const string AssetColumns = "id, name, kind, held_currency, cost_currency, start_quantity, start_value, start_date, close_date, metal, metal_form, fineness, weight_unit, owner_id, liquid";
 
     private const string AssetTradeQuery =
         "SELECT t.id, t.account_id, t.kind, t.date, t.quantity, t.amount, a.cost_currency FROM asset_trades t JOIN asset_accounts a ON a.id = t.account_id";
@@ -49,13 +50,14 @@ public sealed partial class BudgetStore
     public void AddAsset(Asset asset)
     {
         ArgumentNullException.ThrowIfNull(asset);
+        CheckOwner(asset);
         CheckHistory(AssetState.Of(asset, [], []));
         Write("AssetAdded", AssetPayload(asset), transaction =>
         {
             using var command = _database.Command(
                 $"""
                 INSERT INTO asset_accounts ({AssetColumns}, sort_order)
-                VALUES ($id, $name, $kind, $held, $cost, $quantity, $value, $date, $close, $metal, $form, $fineness, $weight, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM asset_accounts));
+                VALUES ($id, $name, $kind, $held, $cost, $quantity, $value, $date, $close, $metal, $form, $fineness, $weight, $owner, $liquid, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM asset_accounts));
                 """, transaction);
             BindAsset(command, asset);
             command.ExecuteNonQuery();
@@ -89,6 +91,7 @@ public sealed partial class BudgetStore
             throw new AssetRefusedException(AssetProblem.Counted, $"A snapshot counts '{old.Name}'; its kind, metal and currency cannot change.");
         }
 
+        CheckOwner(asset);
         CheckHistory(AssetState.Of(asset, state.Trades, state.Values));
         CheckCounted(AssetState.Of(asset, state.Trades, state.Values));
         Write("AssetChanged", AssetPayload(asset), transaction =>
@@ -98,7 +101,7 @@ public sealed partial class BudgetStore
                 UPDATE asset_accounts
                 SET name = $name, kind = $kind, held_currency = $held, cost_currency = $cost, start_quantity = $quantity,
                     start_value = $value, start_date = $date, close_date = $close, metal = $metal, metal_form = $form,
-                    fineness = $fineness, weight_unit = $weight
+                    fineness = $fineness, weight_unit = $weight, owner_id = $owner, liquid = $liquid
                 WHERE id = $id;
                 """, transaction);
             BindAsset(command, asset);
@@ -363,6 +366,8 @@ public sealed partial class BudgetStore
         w.WriteString("heldCurrency", asset.HeldCurrency?.Code);
         w.WriteString("costCurrency", asset.CostCurrency.Code);
         w.WriteString("closeDate", asset.CloseDate is { } close ? Codec.Date(close) : null);
+        w.WriteString("ownerId", asset.Owner is { } owner ? Codec.Id(owner.Value) : null);
+        w.WriteBoolean("liquid", asset.IsLiquid);
         if (asset.Metal is { } metal)
         {
             w.WriteStartObject("metal");
@@ -398,6 +403,8 @@ public sealed partial class BudgetStore
         Add(command, "$form", asset.Metal?.Form.ToString());
         Add(command, "$fineness", asset.Metal is { } metal ? Codec.Amount(metal.Fineness) : null);
         Add(command, "$weight", asset.Metal?.Weight?.ToString());
+        Add(command, "$owner", asset.Owner is { } owner ? Codec.Id(owner.Value) : null);
+        Add(command, "$liquid", asset.IsLiquid ? 1 : 0);
     }
 
     private static List<Asset> ReadAssets(SqliteCommand command)
@@ -422,6 +429,11 @@ public sealed partial class BudgetStore
                 };
             }
 
+            asset = asset with
+            {
+                Owner = Text(reader, 13) is { } owner ? new FamilyMemberId(Guid.Parse(owner)) : null,
+                IsLiquid = reader.GetInt64(14) != 0,
+            };
             assets.Add(Text(reader, 8) is { } close ? asset with { CloseDate = Codec.ParseDate(close) } : asset);
         }
 

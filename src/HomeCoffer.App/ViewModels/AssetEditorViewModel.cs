@@ -7,6 +7,7 @@ using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
 using HomeCoffer.Data;
 using HomeCoffer.Domain.Assets;
+using HomeCoffer.Domain.Family;
 using HomeCoffer.Domain.Monetary;
 
 namespace HomeCoffer.App.ViewModels;
@@ -15,6 +16,12 @@ namespace HomeCoffer.App.ViewModels;
 public sealed record AssetHistoryRowViewModel(string Text, IRelayCommand? EditCommand, string EditLabel, IRelayCommand DeleteCommand, string DeleteLabel)
 {
     public bool CanEdit => EditCommand is not null;
+}
+
+/// <summary>An owner choice in the asset dialog: a family member, or shared (null).</summary>
+public sealed record OwnerOption(FamilyMemberId? Member, string Label)
+{
+    public override string ToString() => Label;
 }
 
 /// <summary>Messages shared by the asset dialogs.</summary>
@@ -92,6 +99,9 @@ public sealed partial class AssetEditorViewModel : ObservableObject
             .Select(k => new AssetKindOption(k, AssetText.Kind(k))).ToArray();
         NameText = draft.Name;
         SelectedKind = KindOptions.Single(o => o.Kind == draft.Kind);
+        OwnerOptions = [new OwnerOption(null, Strings.Owner_Shared), .. store.LoadFamilyMembers().Select(m => new OwnerOption(m.Id, m.Name))];
+        SelectedOwner = OwnerOptions.FirstOrDefault(o => o.Member == draft.Owner) ?? OwnerOptions[0];
+        IsLiquid = draft.IsLiquid ?? draft.Kind.IsLiquidByDefault();
         HeldCurrencyText = draft.HeldCurrency is { } held ? Display(held) : "";
         CostCurrencyText = Display(draft.CostCurrency);
         StartQuantityText = Text(draft.StartQuantity);
@@ -126,6 +136,19 @@ public sealed partial class AssetEditorViewModel : ObservableObject
     public IReadOnlyList<string> CurrencyChoices { get; }
 
     public IReadOnlyList<AssetKindOption> KindOptions { get; }
+
+    /// <summary>Shared, then the family members.</summary>
+    public IReadOnlyList<OwnerOption> OwnerOptions { get; }
+
+    /// <summary>The owner choice is shown once the household has family members.</summary>
+    public bool HasOwners => OwnerOptions.Count > 1;
+
+    [ObservableProperty]
+    public partial OwnerOption SelectedOwner { get; set; } = null!; // set in the constructor
+
+    /// <summary>Starts at the kind's default and follows it when the kind changes.</summary>
+    [ObservableProperty]
+    public partial bool IsLiquid { get; set; }
 
     /// <summary>The kind holds one currency (currency, cash and bank accounts).</summary>
     public bool HasHeldCurrency => SelectedKind.Kind.HoldsCurrency();
@@ -261,6 +284,11 @@ public sealed partial class AssetEditorViewModel : ObservableObject
         base.OnPropertyChanged(e);
         if (e.PropertyName == nameof(SelectedKind))
         {
+            if (_ready)
+            {
+                IsLiquid = SelectedKind.Kind.IsLiquidByDefault();
+            }
+
             OnPropertyChanged(nameof(HasHeldCurrency));
             OnPropertyChanged(nameof(IsBalanceKind));
             OnPropertyChanged(nameof(IsTradedKind));
@@ -287,7 +315,7 @@ public sealed partial class AssetEditorViewModel : ObservableObject
 
         if (e.PropertyName is nameof(NameText) or nameof(SelectedKind) or nameof(HeldCurrencyText) or nameof(CostCurrencyText)
             or nameof(StartQuantityText) or nameof(StartValueText) or nameof(StartDate) or nameof(SelectedMetal) or nameof(SelectedForm)
-            or nameof(SelectedWeight) or nameof(FinenessText))
+            or nameof(SelectedWeight) or nameof(FinenessText) or nameof(SelectedOwner) or nameof(IsLiquid))
         {
             Update();
         }
@@ -467,6 +495,8 @@ public sealed partial class AssetEditorViewModel : ObservableObject
             StartValue = balance ? null : value,
             StartDate = !balance && StartDate is { } date ? DateOnly.FromDateTime(date) : null,
             Metal = IsMetal ? ParseMetal() : null,
+            Owner = SelectedOwner?.Member,
+            IsLiquid = IsLiquid,
         };
         var errors = draft.Validate(_screen.Today);
 

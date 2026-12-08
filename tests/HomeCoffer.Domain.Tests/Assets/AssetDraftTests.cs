@@ -128,4 +128,19 @@ public sealed class AssetDraftTests
         Assert.Equal("Too much.", refusal.Message);
         Assert.IsAssignableFrom<InvalidOperationException>(refusal);
     }
+
+    [Fact]
+    public void Liquid_defaults_by_kind_and_the_draft_keeps_owner_and_choice()
+    {
+        var owner = new HomeCoffer.Domain.Family.FamilyMemberId(Guid.NewGuid());
+        var home = AssetDraft.New(Try) with { Name = "Home", Kind = AssetKind.Home };
+        var fund = AssetDraft.New(Try) with { Name = "Pension", Kind = AssetKind.Investment };
+
+        Assert.False(home.ToAsset(AssetId.New()).IsLiquid);
+        Assert.True(fund.ToAsset(AssetId.New()).IsLiquid);
+        var locked = (fund with { IsLiquid = false, Owner = owner }).ToAsset(AssetId.New());
+        Assert.False(locked.IsLiquid);
+        Assert.Equal(owner, locked.Owner);
+        Assert.Equal(locked, AssetDraft.FromAsset(locked).ToAsset(locked.Id));
+    }
 }

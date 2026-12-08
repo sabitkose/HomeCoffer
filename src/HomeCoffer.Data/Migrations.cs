@@ -262,5 +262,15 @@ internal static class Migrations
 
         ALTER TABLE snapshot_rates ADD COLUMN by_hand INTEGER NOT NULL DEFAULT 0;
         """,
+        """
+        CREATE TABLE family_members (
+            id TEXT PRIMARY KEY NOT NULL,
+            name TEXT NOT NULL,
+            sort_order INTEGER NOT NULL);
+
+        ALTER TABLE asset_accounts ADD COLUMN owner_id TEXT NULL REFERENCES family_members (id);
+        ALTER TABLE asset_accounts ADD COLUMN liquid INTEGER NOT NULL DEFAULT 1;
+        UPDATE asset_accounts SET liquid = 0 WHERE kind IN ('Home', 'Car', 'Other');
+        """,
     ];
 }

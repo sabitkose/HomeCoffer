@@ -1,3 +1,4 @@
+using HomeCoffer.Domain.Family;
 using HomeCoffer.Domain.Monetary;
 
 namespace HomeCoffer.Domain.Assets;
@@ -32,6 +33,12 @@ public sealed record AssetDraft
     /// <summary>Used for metal accounts; 24 karat gold in grams when not set.</summary>
     public MetalSpec? Metal { get; init; }
 
+    /// <summary>Null: shared by the household.</summary>
+    public FamilyMemberId? Owner { get; init; }
+
+    /// <summary>Null: the kind's default (<see cref="AssetKinds.IsLiquidByDefault"/>).</summary>
+    public bool? IsLiquid { get; init; }
+
     /// <summary>Only used when the kind counts a quantity.</summary>
     public decimal? StartQuantity { get; init; }
 
@@ -51,6 +58,8 @@ public sealed record AssetDraft
             HeldCurrency = asset.HeldCurrency,
             CostCurrency = asset.CostCurrency,
             Metal = asset.Metal,
+            Owner = asset.Owner,
+            IsLiquid = asset.IsLiquid,
             StartQuantity = asset.Kind.HasQuantity() ? asset.Start?.Quantity : null,
             StartValue = asset.Start?.Value,
             StartDate = asset.Start?.Date,
@@ -124,15 +133,18 @@ public sealed record AssetDraft
             throw new InvalidOperationException("The asset draft has errors.");
         }
 
+        var liquid = IsLiquid ?? Kind.IsLiquidByDefault();
         if (Kind.IsBalance())
         {
-            return new Asset(id, Name.Trim(), Kind, HeldCurrency, HeldCurrency!.Value);
+            return new Asset(id, Name.Trim(), Kind, HeldCurrency, HeldCurrency!.Value) { Owner = Owner, IsLiquid = liquid };
         }
 
         var start = HasStart ? new StartPosition(Kind.HasQuantity() ? StartQuantity!.Value : 1m, StartValue!.Value, StartDate!.Value) : null;
         return new Asset(id, Name.Trim(), Kind, Kind == AssetKind.Currency ? HeldCurrency : null, CostCurrency, start)
         {
             Metal = Kind == AssetKind.Metal ? Metal : null,
+            Owner = Owner,
+            IsLiquid = liquid,
         };
     }
 }

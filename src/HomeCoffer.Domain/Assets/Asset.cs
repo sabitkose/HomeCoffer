@@ -1,3 +1,4 @@
+using HomeCoffer.Domain.Family;
 using HomeCoffer.Domain.Monetary;
 
 namespace HomeCoffer.Domain.Assets;
@@ -42,6 +43,9 @@ public static class AssetKinds
 
     /// <summary>The account names the currency it holds: a currency account, cash and bank accounts.</summary>
     public static bool HoldsCurrency(this AssetKind kind) => kind == AssetKind.Currency || kind.IsBalance();
+
+    /// <summary>Whether a new account of this kind is liquid (quickly turned into cash): all but home, car and other.</summary>
+    public static bool IsLiquidByDefault(this AssetKind kind) => kind is not (AssetKind.Home or AssetKind.Car or AssetKind.Other);
 
     /// <summary>The order of the account groups: cash and bank, metals, currencies, investments, home and car, other.</summary>
     public static int GroupRank(this AssetKind kind) => kind switch
@@ -105,6 +109,7 @@ public sealed record Asset
         this.CostCurrency = CostCurrency;
         this.Start = Start;
         Metal = null;
+        IsLiquid = Kind.IsLiquidByDefault();
     }
 
     public AssetId Id { get; }
@@ -127,6 +132,12 @@ public sealed record Asset
             ? throw new ArgumentException("Only a metal account has a metal.", nameof(Metal))
             : value ?? (Kind == AssetKind.Metal ? MetalSpec.GoldGram : null);
     }
+
+    /// <summary>The family member who owns the account; null when it is shared by the household.</summary>
+    public FamilyMemberId? Owner { get; init; }
+
+    /// <summary>Quickly turned into cash; defaults by kind (<see cref="AssetKinds.IsLiquidByDefault"/>).</summary>
+    public bool IsLiquid { get; init; }
 
     /// <summary>The day a cash or bank account was closed; other kinds close by selling everything.</summary>
     public DateOnly? CloseDate

@@ -52,6 +52,19 @@ public static class SnapshotTable
         return [.. accounts, .. receivables, .. debts, .. units];
     }
 
+    /// <summary>
+    /// The snapshot narrowed to the accounts <paramref name="keep"/> picks, without receivables and debts (they have no owner);
+    /// null when it counts none of them.
+    /// </summary>
+    public static Snapshot? AccountsOnly(Snapshot snapshot, IReadOnlyDictionary<AssetId, Asset> assets, Func<Asset, bool> keep)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        ArgumentNullException.ThrowIfNull(assets);
+        ArgumentNullException.ThrowIfNull(keep);
+        var accounts = snapshot.Accounts.Where(l => keep(assets[l.Account])).ToArray();
+        return accounts.Length == 0 ? null : snapshot with { Accounts = accounts, Lines = [] };
+    }
+
     public static SnapshotAccountLine? AccountLine(Snapshot snapshot, SnapshotColumn column)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
