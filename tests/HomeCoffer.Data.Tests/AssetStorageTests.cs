@@ -98,4 +98,24 @@ public sealed class AssetStorageTests : IDisposable
         Assert.Equal("AssetDeleted", Log(_database)[^1].Kind);
         Assert.True(_store.IsEmpty);
     }
+
+    [Fact]
+    public void A_metal_spec_round_trips_and_locks_once_counted_or_traded()
+    {
+        var silver = Gold("Silver") with { Metal = new MetalSpec(Metal.Silver, MetalForm.Custom, WeightUnit.TroyOunce, 0.925m) };
+        var quarters = Gold("Quarters") with { Metal = new MetalSpec(Metal.Gold, MetalForm.Quarter, null) };
+
+        _store.AddAsset(silver);
+        _store.AddAsset(quarters);
+
+        Assert.Equal([silver, quarters], _store.LoadAssetStates().Select(s => s.Asset));
+        Assert.Contains("\"form\":\"Custom\"", Log(_database)[0].Payload, StringComparison.Ordinal);
+
+        _store.AddTrade(new AssetTrade(Guid.NewGuid(), quarters.Id, TradeKind.Buy, D(2025, 7, 1), 2, TL(10000)));
+        var refusal = Assert.Throws<AssetRefusedException>(() =>
+            _store.UpdateAsset(quarters with { Metal = new MetalSpec(Metal.Gold, MetalForm.Half, null) }));
+        Assert.Equal(AssetProblem.Locked, refusal.Problem);
+        _store.UpdateAsset(silver with { Metal = MetalSpec.GoldGram });
+        Assert.Equal(MetalSpec.GoldGram, _store.LoadAssetState(silver.Id).Asset.Metal);
+    }
 }

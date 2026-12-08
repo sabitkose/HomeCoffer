@@ -23,7 +23,8 @@ public sealed partial class BudgetStore
         }
 
         var rates = new Dictionary<Guid, Dictionary<ValuationUnit, decimal>>();
-        ReadRows("SELECT snapshot_id, unit, usd_per_unit FROM snapshot_rates;", r =>
+        var byHand = new Dictionary<Guid, List<ValuationUnit>>();
+        ReadRows("SELECT snapshot_id, unit, usd_per_unit, by_hand FROM snapshot_rates;", r =>
         {
             var id = Guid.Parse(r.GetString(0));
             if (!rates.TryGetValue(id, out var table))
@@ -32,7 +33,12 @@ public sealed partial class BudgetStore
                 rates[id] = table;
             }
 
-            table[ValuationUnit.Parse(r.GetString(1))] = Codec.ParseAmount(r.GetString(2));
+            var unit = ValuationUnit.Parse(r.GetString(1));
+            table[unit] = Codec.ParseAmount(r.GetString(2));
+            if (r.GetInt64(3) == 1)
+            {
+                RowsOf(byHand, id).Add(unit);
+            }
         });
 
         var accounts = new Dictionary<Guid, List<SnapshotAccountLine>>();
@@ -47,7 +53,8 @@ public sealed partial class BudgetStore
                 new Money(Codec.ParseAmount(r.GetString(7)), Currency.Parse(r.GetString(6))), r.GetInt64(8) == 1)));
 
         return heads.Select(h => new Snapshot(h.Id, h.Date,
-                new RateTable(rates.TryGetValue(h.Id.Value, out var table) ? table : new Dictionary<ValuationUnit, decimal>()),
+                new RateTable(rates.TryGetValue(h.Id.Value, out var table) ? table : new Dictionary<ValuationUnit, decimal>(),
+                    byHand.TryGetValue(h.Id.Value, out var typed) ? typed : null),
                 accounts.TryGetValue(h.Id.Value, out var figures) ? figures : [],
                 lines.TryGetValue(h.Id.Value, out var debts) ? debts : []))
             .ToArray();
@@ -172,10 +179,11 @@ public sealed partial class BudgetStore
         foreach (var (unit, rate) in snapshot.Rates.UsdPerUnit)
         {
             using var command = _database.Command(
-                "INSERT INTO snapshot_rates (snapshot_id, unit, usd_per_unit) VALUES ($snapshot, $unit, $rate);", transaction);
+                "INSERT INTO snapshot_rates (snapshot_id, unit, usd_per_unit, by_hand) VALUES ($snapshot, $unit, $rate, $byHand);", transaction);
             Add(command, "$snapshot", id);
             Add(command, "$unit", unit.Code);
             Add(command, "$rate", Codec.Amount(rate));
+            Add(command, "$byHand", snapshot.Rates.IsByHand(unit) ? 1 : 0);
             command.ExecuteNonQuery();
         }
 
@@ -226,6 +234,13 @@ public sealed partial class BudgetStore
         }
 
         w.WriteEndObject();
+        w.WriteStartArray("ratesByHand");
+        foreach (var unit in snapshot.Rates.ByHand.OrderBy(u => u.Code, StringComparer.Ordinal))
+        {
+            w.WriteStringValue(unit.Code);
+        }
+
+        w.WriteEndArray();
         w.WriteStartArray("accounts");
         foreach (var line in snapshot.Accounts)
         {

@@ -172,4 +172,21 @@ public sealed class SnapshotStorageTests : IDisposable
 
         Assert.False(store.IsEmpty);
     }
+
+    [Fact]
+    public void Rates_typed_by_hand_round_trip()
+    {
+        var snapshot = Snapshot(D(2026, 6, 1)) with
+        {
+            Rates = RateTable.FromShown(Lira, new Dictionary<ValuationUnit, decimal>
+            {
+                [ValuationUnit.Usd] = 40m, [ValuationUnit.GoldGram] = 3100m,
+            }, [ValuationUnit.GoldGram]),
+        };
+
+        _store.AddSnapshot(snapshot);
+
+        Assert.True(Assert.Single(_store.LoadSnapshots()).Rates.IsByHand(ValuationUnit.GoldGram));
+        Assert.Contains("\"ratesByHand\":[\"XAU-g\"]", Log(_database)[^1].Payload, StringComparison.Ordinal);
+    }
 }

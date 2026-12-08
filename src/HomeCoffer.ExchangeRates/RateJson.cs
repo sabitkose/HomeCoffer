@@ -11,10 +11,9 @@ internal static class RateJson
     /// <summary>Grams in a troy ounce, the unit gold is quoted in.</summary>
     internal const decimal GramsPerTroyOunce = 31.1034768m;
 
-    private const string GoldOunce = "XAU";
-
     /// <summary>
-    /// The quotes in <paramref name="perUsd"/> (code → units per one USD). Gold is quoted per gram; codes that are not
+    /// The quotes in <paramref name="perUsd"/> (code → units per one USD). Metals (XAU, XAG, XPT, XPD, quoted per troy
+    /// ounce) become grams of the metal; codes that are not
     /// three letters, and non-positive or unreadable values, are skipped.
     /// </summary>
     internal static Dictionary<ValuationUnit, RateQuote> Quotes(JsonElement perUsd, DateOnly date)
@@ -33,9 +32,9 @@ internal static class RateJson
             }
 
             var code = property.Name.ToUpperInvariant();
-            if (code == GoldOunce)
+            if (ValuationUnit.MetalGrams.FirstOrDefault(u => u.Code == code + "-g") is { Code: not null } metal)
             {
-                quotes[ValuationUnit.GoldGram] = new RateQuote(UsdPer(perOne * GramsPerTroyOunce), date);
+                quotes[metal] = new RateQuote(UsdPer(perOne * GramsPerTroyOunce), date);
             }
             else if (code.Length == 3 && code.All(char.IsAsciiLetterUpper) && code != "USD")
             {

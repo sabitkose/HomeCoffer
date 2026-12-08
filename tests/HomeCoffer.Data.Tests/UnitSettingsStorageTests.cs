@@ -81,4 +81,17 @@ public sealed class UnitSettingsStorageTests : IDisposable
         Assert.Throws<ArgumentException>(() => _store.SaveCountry("1A"));
         Assert.Empty(Log(_database));
     }
+
+    [Fact]
+    public void The_metal_weight_unit_is_saved_only_when_given()
+    {
+        ValuationUnit[] units = [ValuationUnit.Of(Try), ValuationUnit.GoldGram];
+
+        _store.SaveUnitSettings(Try, units);
+        Assert.Null(_store.MetalWeightUnit);
+
+        _store.SaveUnitSettings(Try, units, HomeCoffer.Domain.Assets.WeightUnit.Tola);
+        Assert.Equal(HomeCoffer.Domain.Assets.WeightUnit.Tola, _store.MetalWeightUnit);
+        Assert.Contains("\"metalWeightUnit\":\"Tola\"", Log(_database)[^1].Payload, StringComparison.Ordinal);
+    }
 }
