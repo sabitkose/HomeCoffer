@@ -462,4 +462,44 @@
   <data name="Dashboard_ChangePercent" xml:space="preserve"><value>{0} (%{1})</value></data>
   <data name="Dashboard_NoSnapshots" xml:space="preserve"><value>Henüz varlık sayımı yok. Sahip olduklarınızı ve borçlarınızı saydığınızda kartlar brüt ve net varlığınızı gösterir.</value></data>
   <data name="Dashboard_FirstSnapshot" xml:space="preserve"><value>İlk varlık sayımını yap</value></data>
+  <data name="Setup_Title" xml:space="preserve"><value>HomeCoffer kurulumu</value></data>
+  <data name="Setup_Welcome" xml:space="preserve"><value>Hoş geldiniz! Birkaç soruyla uygulamayı ailenize göre kuralım. Her adımı atlayabilir, her şeyi sonra değiştirebilirsiniz.</value></data>
+  <data name="Setup_StepOf" xml:space="preserve"><value>Adım {0} / {1}</value></data>
+  <data name="Setup_BasicsTitle" xml:space="preserve"><value>Dil, ülke ve para birimi</value></data>
+  <data name="Setup_PeriodTitle" xml:space="preserve"><value>Bütçe dönemleri</value></data>
+  <data name="Setup_ItemsTitle" xml:space="preserve"><value>Hazır kalemler</value></data>
+  <data name="Setup_AssetsTitle" xml:space="preserve"><value>Varlıklarım</value></data>
+  <data name="Setup_DebtsTitle" xml:space="preserve"><value>Borçlarım</value></data>
+  <data name="Setup_Language" xml:space="preserve"><value>Dil (yalnızca bu cihaz)</value></data>
+  <data name="Setup_Country" xml:space="preserve"><value>Ülke</value></data>
+  <data name="Setup_MainCurrency" xml:space="preserve"><value>Ana para birimi</value></data>
+  <data name="Setup_GenericListHint" xml:space="preserve"><value>Bu ülke için henüz hazır liste yok; genel bir liste göreceksiniz.</value></data>
+  <data name="Setup_MonthStartDay" xml:space="preserve"><value>Bütçe ayı şu gün başlar</value></data>
+  <data name="Setup_MonthStartHint" xml:space="preserve"><value>Örneğin maaş günden güne bütçe yapıyorsanız 15.</value></data>
+  <data name="Setup_YearStartMonth" xml:space="preserve"><value>Bütçe yılı şu ayda başlar</value></data>
+  <data name="Setup_ItemsHint" xml:space="preserve"><value>İstemediklerinizin işaretini kaldırın. Tutar isteğe bağlıdır; tutarsız kalemler planlı tutar olmadan eklenir.</value></data>
+  <data name="Setup_Name" xml:space="preserve"><value>Ad</value></data>
+  <data name="Setup_Amount" xml:space="preserve"><value>Tutar</value></data>
+  <data name="Setup_FirstMonth" xml:space="preserve"><value>İlk ay</value></data>
+  <data name="Setup_Income" xml:space="preserve"><value>Gelir</value></data>
+  <data name="Setup_Expense" xml:space="preserve"><value>Gider</value></data>
+  <data name="Setup_AssetsHint" xml:space="preserve"><value>Sahip olduklarınızı işaretleyip bugünkü bakiye, miktar ya da değeri girin. Bunlar ilk varlık sayımınızı oluşturur; bugünkü değer maliyet kabul edilir.</value></data>
+  <data name="Setup_AddRow" xml:space="preserve"><value>Ekle</value></data>
+  <data name="Setup_AddKind" xml:space="preserve"><value>Tür</value></data>
+  <data name="Setup_AddCurrency" xml:space="preserve"><value>Para birimi</value></data>
+  <data name="Setup_Remove" xml:space="preserve"><value>Kaldır</value></data>
+  <data name="Setup_Units" xml:space="preserve"><value>Net değeri şu birimlerde göster</value></data>
+  <data name="Setup_Rates" xml:space="preserve"><value>Bugünkü kurlar</value></data>
+  <data name="Setup_FetchingRates" xml:space="preserve"><value>Bugünkü kurlar getiriliyor…</value></data>
+  <data name="Setup_DebtsHint" xml:space="preserve"><value>Kartlarınızı, kredilerinizi ve kişisel borçlarınızı burada ya da sonra Borçlar ekranında ekleyin.</value></data>
+  <data name="Setup_Back" xml:space="preserve"><value>Geri</value></data>
+  <data name="Setup_Next" xml:space="preserve"><value>İleri</value></data>
+  <data name="Setup_Skip" xml:space="preserve"><value>Atla</value></data>
+  <data name="Setup_Finish" xml:space="preserve"><value>Bitir</value></data>
+  <data name="Setup_NameRequired" xml:space="preserve"><value>Bir ad girin.</value></data>
+  <data name="Setup_AmountRequired" xml:space="preserve"><value>Bir tutar girin.</value></data>
+  <data name="Setup_NotNegative" xml:space="preserve"><value>Sıfır ya da daha büyük bir değer girin.</value></data>
+  <data name="Setup_NotMainCurrency" xml:space="preserve"><value>Ana para biriminden farklı bir para birimi seçin.</value></data>
+  <data name="Setup_FixRows" xml:space="preserve"><value>Bazı satırların düzeltilmesi gerekiyor.</value></data>
+  <data name="Setup_FixRates" xml:space="preserve"><value>Eksik kurları girin.</value></data>
 </root>

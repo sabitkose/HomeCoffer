@@ -1,0 +1,244 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="using:HomeCoffer.App.Resources"
+             xmlns:vm="using:HomeCoffer.App.ViewModels"
+             xmlns:views="using:HomeCoffer.App.Views"
+             x:Class="HomeCoffer.App.Views.SetupWizardView"
+             x:DataType="vm:SetupWizardViewModel"
+             FontSize="14" Foreground="#1F2937">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.fieldLabel">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="#374151" />
+    </Style>
+    <Style Selector="TextBlock.fieldError">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="#B91C1C" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.caption">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="#4B5563" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Border.panel">
+      <Setter Property="Background" Value="White" />
+      <Setter Property="BorderBrush" Value="#E5E7EB" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="20" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.Resources>
+    <DataTemplate x:Key="RatesTemplate" x:DataType="vm:SetupWizardViewModel">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Setup_Rates}" />
+        <TextBlock Classes="caption" Text="{x:Static res:Strings.Setup_FetchingRates}" IsVisible="{Binding IsFetchingRates}" />
+        <ItemsControl ItemsSource="{Binding Rates}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:SnapshotRateFieldViewModel">
+              <StackPanel Margin="0,2">
+                <Grid ColumnDefinitions="200,160,Auto" ColumnSpacing="8">
+                  <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                  <TextBox Grid.Column="1" Text="{Binding Text}" HorizontalContentAlignment="Right" AutomationProperties.Name="{Binding Label}" />
+                  <TextBlock Grid.Column="2" Text="{Binding MainText}" VerticalAlignment="Center" />
+                </Grid>
+                <TextBlock Classes="caption" Text="{Binding Note}" IsVisible="{Binding Note, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <TextBlock Classes="fieldError" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <DockPanel Margin="24,16">
+    <!-- Header -->
+    <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,12">
+      <TextBlock Text="{x:Static res:Strings.Setup_Title}" FontSize="22" FontWeight="Bold" Foreground="#111827" />
+      <TextBlock Text="{Binding StepText}" Classes="caption" />
+      <TextBlock Text="{Binding StepTitle}" FontSize="17" FontWeight="SemiBold" />
+    </StackPanel>
+
+    <!-- Footer -->
+    <Border DockPanel.Dock="Bottom" Margin="0,12,0,0">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Classes="fieldError" Text="{Binding Error}" VerticalAlignment="Center"
+                   IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" IsEnabled="{Binding !IsDialogOpen}">
+          <Button Content="{x:Static res:Strings.Setup_Back}" Command="{Binding BackCommand}" IsVisible="{Binding CanGoBack}" />
+          <Button Content="{x:Static res:Strings.Setup_Skip}" Command="{Binding SkipCommand}" IsVisible="{Binding CanSkip}" />
+          <Button Content="{x:Static res:Strings.Setup_Next}" Command="{Binding NextCommand}" IsVisible="{Binding !IsLast}"
+                  Background="#1E3A5F" Foreground="White" IsDefault="True" />
+          <Button Content="{x:Static res:Strings.Setup_Finish}" Command="{Binding FinishCommand}" IsVisible="{Binding IsLast}"
+                  Background="#1E3A5F" Foreground="White" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Panel>
+      <!-- Step 1 -->
+      <ScrollViewer IsVisible="{Binding IsBasics}">
+        <Border Classes="panel" MaxWidth="640" HorizontalAlignment="Left">
+          <StackPanel Spacing="16">
+            <TextBlock Text="{x:Static res:Strings.Setup_Welcome}" TextWrapping="Wrap" />
+            <StackPanel Spacing="4">
+              <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Setup_Language}" />
+              <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" MinWidth="240"
+                        AutomationProperties.Name="{x:Static res:Strings.Setup_Language}" />
+            </StackPanel>
+            <StackPanel Spacing="4">
+              <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Setup_Country}" />
+              <ComboBox ItemsSource="{Binding Countries}" SelectedItem="{Binding Country}" MinWidth="360" MaxDropDownHeight="400"
+                        AutomationProperties.Name="{x:Static res:Strings.Setup_Country}" />
+              <TextBlock Classes="fieldError" Text="{Binding CountryError}" IsVisible="{Binding CountryError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <TextBlock Classes="caption" Text="{x:Static res:Strings.Setup_GenericListHint}" IsVisible="{Binding !HasCountryTemplates}" />
+            </StackPanel>
+            <StackPanel Spacing="4">
+              <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Setup_MainCurrency}" />
+              <AutoCompleteBox Text="{Binding CurrencyText}" ItemsSource="{Binding CurrencyChoices}" FilterMode="Contains" MinWidth="360"
+                               HorizontalAlignment="Left" AutomationProperties.Name="{x:Static res:Strings.Setup_MainCurrency}" />
+              <TextBlock Classes="fieldError" Text="{Binding CurrencyError}" IsVisible="{Binding CurrencyError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </ScrollViewer>
+
+      <!-- Step 2 -->
+      <ScrollViewer IsVisible="{Binding IsPeriod}">
+        <Border Classes="panel" MaxWidth="640" HorizontalAlignment="Left">
+          <StackPanel Spacing="16">
+            <StackPanel Spacing="4">
+              <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Setup_MonthStartDay}" />
+              <ComboBox ItemsSource="{Binding MonthStartDays}" SelectedItem="{Binding MonthStartDay}" MinWidth="120" MaxDropDownHeight="400"
+                        AutomationProperties.Name="{x:Static res:Strings.Setup_MonthStartDay}" />
+              <TextBlock Classes="caption" Text="{x:Static res:Strings.Setup_MonthStartHint}" />
+            </StackPanel>
+            <StackPanel Spacing="4">
+              <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Setup_YearStartMonth}" />
+              <ComboBox ItemsSource="{Binding Months}" SelectedItem="{Binding YearStartMonth}" MinWidth="200" MaxDropDownHeight="400"
+                        AutomationProperties.Name="{x:Static res:Strings.Setup_YearStartMonth}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </ScrollViewer>
+
+      <!-- Step 3 -->
+      <DockPanel IsVisible="{Binding IsItems}">
+        <TextBlock DockPanel.Dock="Top" Classes="caption" Text="{x:Static res:Strings.Setup_ItemsHint}" Margin="0,0,0,8" />
+        <Border Classes="panel" Padding="12">
+          <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding Items}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SetupItemRowViewModel">
+                  <StackPanel Margin="0,4">
+                    <Grid ColumnDefinitions="Auto,280,*,140,180" ColumnSpacing="12">
+                      <CheckBox IsChecked="{Binding IsChecked}" AutomationProperties.Name="{Binding Name}" VerticalAlignment="Center" />
+                      <TextBox Grid.Column="1" Text="{Binding Name}" IsEnabled="{Binding IsChecked}"
+                               AutomationProperties.Name="{x:Static res:Strings.Setup_Name}" />
+                      <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                        <TextBlock Classes="caption" Text="{Binding KindText}" />
+                        <TextBlock Classes="caption" Text="{Binding GroupText}" IsVisible="{Binding GroupText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <TextBlock Classes="caption" Text="{Binding FrequencyText}" />
+                      </StackPanel>
+                      <TextBox Grid.Column="3" Text="{Binding AmountText}" IsEnabled="{Binding IsChecked}" HorizontalContentAlignment="Right"
+                               Watermark="{x:Static res:Strings.Setup_Amount}" AutomationProperties.Name="{x:Static res:Strings.Setup_Amount}" />
+                      <ComboBox Grid.Column="4" ItemsSource="{Binding Months}" SelectedItem="{Binding Month}" IsVisible="{Binding HasMonth}"
+                                IsEnabled="{Binding IsChecked}" HorizontalAlignment="Stretch" MaxDropDownHeight="400"
+                                ToolTip.Tip="{x:Static res:Strings.Setup_FirstMonth}" AutomationProperties.Name="{x:Static res:Strings.Setup_FirstMonth}" />
+                    </Grid>
+                    <TextBlock Classes="fieldError" Text="{Binding Error}" Margin="32,2,0,0"
+                               IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Border>
+      </DockPanel>
+
+      <!-- Step 4 -->
+      <ScrollViewer IsVisible="{Binding IsAssets}">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="caption" Text="{x:Static res:Strings.Setup_AssetsHint}" />
+          <Border Classes="panel" Padding="12">
+            <StackPanel Spacing="8">
+              <ItemsControl ItemsSource="{Binding Assets}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:SetupAssetRowViewModel">
+                    <StackPanel Margin="0,4">
+                      <Grid ColumnDefinitions="Auto,280,160,160,80,Auto" ColumnSpacing="12">
+                        <CheckBox IsChecked="{Binding IsChecked}" AutomationProperties.Name="{Binding Name}" VerticalAlignment="Center" />
+                        <TextBox Grid.Column="1" Text="{Binding Name}" IsEnabled="{Binding IsChecked}"
+                                 AutomationProperties.Name="{x:Static res:Strings.Setup_Name}" />
+                        <TextBlock Grid.Column="2" Classes="caption" Text="{Binding KindText}" VerticalAlignment="Center" />
+                        <TextBox Grid.Column="3" Text="{Binding AmountText}" IsEnabled="{Binding IsChecked}" HorizontalContentAlignment="Right"
+                                 Watermark="{x:Static res:Strings.Setup_Amount}" AutomationProperties.Name="{x:Static res:Strings.Setup_Amount}" />
+                        <TextBlock Grid.Column="4" Text="{Binding UnitText}" VerticalAlignment="Center" />
+                        <Button Grid.Column="5" Content="{x:Static res:Strings.Setup_Remove}" Command="{Binding RemoveCommand}"
+                                IsVisible="{Binding CanRemove}" />
+                      </Grid>
+                      <TextBlock Classes="fieldError" Text="{Binding Error}" Margin="32,2,0,0"
+                                 IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <StackPanel Orientation="Horizontal" Spacing="8" Margin="32,4,0,0">
+                <ComboBox ItemsSource="{Binding AddKinds}" SelectedItem="{Binding AddKind}" MinWidth="180"
+                          AutomationProperties.Name="{x:Static res:Strings.Setup_AddKind}" />
+                <AutoCompleteBox Text="{Binding AddCurrencyText}" ItemsSource="{Binding CurrencyChoices}" FilterMode="Contains" MinWidth="240"
+                                 IsVisible="{Binding AddNeedsCurrency}" Watermark="{x:Static res:Strings.Setup_AddCurrency}"
+                                 AutomationProperties.Name="{x:Static res:Strings.Setup_AddCurrency}" />
+                <Button Content="{x:Static res:Strings.Setup_AddRow}" Command="{Binding AddAssetCommand}" />
+              </StackPanel>
+              <TextBlock Classes="fieldError" Text="{Binding AddError}" Margin="32,0,0,0"
+                         IsVisible="{Binding AddError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+          </Border>
+
+          <Border Classes="panel" Padding="12">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Setup_Units}" />
+              <ItemsControl ItemsSource="{Binding Units}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:SetupUnitViewModel">
+                    <CheckBox IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsEnabled}" Content="{Binding Text}" Margin="0,0,16,0" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="panel" Padding="12" IsVisible="{Binding HasRates}">
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource RatesTemplate}" />
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- Step 5 -->
+      <DockPanel IsVisible="{Binding IsDebts}">
+        <TextBlock DockPanel.Dock="Top" Classes="caption" Text="{x:Static res:Strings.Setup_DebtsHint}" Margin="0,0,0,8" />
+        <Border DockPanel.Dock="Bottom" Classes="panel" Padding="12" Margin="0,8,0,0" IsVisible="{Binding ShowsRatesOnDebts}">
+          <ContentControl Content="{Binding}" ContentTemplate="{StaticResource RatesTemplate}" />
+        </Border>
+        <ContentControl Content="{Binding Debts}" Margin="-24,0">
+          <ContentControl.DataTemplates>
+            <DataTemplate DataType="vm:DebtsViewModel">
+              <views:DebtsView />
+            </DataTemplate>
+          </ContentControl.DataTemplates>
+        </ContentControl>
+      </DockPanel>
+    </Panel>
+  </DockPanel>
+
+</UserControl>
