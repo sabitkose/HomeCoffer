@@ -13,7 +13,7 @@ public sealed partial class ShellViewModel : ObservableObject
         PaymentTracking = new PaymentTrackingViewModel(store, time, () => Show(Debts!), () => Show(Assets!));
         Debts = new DebtsViewModel(store, time);
         Assets = new AssetsViewModel(store, time, rates);
-        Dashboard = new DashboardViewModel(store, time, rates, FirstSnapshot);
+        Dashboard = new DashboardViewModel(store, time, rates, FirstSnapshot, () => ShowPaymentTracking(), () => Show(Debts));
         Current = Dashboard;
     }
 

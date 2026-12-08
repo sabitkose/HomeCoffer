@@ -13,6 +13,32 @@
     <Style Selector="TextBlock.change.down">
       <Setter Property="Foreground" Value="#B91C1C" />
     </Style>
+    <Style Selector="Button.box">
+      <Setter Property="Background" Value="White" />
+      <Setter Property="BorderBrush" Value="#E5E7EB" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="16" />
+      <Setter Property="Margin" Value="0,0,12,12" />
+      <Setter Property="Width" Value="320" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Top" />
+    </Style>
+    <Style Selector="Button.box:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#F9FAFB" />
+      <Setter Property="BorderBrush" Value="#C3CCD9" />
+    </Style>
+    <Style Selector="TextBlock.boxTitle">
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Foreground" Value="#111827" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Foreground" Value="#4B5563" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
   </UserControl.Styles>
 
   <DockPanel Margin="24">
@@ -59,6 +85,91 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
+
+        <WrapPanel>
+          <Button Classes="box" Command="{Binding ShowPaymentTrackingCommand}" AutomationProperties.Name="{Binding ThisMonthTitle}">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="boxTitle" Text="{Binding ThisMonthTitle}" />
+              <TextBlock Classes="muted" Text="{x:Static res:Strings.Dashboard_NothingThisMonth}"
+                         IsVisible="{Binding !ThisMonth.Count}" />
+              <ItemsControl ItemsSource="{Binding ThisMonth}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><StackPanel Spacing="10" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:MonthTotalsRowViewModel">
+                    <Grid ColumnDefinitions="90,*" RowDefinitions="Auto,Auto,Auto,Auto">
+                      <TextBlock Classes="muted" Text="{x:Static res:Strings.Dashboard_Income}" />
+                      <TextBlock Grid.Column="1" Text="{Binding IncomeText}" HorizontalAlignment="Right" />
+                      <TextBlock Grid.Row="1" Classes="muted" Text="{x:Static res:Strings.Dashboard_Expense}" />
+                      <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ExpenseText}" HorizontalAlignment="Right" />
+                      <TextBlock Grid.Row="2" Classes="muted" Text="{x:Static res:Strings.Dashboard_Difference}" />
+                      <TextBlock Grid.Row="2" Grid.Column="1" Classes="change" Classes.down="{Binding IsNegative}" Text="{Binding DifferenceText}"
+                                 FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                      <TextBlock Grid.Row="3" Grid.Column="1" Classes="muted" FontSize="12" Text="{Binding NowText}" HorizontalAlignment="Right"
+                                 IsVisible="{Binding NowText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Button>
+
+          <Button Classes="box" Command="{Binding ShowPaymentTrackingCommand}" AutomationProperties.Name="{Binding UpcomingTitle}">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="boxTitle" Text="{Binding UpcomingTitle}" />
+              <TextBlock Classes="muted" Text="{Binding NoUpcomingText}" IsVisible="{Binding !Upcoming.Count}" />
+              <TextBlock Text="{Binding UpcomingTotalText}" FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding !!Upcoming.Count}" />
+              <ItemsControl ItemsSource="{Binding Upcoming}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:UpcomingRowViewModel">
+                    <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,4">
+                      <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                      <TextBlock Grid.Column="1" Classes="muted" Text="{Binding DueText}" Margin="8,0" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="2" Text="{Binding AmountText}" HorizontalAlignment="Right" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Classes="muted" Text="{Binding MoreUpcomingText}"
+                         IsVisible="{Binding MoreUpcomingText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+          </Button>
+
+          <Button Classes="box" Command="{Binding ShowPaymentTrackingCommand}" AutomationProperties.Name="{x:Static res:Strings.Dashboard_Overdue}">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="boxTitle" Text="{x:Static res:Strings.Dashboard_Overdue}" />
+              <TextBlock Classes="muted" Text="{x:Static res:Strings.Dashboard_NoOverdue}"
+                         IsVisible="{Binding OverdueCountText, Converter={x:Static ObjectConverters.IsNull}}" />
+              <StackPanel Spacing="4" IsVisible="{Binding OverdueCountText, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <TextBlock Text="{Binding OverdueTotalText}" FontSize="18" FontWeight="Bold" Foreground="#B91C1C" TextWrapping="Wrap" />
+                <TextBlock Classes="muted" Text="{Binding OverdueCountText}" />
+              </StackPanel>
+            </StackPanel>
+          </Button>
+
+          <Button Classes="box" Command="{Binding ShowDebtsCommand}" AutomationProperties.Name="{x:Static res:Strings.Dashboard_DebtSummary}">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="boxTitle" Text="{x:Static res:Strings.Dashboard_DebtSummary}" />
+              <TextBlock Classes="muted" Text="{x:Static res:Strings.Dashboard_NoDebts}" IsVisible="{Binding !Debts.Count}" />
+              <ItemsControl ItemsSource="{Binding Debts}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><StackPanel Spacing="10" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:DebtTotalsViewModel">
+                    <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto">
+                      <TextBlock Classes="muted" Text="{x:Static res:Strings.DebtSummary_Total}" />
+                      <TextBlock Grid.Column="1" Text="{Binding TotalText}" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                      <TextBlock Grid.Row="1" Classes="muted" Text="{x:Static res:Strings.DebtSummary_ThisMonth}" />
+                      <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ThisMonthText}" HorizontalAlignment="Right" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Button>
+        </WrapPanel>
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

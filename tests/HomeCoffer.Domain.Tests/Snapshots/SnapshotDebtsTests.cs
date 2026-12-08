@@ -81,7 +81,7 @@ public sealed class SnapshotDebtsTests
     }
 
     [Fact]
-    public void Overdue_expenses_of_the_year_make_one_line_per_currency()
+    public void Overdue_expenses_make_one_line_per_currency()
     {
         var electricity = Monthly("Electricity", ItemKind.Expense, TL(900), dueDay: 5);
         var streaming = Monthly("Streaming", ItemKind.Expense, Dollars(15), dueDay: 20);
@@ -98,6 +98,19 @@ public sealed class SnapshotDebtsTests
         Assert.Equal((DebtSide.Debt, DebtSource.Overdue, (Guid?)null, (string?)null, TL(1800)),
             (line.Side, line.Source, line.SourceId, line.Name, line.Amount)); // May and June electricity
         Assert.Equal(Dollars(15), Compute(sources, D(2026, 6, 21)).Single(l => l.Amount.Currency == Usd).Amount);
+    }
+
+    [Fact]
+    public void An_overdue_expense_of_an_earlier_budget_year_still_counts()
+    {
+        var internet = Monthly("Internet", ItemKind.Expense, TL(450), dueDay: 10, start: M(2025, 11));
+        var sources = SnapshotSources.None with
+        {
+            Items = [internet],
+            Records = [CellRecord.Realized(internet, M(2025, 11), TL(450), D(2025, 11, 10), Calendar)],
+        };
+
+        Assert.Equal(TL(450), Assert.Single(Compute(sources, D(2026, 1, 8))).Amount); // December 2025
     }
 
     [Fact]

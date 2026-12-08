@@ -31,6 +31,13 @@ public abstract record Schedule
     /// <summary>The due date of a one-time item, if it has one.</summary>
     public virtual DateOnly? OneTimeDueDate => null;
 
+    /// <summary>The first budget month the item can have a cell in.</summary>
+    public BudgetMonth FirstMonth(PeriodCalendar calendar)
+    {
+        ArgumentNullException.ThrowIfNull(calendar);
+        return StartMonth ?? calendar.MonthOf(StartDate!.Value);
+    }
+
     public static Schedule OneTime(BudgetMonth month, DateOnly? dueDate = null) => new OneTimeSchedule(month, dueDate);
 
     /// <summary>

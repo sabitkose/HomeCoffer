@@ -65,9 +65,20 @@ public static class DemoData
 
         var current = calendar.MonthOf(today);
         var random = new Random(2026);
+        static IEnumerable<BudgetYear> Years(BudgetYear from, BudgetYear to)
+        {
+            for (var y = from; y.StartYear <= to.StartYear; y = y.Next())
+            {
+                yield return y;
+            }
+        }
+
         foreach (var item in items)
         {
-            foreach (var occurrence in item.Schedule.OccurrencesIn(calendar, year))
+            // Every past month since the item started is paid: overdue cells do not lapse with the budget year.
+            var occurrences = Years(calendar.YearOf(item.Schedule.FirstMonth(calendar)), year)
+                .SelectMany(y => item.Schedule.OccurrencesIn(calendar, y));
+            foreach (var occurrence in occurrences)
             {
                 if (occurrence.Month >= current || store.RecordOf(item.Id, occurrence.Month) is not null)
                 {

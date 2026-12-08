@@ -7,6 +7,7 @@ using HomeCoffer.Data;
 using HomeCoffer.Domain.Cards;
 using HomeCoffer.Domain.Debts;
 using HomeCoffer.Domain.Loans;
+using HomeCoffer.Domain.Overview;
 using HomeCoffer.Domain.Periods;
 
 namespace HomeCoffer.App.ViewModels;
@@ -31,6 +32,12 @@ public sealed partial class DebtsViewModel : ObservableObject
     public string TodayText => DisplayText.Format(Strings.PaymentTracking_Today, DisplayText.LongDate(Today));
 
     public ObservableCollection<CardBoxViewModel> Cards { get; } = [];
+
+    /// <summary>The summary per currency: total debt, due this month, overdue from earlier months, total receivable.</summary>
+    public ObservableCollection<DebtTotalsViewModel> Summary { get; } = [];
+
+    [ObservableProperty]
+    public partial bool HasSummary { get; private set; }
 
     [ObservableProperty]
     public partial bool HasNoCards { get; private set; }
@@ -161,6 +168,14 @@ public sealed partial class DebtsViewModel : ObservableObject
 
     internal void Refresh()
     {
+        Summary.Clear();
+        foreach (var totals in DebtSummary.Of(SnapshotData.Sources(_store), Today, _store.Calendar))
+        {
+            Summary.Add(new DebtTotalsViewModel(totals));
+        }
+
+        HasSummary = Summary.Count > 0;
+
         Loans.Clear();
         ClosedLoans.Clear();
         foreach (var state in _store.LoadLoanStates())

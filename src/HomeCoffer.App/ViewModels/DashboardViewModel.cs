@@ -5,13 +5,16 @@ using CommunityToolkit.Mvvm.Input;
 using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
 using HomeCoffer.Data;
+using HomeCoffer.Domain.Loans;
+using HomeCoffer.Domain.Overview;
 using HomeCoffer.Domain.Snapshots;
+using HomeCoffer.Domain.Tracking;
 
 namespace HomeCoffer.App.ViewModels;
 
 /// <summary>
 /// The Dashboard, the app's start screen: one net worth card per valuation unit from the newest snapshot, or an
-/// invitation to make the first snapshot.
+/// invitation to make the first snapshot; below them the summary boxes (this month, upcoming and overdue payments, debts).
 /// </summary>
 public sealed partial class DashboardViewModel : ObservableObject
 {
@@ -19,15 +22,26 @@ public sealed partial class DashboardViewModel : ObservableObject
     private readonly TimeProvider _time;
     private readonly IRateSource _rates;
     private readonly Action _firstSnapshot;
+    private readonly Action? _showPaymentTracking;
+    private readonly Action? _showDebts;
     private IReadOnlyDictionary<ValuationUnit, RateQuote>? _fetched;
     private DateOnly? _fetchedFor;
 
-    public DashboardViewModel(BudgetStore store, TimeProvider time, IRateSource? rates, Action firstSnapshot)
+    /// <summary>How many days ahead the upcoming payments box looks, until the reminder setting exists.</summary>
+    public const int UpcomingDays = 7;
+
+    /// <summary>How many upcoming payments the box lists; the rest are counted.</summary>
+    public const int UpcomingShown = 5;
+
+    public DashboardViewModel(BudgetStore store, TimeProvider time, IRateSource? rates, Action firstSnapshot,
+        Action? showPaymentTracking = null, Action? showDebts = null)
     {
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _time = time ?? throw new ArgumentNullException(nameof(time));
         _rates = rates ?? NoRateSource.Instance;
         _firstSnapshot = firstSnapshot ?? throw new ArgumentNullException(nameof(firstSnapshot));
+        _showPaymentTracking = showPaymentTracking;
+        _showDebts = showDebts;
         Refresh();
     }
 
@@ -48,6 +62,41 @@ public sealed partial class DashboardViewModel : ObservableObject
     [RelayCommand]
     private void FirstSnapshot() => _firstSnapshot();
 
+    [RelayCommand]
+    private void ShowPaymentTracking() => _showPaymentTracking?.Invoke();
+
+    [RelayCommand]
+    private void ShowDebts() => _showDebts?.Invoke();
+
+    /// <summary>"This month (June)".</summary>
+    [ObservableProperty]
+    public partial string ThisMonthTitle { get; private set; } = "";
+
+    public ObservableCollection<MonthTotalsRowViewModel> ThisMonth { get; } = [];
+
+    public string UpcomingTitle { get; } = DisplayText.Format(Strings.Dashboard_Upcoming, UpcomingDays);
+
+    public string NoUpcomingText { get; } = DisplayText.Format(Strings.Dashboard_NoUpcoming, UpcomingDays);
+
+    public ObservableCollection<UpcomingRowViewModel> Upcoming { get; } = [];
+
+    /// <summary>The upcoming payments added up per currency; empty without any.</summary>
+    [ObservableProperty]
+    public partial string UpcomingTotalText { get; private set; } = "";
+
+    /// <summary>"+3 more"; null when every upcoming payment is listed.</summary>
+    [ObservableProperty]
+    public partial string? MoreUpcomingText { get; private set; }
+
+    /// <summary>"Payments: 3"; null when nothing is overdue.</summary>
+    [ObservableProperty]
+    public partial string? OverdueCountText { get; private set; }
+
+    [ObservableProperty]
+    public partial string OverdueTotalText { get; private set; } = "";
+
+    public ObservableCollection<DebtTotalsViewModel> Debts { get; } = [];
+
     /// <summary>Recounts the cards from the stored snapshots; fetches today's rates the first time each day.</summary>
     internal void Refresh()
     {
@@ -57,6 +106,7 @@ public sealed partial class DashboardViewModel : ObservableObject
             ? ""
             : DisplayText.Format(Strings.Dashboard_LastSnapshot, DisplayText.LongDate(snapshots.Max(s => s.Date)));
         Build(snapshots);
+        BuildBoxes();
         if (!HasNoSnapshots && _fetchedFor != Today)
         {
             Fetch(Today);
@@ -76,6 +126,51 @@ public sealed partial class DashboardViewModel : ObservableObject
                 _fetched = quotes;
                 Build(_store.LoadSnapshots());
             }
+        }
+    }
+
+    private void BuildBoxes()
+    {
+        var calendar = _store.Calendar;
+        var today = Today;
+        var month = calendar.MonthOf(today);
+        var year = calendar.YearOf(month);
+        ThisMonthTitle = DisplayText.Format(Strings.Dashboard_ThisMonth, DisplayText.MonthLong(month));
+        var instalments = LoanRows.Build(year, _store.LoadLoanStates(), today, calendar, showAll: false).InstalmentLines;
+        var grid = PaymentGrid.Build(year, _store.LoadItems(), _store.LoadGroups(), _store.LoadRecords(year), today, calendar,
+            extraExpenseLines: instalments);
+        var totals = grid.MonthTotals[year.Months.ToList().IndexOf(month)];
+        ThisMonth.Clear();
+        foreach (var currency in totals.Currencies)
+        {
+            ThisMonth.Add(new MonthTotalsRowViewModel(totals.For(currency)));
+        }
+
+        var sources = SnapshotData.Sources(_store);
+        var horizon = today.AddDays(UpcomingDays);
+        var payables = Payables.Through(calendar.MonthOf(horizon), sources, today, calendar);
+        var upcoming = payables
+            .Where(p => p.Status == CellStatus.Planned && p.DueDate is { } due && due >= today && due <= horizon)
+            .OrderBy(p => p.DueDate)
+            .ThenBy(p => p.Name, StringComparer.CurrentCulture)
+            .ToArray();
+        Upcoming.Clear();
+        foreach (var payable in upcoming.Take(UpcomingShown))
+        {
+            Upcoming.Add(new UpcomingRowViewModel(payable));
+        }
+
+        UpcomingTotalText = CurrencyAmounts.Text(upcoming.Select(p => p.Amount));
+        MoreUpcomingText = upcoming.Length > UpcomingShown ? DisplayText.Format(Strings.Dashboard_MoreUpcoming, upcoming.Length - UpcomingShown) : null;
+
+        var overdue = payables.Where(p => p.Status == CellStatus.Overdue).ToArray();
+        OverdueCountText = overdue.Length == 0 ? null : DisplayText.Format(Strings.Dashboard_OverdueCount, overdue.Length);
+        OverdueTotalText = CurrencyAmounts.Text(overdue.Select(p => p.Amount));
+
+        Debts.Clear();
+        foreach (var debt in DebtSummary.Of(sources, today, calendar).Where(d => !d.Total.IsZero || !d.ThisMonth.IsZero))
+        {
+            Debts.Add(new DebtTotalsViewModel(debt));
         }
     }
 

@@ -502,4 +502,23 @@
   <data name="Setup_NotMainCurrency" xml:space="preserve"><value>Choose a currency other than the main currency.</value></data>
   <data name="Setup_FixRows" xml:space="preserve"><value>Some rows need fixing.</value></data>
   <data name="Setup_FixRates" xml:space="preserve"><value>Enter the missing rates.</value></data>
+  <data name="Dashboard_ThisMonth" xml:space="preserve"><value>This month ({0})</value></data>
+  <data name="Dashboard_Income" xml:space="preserve"><value>Income</value></data>
+  <data name="Dashboard_Expense" xml:space="preserve"><value>Expense</value></data>
+  <data name="Dashboard_Difference" xml:space="preserve"><value>Difference</value></data>
+  <data name="Dashboard_NothingThisMonth" xml:space="preserve"><value>Nothing planned or entered this month.</value></data>
+  <data name="Dashboard_Upcoming" xml:space="preserve"><value>Upcoming payments ({0} days)</value></data>
+  <data name="Dashboard_NoUpcoming" xml:space="preserve"><value>No payment is due in the next {0} days.</value></data>
+  <data name="Dashboard_MoreUpcoming" xml:space="preserve"><value>+{0} more</value></data>
+  <data name="Dashboard_Overdue" xml:space="preserve"><value>Overdue payments</value></data>
+  <data name="Dashboard_NoOverdue" xml:space="preserve"><value>Nothing is overdue.</value></data>
+  <data name="Dashboard_OverdueCount" xml:space="preserve"><value>Payments: {0}</value></data>
+  <data name="Dashboard_DebtSummary" xml:space="preserve"><value>Debt summary</value></data>
+  <data name="Dashboard_NoDebts" xml:space="preserve"><value>No debts.</value></data>
+  <data name="Dashboard_Open" xml:space="preserve"><value>{0}: open {1}</value></data>
+  <data name="Debts_SummarySection" xml:space="preserve"><value>SUMMARY</value></data>
+  <data name="DebtSummary_Total" xml:space="preserve"><value>Total debt</value></data>
+  <data name="DebtSummary_ThisMonth" xml:space="preserve"><value>Due this month</value></data>
+  <data name="DebtSummary_OverdueEarlier" xml:space="preserve"><value>Overdue from earlier months</value></data>
+  <data name="DebtSummary_Receivable" xml:space="preserve"><value>Total receivable</value></data>
 </root>

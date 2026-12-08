@@ -77,11 +77,12 @@ public static class SnapshotDebts
             }
         }
 
-        // Overdue expenses of the snapshot's budget year, one line per currency. A cell paid after the date was still overdue.
+        // Overdue expenses since each item's start (they do not lapse with the budget year), one line per currency. A cell
+        // paid after the date was still overdue.
         var overdue = new List<Money>();
-        for (var m = calendar.YearOf(month).First; m <= month; m = m.Next())
+        foreach (var item in sources.Items.Where(i => i.Kind == ItemKind.Expense))
         {
-            foreach (var item in sources.Items.Where(i => i.Kind == ItemKind.Expense))
+            for (var m = item.Schedule.FirstMonth(calendar); m <= month; m = m.Next())
             {
                 if (records.GetValueOrDefault(((LineId)item.Id, m)) is { } record && record.SubEntries.Any(e => e.Date <= date))
                 {
