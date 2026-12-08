@@ -521,4 +521,14 @@
   <data name="DebtSummary_ThisMonth" xml:space="preserve"><value>Due this month</value></data>
   <data name="DebtSummary_OverdueEarlier" xml:space="preserve"><value>Overdue from earlier months</value></data>
   <data name="DebtSummary_Receivable" xml:space="preserve"><value>Total receivable</value></data>
+<data name="Debts_OverdueSection" xml:space="preserve"><value>OVERDUE (EARLIER MONTHS)</value></data>
+  <data name="Debts_ThisMonthSection" xml:space="preserve"><value>THIS MONTH'S DEBTS ({0})</value></data>
+  <data name="Debts_ByDueDate" xml:space="preserve"><value>sorted by due date</value></data>
+  <data name="Debts_NothingThisMonth" xml:space="preserve"><value>Nothing left to pay this month.</value></data>
+  <data name="Debts_Due" xml:space="preserve"><value>due {0}</value></data>
+  <data name="Debts_Potential" xml:space="preserve"><value>potential</value></data>
+  <data name="Debts_Remaining" xml:space="preserve"><value>{0} (remaining)</value></data>
+  <data name="Debts_PartOfLoan" xml:space="preserve"><value>🔗 part of the loan</value></data>
+  <data name="Debts_PartOfCard" xml:space="preserve"><value>🔗 part of the card</value></data>
+  <data name="Debts_PartOfPersonalDebt" xml:space="preserve"><value>🔗 part of the personal debt</value></data>
 </root>

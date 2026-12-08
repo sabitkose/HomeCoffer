@@ -56,3 +56,30 @@ internal static class CurrencyAmounts
         .GroupBy(a => a.Currency)
         .Select(g => DisplayText.AmountWithCurrency(Money.Sum(g, g.Key))));
 }
+
+/// <summary>
+/// A row of the Debts screen's OVERDUE or THIS MONTH'S DEBTS list. Overdue rows of earlier months carry their month; loan
+/// instalments, card statements and personal debt payments say whose part they are, since their totals are counted there.
+/// </summary>
+public sealed class PayableRowViewModel(Payable payable, bool showsMonth)
+{
+    public string Name { get; } = (payable.IsPotential ? DisplayText.Format(Strings.Debts_Remaining, payable.Name) : payable.Name)
+        + (showsMonth ? " · " + DisplayText.MonthLong(payable.Month) : "");
+
+    public string AmountText { get; } = DisplayText.AmountWithCurrency(payable.Amount);
+
+    /// <summary>"due 10/06/2026", "potential", or empty without a due date.</summary>
+    public string DueText { get; } = payable.IsPotential ? Strings.Debts_Potential
+        : payable.DueDate is { } due ? DisplayText.Format(Strings.Debts_Due, DisplayText.Date(due)) : "";
+
+    public bool IsOverdue { get; } = payable.Status == CellStatus.Overdue;
+
+    /// <summary>"part of the loan" and the like; null for expense items.</summary>
+    public string? PartOfText { get; } = payable.Source switch
+    {
+        PayableSource.Loan => Strings.Debts_PartOfLoan,
+        PayableSource.Card => Strings.Debts_PartOfCard,
+        PayableSource.PersonalDebt => Strings.Debts_PartOfPersonalDebt,
+        _ => null,
+    };
+}

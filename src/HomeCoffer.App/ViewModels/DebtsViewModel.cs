@@ -9,10 +9,11 @@ using HomeCoffer.Domain.Debts;
 using HomeCoffer.Domain.Loans;
 using HomeCoffer.Domain.Overview;
 using HomeCoffer.Domain.Periods;
+using HomeCoffer.Domain.Tracking;
 
 namespace HomeCoffer.App.ViewModels;
 
-/// <summary>The Debts screen: LOANS, CREDIT CARDS, PERSONAL DEBTS and RECEIVABLES, one box per open record.</summary>
+/// <summary>The Debts screen: SUMMARY, OVERDUE, THIS MONTH'S DEBTS, LOANS, CREDIT CARDS, PERSONAL DEBTS and RECEIVABLES, one box per open record.</summary>
 public sealed partial class DebtsViewModel : ObservableObject
 {
     private readonly BudgetStore _store;
@@ -38,6 +39,20 @@ public sealed partial class DebtsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool HasSummary { get; private set; }
+
+    /// <summary>Unpaid payments of earlier months, oldest first, each with its month.</summary>
+    public ObservableCollection<PayableRowViewModel> Overdue { get; } = [];
+
+    /// <summary>This month's unpaid payments and potential spending, by due date; rows without one come last.</summary>
+    public ObservableCollection<PayableRowViewModel> ThisMonth { get; } = [];
+
+    [ObservableProperty]
+    public partial bool HasOverdue { get; private set; }
+
+    [ObservableProperty]
+    public partial bool HasNothingThisMonth { get; private set; }
+
+    public string ThisMonthTitle => DisplayText.Format(Strings.Debts_ThisMonthSection, DisplayText.MonthLong(CurrentMonth));
 
     [ObservableProperty]
     public partial bool HasNoCards { get; private set; }
@@ -168,13 +183,34 @@ public sealed partial class DebtsViewModel : ObservableObject
 
     internal void Refresh()
     {
+        var sources = SnapshotData.Sources(_store);
         Summary.Clear();
-        foreach (var totals in DebtSummary.Of(SnapshotData.Sources(_store), Today, _store.Calendar))
+        foreach (var totals in DebtSummary.Of(sources, Today, _store.Calendar))
         {
             Summary.Add(new DebtTotalsViewModel(totals));
         }
 
         HasSummary = Summary.Count > 0;
+
+        var month = CurrentMonth;
+        var payables = Payables.Through(month, sources, Today, _store.Calendar);
+        Overdue.Clear();
+        foreach (var payable in payables.Where(p => p.Month < month && p.Status == CellStatus.Overdue)
+                     .OrderBy(p => p.Month).ThenBy(p => p.DueDate ?? DateOnly.MaxValue).ThenBy(p => p.Name, StringComparer.CurrentCulture))
+        {
+            Overdue.Add(new PayableRowViewModel(payable, showsMonth: true));
+        }
+
+        ThisMonth.Clear();
+        foreach (var payable in payables.Where(p => p.Month == month)
+                     .OrderBy(p => p.DueDate ?? DateOnly.MaxValue).ThenBy(p => p.Name, StringComparer.CurrentCulture))
+        {
+            ThisMonth.Add(new PayableRowViewModel(payable, showsMonth: false));
+        }
+
+        HasOverdue = Overdue.Count > 0;
+        HasNothingThisMonth = ThisMonth.Count == 0;
+        OnPropertyChanged(nameof(ThisMonthTitle));
 
         Loans.Clear();
         ClosedLoans.Clear();

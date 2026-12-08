@@ -521,4 +521,14 @@
   <data name="DebtSummary_ThisMonth" xml:space="preserve"><value>Bu ay ödenecek</value></data>
   <data name="DebtSummary_OverdueEarlier" xml:space="preserve"><value>Önceki aylardan gecikmiş</value></data>
   <data name="DebtSummary_Receivable" xml:space="preserve"><value>Toplam alacak</value></data>
+<data name="Debts_OverdueSection" xml:space="preserve"><value>GECİKMİŞ (ÖNCEKİ AYLAR)</value></data>
+  <data name="Debts_ThisMonthSection" xml:space="preserve"><value>BU AYIN BORÇLARI ({0})</value></data>
+  <data name="Debts_ByDueDate" xml:space="preserve"><value>vadeye göre sıralı</value></data>
+  <data name="Debts_NothingThisMonth" xml:space="preserve"><value>Bu ay ödenecek bir şey kalmadı.</value></data>
+  <data name="Debts_Due" xml:space="preserve"><value>vade {0}</value></data>
+  <data name="Debts_Potential" xml:space="preserve"><value>potansiyel</value></data>
+  <data name="Debts_Remaining" xml:space="preserve"><value>{0} (kalan)</value></data>
+  <data name="Debts_PartOfLoan" xml:space="preserve"><value>🔗 kredinin parçası</value></data>
+  <data name="Debts_PartOfCard" xml:space="preserve"><value>🔗 kartın parçası</value></data>
+  <data name="Debts_PartOfPersonalDebt" xml:space="preserve"><value>🔗 kişisel borcun parçası</value></data>
 </root>
