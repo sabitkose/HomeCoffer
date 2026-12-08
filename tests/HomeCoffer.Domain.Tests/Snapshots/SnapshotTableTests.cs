@@ -110,4 +110,22 @@ public sealed class SnapshotTableTests
         Assert.Equal(1000, SnapshotTable.AccountLine(counted, columns[0])!.Amount);
         Assert.Null(SnapshotTable.AccountLine(empty, columns[0]));
     }
+
+    [Fact]
+    public void Narrowing_to_an_owner_keeps_its_accounts_and_drops_receivables_and_debts()
+    {
+        var mum = new HomeCoffer.Domain.Family.FamilyMemberId(Guid.NewGuid());
+        var wallet = Account("Wallet", AssetKind.Cash) with { Owner = mum };
+        var bank = Account("Bank", AssetKind.BankAccount);
+        var assets = ById(wallet, bank);
+        var snapshot = Snap(D(2026, 6, 1), [new(wallet.Id, 100), new(bank.Id, 9000)], SnapshotFixture.Debt("Loan", 5000));
+
+        var mine = SnapshotTable.AccountsOnly(snapshot, assets, a => a.Owner == mum);
+
+        Assert.NotNull(mine);
+        Assert.Equal([wallet.Id], mine.Accounts.Select(l => l.Account));
+        Assert.Empty(mine.Lines);
+        Assert.Equal(snapshot.Id, mine.Id);
+        Assert.Null(SnapshotTable.AccountsOnly(Snap(D(2026, 5, 1), [new(bank.Id, 1)]), assets, a => a.Owner == mum));
+    }
 }
