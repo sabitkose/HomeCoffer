@@ -592,4 +592,11 @@
   <data name="UnitsEditor_RateDirection" xml:space="preserve"><value>Kur gösterimi ve girişi</value></data>
   <data name="RateDirection_InMain" xml:space="preserve"><value>1 USD = 40 TRY (ana para birimi cinsinden)</value></data>
   <data name="RateDirection_InUsd" xml:space="preserve"><value>1 GBP = 1,27 USD (dolar cinsinden)</value></data>
+  <data name="Snapshot_History" xml:space="preserve"><value>Geçmiş</value></data>
+  <data name="History_Created" xml:space="preserve"><value>{0}: sayım eklendi</value></data>
+  <data name="History_Saved" xml:space="preserve"><value>{0}: kaydedildi, değişiklik yok</value></data>
+  <data name="History_Changed" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="History_Date" xml:space="preserve"><value>tarih {0} → {1}</value></data>
+  <data name="History_Rate" xml:space="preserve"><value>kur {1} → {2}</value></data>
+  <data name="History_Item" xml:space="preserve"><value>{0} {1} → {2}</value></data>
 </root>

@@ -60,6 +60,37 @@ public sealed partial class BudgetStore
             .ToArray();
     }
 
+    /// <summary>Every saved version of a snapshot, oldest first: when it was added and each time it was changed.</summary>
+    public IReadOnlyList<SnapshotRevision> LoadSnapshotHistory(SnapshotId id)
+    {
+        var revisions = new List<SnapshotRevision>();
+        ReadRows(
+            "SELECT at_utc, payload FROM change_log WHERE kind IN ('SnapshotAdded', 'SnapshotChanged') AND json_extract(payload, '$.id') = $id ORDER BY at_utc, seq;",
+            r => revisions.Add(new SnapshotRevision(DateTimeOffset.Parse(r.GetString(0), CultureInfo.InvariantCulture,
+                DateTimeStyles.AssumeUniversal), ParseSnapshotPayload(r.GetString(1)))),
+            command => Add(command, "$id", Codec.Id(id.Value)));
+        return revisions;
+    }
+
+    private static Snapshot ParseSnapshotPayload(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        var root = document.RootElement;
+        var rates = root.GetProperty("rates").EnumerateObject()
+            .ToDictionary(p => ValuationUnit.Parse(p.Name), p => Codec.ParseAmount(p.Value.GetString()!));
+        var byHand = root.GetProperty("ratesByHand").EnumerateArray().Select(e => ValuationUnit.Parse(e.GetString()!)).ToArray();
+        var accounts = root.GetProperty("accounts").EnumerateArray().Select(e => new SnapshotAccountLine(
+            new AssetId(Guid.Parse(e.GetProperty("assetId").GetString()!)), Codec.ParseAmount(e.GetProperty("amount").GetString()!),
+            e.GetProperty("currency").GetString() is { } currency ? Currency.Parse(currency) : null)).ToArray();
+        var lines = root.GetProperty("lines").EnumerateArray().Select(e => new SnapshotDebtLine(Guid.Parse(e.GetProperty("id").GetString()!),
+            Codec.ParseEnum<DebtSide>(e.GetProperty("side").GetString()!), Codec.ParseEnum<DebtSource>(e.GetProperty("source").GetString()!),
+            e.GetProperty("sourceId").GetString() is { } source ? Guid.Parse(source) : null, e.GetProperty("name").GetString(),
+            new Money(Codec.ParseAmount(e.GetProperty("amount").GetString()!), Currency.Parse(e.GetProperty("currency").GetString()!)),
+            e.GetProperty("corrected").GetBoolean())).ToArray();
+        return new Snapshot(new SnapshotId(Guid.Parse(root.GetProperty("id").GetString()!)), Codec.ParseDate(root.GetProperty("date").GetString()!),
+            new RateTable(rates, byHand), accounts, lines);
+    }
+
     /// <summary>The dates of the snapshots that count the account, oldest first.</summary>
     public IReadOnlyList<DateOnly> CountDates(AssetId id)
     {

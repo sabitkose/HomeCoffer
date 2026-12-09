@@ -47,6 +47,23 @@ public sealed class SnapshotStorageTests : IDisposable
     }
 
     [Fact]
+    public void The_history_keeps_every_saved_version_oldest_first()
+    {
+        var first = Snapshot(D(2026, 6, 1));
+        _store.AddSnapshot(first);
+        _store.AddSnapshot(Snapshot(D(2026, 5, 15)));
+        var second = first with { Date = D(2026, 6, 2), Accounts = [new SnapshotAccountLine(_wallet.Id, 2500)], Lines = [] };
+        _store.UpdateSnapshot(second);
+
+        var history = _store.LoadSnapshotHistory(first.Id);
+
+        Assert.Equal(2, history.Count);
+        AssertSame(first, history[0].Snapshot);
+        AssertSame(second, history[1].Snapshot);
+        Assert.True(history[0].At <= history[1].At);
+    }
+
+    [Fact]
     public void A_snapshot_round_trips()
     {
         var snapshot = Snapshot(D(2026, 6, 1));
