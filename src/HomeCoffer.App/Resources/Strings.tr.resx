@@ -612,4 +612,25 @@
 Dosya: {0}
 
 Hata: {1}</value></data>
+  <data name="Chart_Title" xml:space="preserve"><value>Net varlık geçmişi</value></data>
+  <data name="Chart_Unit" xml:space="preserve"><value>Birim</value></data>
+  <data name="Chart_Range" xml:space="preserve"><value>Aralık</value></data>
+  <data name="Chart_Range1" xml:space="preserve"><value>1 yıl</value></data>
+  <data name="Chart_Range3" xml:space="preserve"><value>3 yıl</value></data>
+  <data name="Chart_Range5" xml:space="preserve"><value>5 yıl</value></data>
+  <data name="Chart_RangeAll" xml:space="preserve"><value>Tümü</value></data>
+  <data name="Chart_ShowDebt" xml:space="preserve"><value>Toplam borcu göster</value></data>
+  <data name="Chart_LogScale" xml:space="preserve"><value>Logaritmik ölçek</value></data>
+  <data name="Chart_LogHint" xml:space="preserve"><value>Logaritmik ölçek daha okunaklı olabilir.</value></data>
+  <data name="Chart_ShowTable" xml:space="preserve"><value>Tablo olarak göster</value></data>
+  <data name="Chart_HideTable" xml:space="preserve"><value>Grafik olarak göster</value></data>
+  <data name="Chart_Date" xml:space="preserve"><value>Tarih</value></data>
+  <data name="Chart_Gross" xml:space="preserve"><value>Brüt</value></data>
+  <data name="Chart_Debt" xml:space="preserve"><value>Borç</value></data>
+  <data name="Chart_Net" xml:space="preserve"><value>Net</value></data>
+  <data name="Chart_NeedTwo" xml:space="preserve"><value>Geçmişi çizmek için iki sayım gerekir.</value></data>
+  <data name="Chart_SummaryUp" xml:space="preserve"><value>Net değer, {2} ile {3} arasında {0} değerinden {1} değerine yükseldi, %{4} artış.</value></data>
+  <data name="Chart_SummaryDown" xml:space="preserve"><value>Net değer, {2} ile {3} arasında {0} değerinden {1} değerine düştü, %{4} azalış.</value></data>
+  <data name="Chart_SummaryFlat" xml:space="preserve"><value>Net değer, {1} ile {2} arasında {0} olarak kaldı.</value></data>
+  <data name="Chart_Hover" xml:space="preserve"><value>{0}: brüt {1}, borç {2}, net {3}</value></data>
 </root>
