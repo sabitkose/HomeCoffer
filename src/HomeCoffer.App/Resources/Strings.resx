@@ -706,4 +706,5 @@ Error: {1}</value></data>
   <data name="Goals_Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="Goals_TargetInvalid" xml:space="preserve"><value>Enter a target amount greater than zero.</value></data>
   <data name="Goals_DateRequired" xml:space="preserve"><value>Pick a target date.</value></data>
+  <data name="Goals_ChartLine" xml:space="preserve"><value>Hedef — {0}: {1}</value></data>
 </root>

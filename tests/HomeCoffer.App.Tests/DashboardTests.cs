@@ -65,6 +65,22 @@ public sealed class DashboardTests : EditorFixture
         Assert.Empty(Store.LoadGoals());
     }
 
+    [Fact]
+    public void A_goal_in_the_shown_unit_becomes_a_target_line_on_the_chart()
+    {
+        var wallet = AddWallet(Store);
+        Count(Store, D(2026, 1, 1), new SnapshotAccountLine(wallet.Id, 8000));
+        Count(Store, D(2026, 6, 1), new SnapshotAccountLine(wallet.Id, 16000));
+        Store.AddGoal(new HomeCoffer.Domain.Goals.Goal(HomeCoffer.Domain.Goals.GoalId.New(), HomeCoffer.Domain.Goals.GoalMetric.NetWorth, 1000m,
+            ValuationUnit.Usd, D(2030, 1, 1)));
+
+        var dashboard = Open();
+        Assert.Empty(dashboard.Chart.GoalLines); // the chart opens in the main unit (TRY)
+
+        dashboard.Chart.SelectedUnit = dashboard.Chart.Units.First(u => u.Unit == ValuationUnit.Usd);
+        Assert.Equal([1000m], dashboard.Chart.GoalLines.Select(l => l.Target));
+    }
+
     private static string GoalForecastText(GoalCardViewModel card) => card.ForecastText;
 
     [Fact]

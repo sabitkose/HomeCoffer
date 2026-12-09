@@ -706,4 +706,5 @@ Hata: {1}</value></data>
   <data name="Goals_Delete" xml:space="preserve"><value>Sil</value></data>
   <data name="Goals_TargetInvalid" xml:space="preserve"><value>Sıfırdan büyük bir hedef tutar gir.</value></data>
   <data name="Goals_DateRequired" xml:space="preserve"><value>Bir hedef tarih seç.</value></data>
+  <data name="Goals_ChartLine" xml:space="preserve"><value>Hedef — {0}: {1}</value></data>
 </root>

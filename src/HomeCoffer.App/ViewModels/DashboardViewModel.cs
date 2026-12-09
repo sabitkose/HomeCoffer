@@ -99,8 +99,10 @@ public sealed partial class DashboardViewModel : ObservableObject
         var main = UnitSettings.Main(_store);
         var weight = UnitSettings.Weight(_store, main);
         var assets = _store.LoadAssetStates().ToDictionary(s => s.Asset.Id, s => s.Asset);
+        var stored = _store.LoadGoals();
+        Chart.SetGoals(stored);
         Goals.Clear();
-        foreach (var goal in _store.LoadGoals())
+        foreach (var goal in stored)
         {
             Goals.Add(new GoalCardViewModel(GoalProgressCalculator.Of(goal, snapshots, assets), weight, OpenGoalEditor));
         }
