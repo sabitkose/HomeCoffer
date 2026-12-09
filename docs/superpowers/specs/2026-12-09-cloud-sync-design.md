@@ -56,23 +56,25 @@ today's `Write`.
 
 ## Applying remote changes
 
-`ChangeApplier` (in `HomeCoffer.Data`, internal to the store, no logging, no business-rule validation: the originating
-device already validated) maps each of the ~44 change kinds (`ItemAdded` ... `TradeDeleted`) to the same SQL the local
-method runs, reading the payload. To avoid two copies of the SQL, each local mutation is split into "validate and build
-payload" and "apply payload"; the local method calls the shared apply step.
+`ChangeApplier` (in `HomeCoffer.Data`, internal, no logging, no business-rule validation: the originating device already
+validated) maps each of the ~44 change kinds to SQL that reads the payload. It does **not** share code with the local write
+methods (the payloads already carry the full state, so splitting every method would touch ~3000 lines for little gain).
+Instead a test replays every storage test's own log into an empty database and compares all tables, so any drift between a
+local write and its replay fails a test. Changed kinds with a full payload are upserts (a change can bring back a record a
+removal took away). `ChangeLog` (public) is the surface sync uses: `Read`, `Position`, `Apply`, `UnresolvedConflicts`.
 
 For one remote row, in one transaction:
 
 1. Skip it if `(device_id, seq)` is already in `change_log` (idempotent).
-2. Rows are applied per device in `seq` order; if a seq is missing (chunk not yet synced) stop for that device and retry.
+2. Rows are applied per device in `seq` order and in **causal order**: a row waits (`NotYet`) until every row its `seen` map names has been applied here; a missing seq waits too.
 3. If the kind modifies or deletes an existing record (`*Changed`, `*Deleted`, `*Closed`, `*Reopened`, `SettingsChanged`,
    `StatementSet`, `LoanPrincipalSet` ...) look up `entity_versions[entity]`. It is a **conflict** when that version's
    `(device_id, seq)` is not covered by the incoming row's `seen` map and belongs to another device (the local side changed it
    without having seen the remote change, or the other way around).
 4. No conflict: apply, update `entity_versions`.
    Conflict: record a `conflicts` row; the value with the newer `at_utc` (ties: larger device id) is the state; the other row
-   stays in `change_log` and is referenced by the conflict. A delete that conflicts with a change keeps the change's value
-   (the record is not removed) and is recorded as a conflict.
+   stays in `change_log` and is referenced by the conflict. A removal (`*Deleted`, `*Undone`) that conflicts with a change loses to the change, whatever the
+   timestamps; two removals do not conflict.
 5. Insert the row into `change_log`, advance `sync_positions`.
 
 Pure additions (`*Added`, `SubEntryAdded`, trades, payments, snapshots) just apply. Sub-entry and realization rows hang off
