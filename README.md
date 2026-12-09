@@ -5,8 +5,8 @@ and asset management. Family members install it on their own computers and share
 through their own cloud folder (Dropbox, Google Drive, OneDrive, ...), end-to-end encrypted.
 There is no server and no account.
 
-> **Status:** pre-release, working towards v1.0. v1.0 is a local-only app: your data stays in a SQLite
-> file on your computer. Cloud-folder sync with end-to-end encryption, the net worth chart and goals
+> **Status:** v1.0 is a local-only app: your data stays in a SQLite file on your computer.
+> Cloud-folder sync with end-to-end encryption is in development; the net worth chart and goals
 > are planned for v1.1.
 
 ## Features
@@ -20,9 +20,13 @@ Available now:
 - Dashboard with net worth, "My assets" and debt summaries.
 - Setup wizard (or `--demo` sample data); localized UI (English and Turkish), regional formats follow the OS.
 
+In development:
+
+- Multi-device sync through a user-owned cloud folder (Sync screen, Ctrl+5), end-to-end encrypted with a
+  family key and a printable recovery key; conflicting edits are detected, never silently overwritten.
+
 Planned (v1.1+):
 
-- Multi-device sync through a user-owned cloud folder, end-to-end encrypted, no data overwritten on conflicts.
 - Net worth history chart, goals and native reminders.
 
 ## Download
