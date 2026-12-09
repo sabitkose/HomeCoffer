@@ -71,6 +71,16 @@ public sealed class SnapshotRulesTests
     }
 
     [Fact]
+    public void Shown_in_dollars_the_dialog_asks_the_main_currency_and_not_USD()
+    {
+        ValuationUnit[] units = [Lira, ValuationUnit.Usd, ValuationUnit.Btc];
+
+        Assert.Equal([Lira, ValuationUnit.Btc], SnapshotRules.ShownUnits(Lira, units, [], RateDirection.InUsd));
+        Assert.Equal(RateDirection.InUsd, RateDirections.DefaultFor(HomeCoffer.Domain.Monetary.Currency.Parse("GBP")));
+        Assert.Equal(RateDirection.InMain, RateDirections.DefaultFor(HomeCoffer.Domain.Monetary.Currency.Parse("TRY")));
+    }
+
+    [Fact]
     public void The_dialog_asks_rates_for_every_unit_but_the_main_currency()
     {
         ValuationUnit[] units = [Lira, ValuationUnit.Usd, ValuationUnit.Parse("EUR"), GoldGram];

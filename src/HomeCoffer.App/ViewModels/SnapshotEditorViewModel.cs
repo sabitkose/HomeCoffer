@@ -299,6 +299,8 @@ public sealed partial class SnapshotEditorViewModel : ObservableObject
     private readonly IReadOnlyList<ValuationUnit> _units;
     private readonly IReadOnlyList<CurrencyOption> _currencies;
     private readonly IRateSource _rateSource;
+    private readonly RateDirection _direction;
+    private readonly ValuationUnit _rateBase;
     private bool _ready;
     private int _fetchVersion;
     private DateOnly? _requestedFor;
@@ -322,6 +324,8 @@ public sealed partial class SnapshotEditorViewModel : ObservableObject
         _mainUnit = ValuationUnit.Of(_main);
         _units = UnitSettings.Units(store, _main);
         _weight = UnitSettings.Weight(store, _main);
+        _direction = UnitSettings.Direction(store, _main);
+        _rateBase = _direction.Base(_mainUnit);
         _currencies = CurrencyCatalog.Options(UnitSettings.CurrenciesInUse(store));
         IsNew = existing is null;
         Title = IsNew ? Strings.SnapshotEditor_TitleNew : Strings.SnapshotEditor_TitleEdit;
@@ -406,7 +410,7 @@ public sealed partial class SnapshotEditorViewModel : ObservableObject
         {
             if (!UnitSettings.IsSaved(_store))
             {
-                _store.SaveUnitSettings(_main, _units, _weight);
+                _store.SaveUnitSettings(_main, _units, _weight, _direction);
             }
 
             if (_existing is null)
@@ -486,7 +490,7 @@ public sealed partial class SnapshotEditorViewModel : ObservableObject
     {
         var figureUnits = fields.Select(f => f.Unit).Where(u => u is not null).Select(u => u!.Value)
             .Concat(lines.Select(l => ValuationUnit.Of(l.Line.Amount.Currency)));
-        var wanted = SnapshotRules.ShownUnits(_mainUnit, _units, figureUnits);
+        var wanted = SnapshotRules.ShownUnits(_mainUnit, _units, figureUnits, _direction);
         if (wanted.SequenceEqual(Rates.Select(r => r.Unit)))
         {
             return;
@@ -498,7 +502,7 @@ public sealed partial class SnapshotEditorViewModel : ObservableObject
         {
             if (!shown.TryGetValue(unit, out var field))
             {
-                field = new SnapshotRateFieldViewModel(unit, _mainUnit, _weight, _existing?.Rates.ShownIn(unit, _mainUnit) ?? LastKnown(unit),
+                field = new SnapshotRateFieldViewModel(unit, _rateBase, _weight, _existing?.Rates.ShownIn(unit, _rateBase) ?? LastKnown(unit),
                     _existing?.Rates.IsByHand(unit) == true, Update);
                 if (_fetchedFor == _builtFor && _fetched is not null)
                 {
@@ -566,7 +570,7 @@ public sealed partial class SnapshotEditorViewModel : ObservableObject
             return;
         }
 
-        if (RateQuotes.Shown(quotes, field.Unit, _mainUnit) is { } found)
+        if (RateQuotes.Shown(quotes, field.Unit, _rateBase) is { } found)
         {
             field.Fill(found.Rate,
                 found.Date == _builtFor ? null : DisplayText.Format(Strings.SnapshotEditor_RateFrom, DisplayText.LongDate(found.Date)));
@@ -580,7 +584,7 @@ public sealed partial class SnapshotEditorViewModel : ObservableObject
 
     /// <summary>The unit's rate in the latest snapshot before the date that has one; empty when none has.</summary>
     private decimal? LastKnown(ValuationUnit unit) =>
-        new RateTable(SnapshotPrefill.Rates(_builtFor, _others)).ShownIn(unit, _mainUnit);
+        new RateTable(SnapshotPrefill.Rates(_builtFor, _others)).ShownIn(unit, _rateBase);
 
     private void Update()
     {
@@ -654,7 +658,7 @@ public sealed partial class SnapshotEditorViewModel : ObservableObject
             return;
         }
 
-        var snapshot = new Snapshot(_id, date, RateTable.FromShown(_mainUnit, shown.ToDictionary(r => r.Unit, r => r.Rate!.Value),
+        var snapshot = new Snapshot(_id, date, RateTable.FromShown(_rateBase, shown.ToDictionary(r => r.Unit, r => r.Rate!.Value),
                 Rates.Where(r => r.IsByHand).Select(r => r.Unit)),
             accounts.Select(a => a!).ToArray(), lines.Select(l => l!).ToArray());
         if (SnapshotChecks.Problem(snapshot, _screen.Today, _others.Select(s => s.Date), _byId) is { } problem)

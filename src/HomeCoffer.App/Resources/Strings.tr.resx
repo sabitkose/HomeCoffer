@@ -589,4 +589,7 @@
   <data name="Assets_FilterBanner" xml:space="preserve"><value>Sahip: {0}. Yalnızca bu varlıklar gösteriliyor; borç, alacak ve net değer gizli.</value></data>
   <data name="Assets_ClearFilter" xml:space="preserve"><value>Temizle</value></data>
   <data name="Snapshot_UnitAssets" xml:space="preserve"><value>{0}: Toplam varlık {1}</value></data>
+  <data name="UnitsEditor_RateDirection" xml:space="preserve"><value>Kur gösterimi ve girişi</value></data>
+  <data name="RateDirection_InMain" xml:space="preserve"><value>1 USD = 40 TRY (ana para birimi cinsinden)</value></data>
+  <data name="RateDirection_InUsd" xml:space="preserve"><value>1 GBP = 1,27 USD (dolar cinsinden)</value></data>
 </root>

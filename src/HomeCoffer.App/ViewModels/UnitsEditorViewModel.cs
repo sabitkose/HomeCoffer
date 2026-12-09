@@ -24,6 +24,7 @@ public sealed partial class UnitsEditorViewModel : ObservableObject
     private readonly IReadOnlyList<CurrencyOption> _currencies;
     private readonly List<ValuationUnit> _units;
     private readonly bool _ready;
+    private readonly IReadOnlyList<CurrencyOption> _cryptos = ValuationUnit.Cryptos.Select(u => new CurrencyOption(Currency.Parse(u.Code), u.Code == "BTC" ? "Bitcoin" : "Ether")).ToArray();
     private Currency? _main;
 
     public UnitsEditorViewModel(BudgetStore store, AssetsViewModel screen)
@@ -34,7 +35,9 @@ public sealed partial class UnitsEditorViewModel : ObservableObject
         var main = UnitSettings.Main(store);
         _units = [.. UnitSettings.Units(store, main)];
         CurrencyChoices = _currencies.Select(c => c.Display).ToArray();
-        AddChoices = [.. Enum.GetValues<Metal>().Select(AssetText.MetalChoice), .. CurrencyChoices];
+        AddChoices = [.. Enum.GetValues<Metal>().Select(AssetText.MetalChoice), .. _cryptos.Select(c => c.Display), .. CurrencyChoices];
+        DirectionChoices = Enum.GetValues<RateDirection>().Select(d => new RateDirectionOption(d, AssetText.DirectionChoice(d))).ToArray();
+        SelectedDirection = DirectionChoices.Single(c => c.Direction == UnitSettings.Direction(store, main));
         WeightChoices = Enum.GetValues<WeightUnit>().Select(u => new WeightUnitOption(u, AssetText.WeightChoice(u))).ToArray();
         SelectedWeight = WeightChoices.Single(c => c.Unit == UnitSettings.Weight(store, main));
         MainCurrencyText = _currencies.FirstOrDefault(c => c.Currency == main)?.Display ?? main.Code;
@@ -48,6 +51,11 @@ public sealed partial class UnitsEditorViewModel : ObservableObject
     public IReadOnlyList<string> AddChoices { get; }
 
     public IReadOnlyList<WeightUnitOption> WeightChoices { get; }
+
+    public IReadOnlyList<RateDirectionOption> DirectionChoices { get; }
+
+    [ObservableProperty]
+    public partial RateDirectionOption SelectedDirection { get; set; }
 
     [ObservableProperty]
     public partial WeightUnitOption SelectedWeight { get; set; }
@@ -83,6 +91,7 @@ public sealed partial class UnitsEditorViewModel : ObservableObject
     {
         var metal = Enum.GetValues<Metal>().Where(m => AssetText.MetalChoice(m) == AddText.Trim()).Select(m => (Metal?)m).FirstOrDefault();
         var unit = metal is { } chosen ? ValuationUnit.MetalGram(chosen)
+            : CurrencyCatalog.Find(_cryptos, AddText)?.Currency is { } coin ? ValuationUnit.Of(coin)
             : CurrencyCatalog.Find(_currencies, AddText)?.Currency is { } currency ? ValuationUnit.Of(currency)
             : (ValuationUnit?)null;
         if (unit is not { } added)
@@ -110,7 +119,7 @@ public sealed partial class UnitsEditorViewModel : ObservableObject
 
         try
         {
-            _store.SaveUnitSettings(main, _units, SelectedWeight.Unit);
+            _store.SaveUnitSettings(main, _units, SelectedWeight.Unit, SelectedDirection.Direction);
             _screen.CloseDialog(changed: true);
         }
         catch (Exception error) when (error is ArgumentException or InvalidOperationException)

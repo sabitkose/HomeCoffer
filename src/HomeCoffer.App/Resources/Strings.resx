@@ -589,4 +589,7 @@
   <data name="Assets_FilterBanner" xml:space="preserve"><value>Owner: {0}. Only these assets are shown; debts, receivables and net worth are hidden.</value></data>
   <data name="Assets_ClearFilter" xml:space="preserve"><value>Clear</value></data>
   <data name="Snapshot_UnitAssets" xml:space="preserve"><value>{0}: Total assets {1}</value></data>
+  <data name="UnitsEditor_RateDirection" xml:space="preserve"><value>Rates are typed and shown</value></data>
+  <data name="RateDirection_InMain" xml:space="preserve"><value>1 USD = 40 TRY (in the main currency)</value></data>
+  <data name="RateDirection_InUsd" xml:space="preserve"><value>1 GBP = 1.27 USD (in US dollars)</value></data>
 </root>

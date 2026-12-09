@@ -19,6 +19,9 @@ internal static class UnitSettings
     /// <summary>The weight unit metal units are shown in: stored, or the usual one for the main currency.</summary>
     public static WeightUnit Weight(BudgetStore store, Currency main) => store.MetalWeightUnit ?? WeightUnits.DefaultFor(main);
 
+    /// <summary>How rates are shown and typed: stored, or the usual one for the main currency.</summary>
+    public static RateDirection Direction(BudgetStore store, Currency main) => store.RateDirection ?? RateDirections.DefaultFor(main);
+
     /// <summary>The currencies of items, cards, personal debts, loans and asset accounts.</summary>
     public static IEnumerable<Currency> CurrenciesInUse(BudgetStore store) =>
         store.LoadItems().Select(i => i.Currency).Concat(store.LoadCards().Select(c => c.Currency))

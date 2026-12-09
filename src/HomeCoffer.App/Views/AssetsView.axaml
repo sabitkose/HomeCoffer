@@ -652,6 +652,11 @@
                   <ComboBox ItemsSource="{Binding WeightChoices}" SelectedItem="{Binding SelectedWeight}" HorizontalAlignment="Stretch"
                             AutomationProperties.Name="{x:Static res:Strings.UnitsEditor_WeightUnit}" />
                 </StackPanel>
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.UnitsEditor_RateDirection}" />
+                  <ComboBox ItemsSource="{Binding DirectionChoices}" SelectedItem="{Binding SelectedDirection}" HorizontalAlignment="Stretch"
+                            AutomationProperties.Name="{x:Static res:Strings.UnitsEditor_RateDirection}" />
+                </StackPanel>
                 <TextBlock Classes="fieldError" Text="{Binding SaveError}" IsVisible="{Binding SaveError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
                   <Button Content="{x:Static res:Strings.Editor_Cancel}" Command="{Binding CancelCommand}" />
