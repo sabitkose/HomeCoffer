@@ -654,4 +654,35 @@ Hata: {1}</value></data>
   <data name="Chart_HoverBreakdown" xml:space="preserve"><value>{0}: para {1}, yatırım {2}, değerli varlık {3}, alacak {4}</value></data>
   <data name="Chart_HoverCompare" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Chart_ClearFilter" xml:space="preserve"><value>Temizle</value></data>
+  <data name="Nav_Sync" xml:space="preserve"><value>Senkron</value></data>
+  <data name="Sync_Title" xml:space="preserve"><value>Senkronizasyon</value></data>
+  <data name="Sync_Intro" xml:space="preserve"><value>Bu bütçeyi paylaşılan bir klasör (Syncthing, Dropbox, ağ sürücüsü…) üzerinden ailenin tüm cihazlarında aynı tutar. Klasöre yazılan her şey şifrelidir; klasör sağlayıcısı okuyamaz.</value></data>
+  <data name="Sync_SetUp" xml:space="preserve"><value>Senkronu kur (klasör seç)…</value></data>
+  <data name="Sync_JoinExisting" xml:space="preserve"><value>Var olan aileye katıl (klasör seç)…</value></data>
+  <data name="Sync_KeyIntro" xml:space="preserve"><value>Bu, ailenizin kurtarma anahtarıdır. Yazıp güvenli bir yerde saklayın: başka cihaz eklemenin ya da veriyi kurtarmanın tek yolu budur. Yalnızca şimdi gösterilir.</value></data>
+  <data name="Sync_ConfirmPrompt" xml:space="preserve"><value>Yazdığınızı doğrulamak için son grubu girin:</value></data>
+  <data name="Sync_Start" xml:space="preserve"><value>Senkronu başlat</value></data>
+  <data name="Sync_Cancel" xml:space="preserve"><value>Vazgeç</value></data>
+  <data name="Sync_EnterKey" xml:space="preserve"><value>Ailenin kurtarma anahtarını girin:</value></data>
+  <data name="Sync_Join" xml:space="preserve"><value>Katıl</value></data>
+  <data name="Sync_Now" xml:space="preserve"><value>Şimdi senkronla</value></data>
+  <data name="Sync_TurnOff" xml:space="preserve"><value>Kapat</value></data>
+  <data name="Sync_FileFallback" xml:space="preserve"><value>Burada sistem gizli deposu yok; anahtar yalnızca sizin okuyabildiğiniz bir dosyada tutuluyor.</value></data>
+  <data name="Sync_LastSync" xml:space="preserve"><value>Son senkron: {0}</value></data>
+  <data name="Sync_NotYet" xml:space="preserve"><value>Henüz senkronlanmadı.</value></data>
+  <data name="Sync_Conflicts" xml:space="preserve"><value>{0} çakışma</value></data>
+  <data name="Sync_Error" xml:space="preserve"><value>Senkron başarısız: {0}</value></data>
+  <data name="Sync_Problems" xml:space="preserve"><value>Klasördeki {0} dosya atlandı.</value></data>
+  <data name="Sync_KeyMissing" xml:space="preserve"><value>Senkron açıktı ama bu cihazda anahtar kalmamış. Kurtarma anahtarıyla yeniden katılın.</value></data>
+  <data name="Sync_FolderHasFamily" xml:space="preserve"><value>Bu klasörde zaten bir aile var. Katılmak için kurtarma anahtarını girin.</value></data>
+  <data name="Sync_FolderUnreadable" xml:space="preserve"><value>Klasör kullanılamadı: {0}</value></data>
+  <data name="Sync_ConfirmWrong" xml:space="preserve"><value>Bu, anahtarın son grubu değil. Yazdığınızı kontrol edin.</value></data>
+  <data name="Sync_KeyCheckFailed" xml:space="preserve"><value>Anahtarda yazım hatası var. Yazılı olanla karşılaştırın.</value></data>
+  <data name="Sync_KeyMalformed" xml:space="preserve"><value>Bu bir kurtarma anahtarı değil (uzunluk ya da karakterler yanlış).</value></data>
+  <data name="Sync_WrongKey" xml:space="preserve"><value>Bu anahtar klasörü açmıyor.</value></data>
+  <data name="Sync_DatabaseNotEmpty" xml:space="preserve"><value>Bu cihazda zaten veri var. Dışa aktarın, sonra temiz bir kurulumdan katılın.</value></data>
+  <data name="Sync_NewerFormat" xml:space="preserve"><value>Klasör daha yeni bir HomeCoffer ile yazılmış. Uygulamayı güncelleyin.</value></data>
+  <data name="Sync_NoFamily" xml:space="preserve"><value>Klasörde henüz aile yok.</value></data>
+  <data name="Sync_PickFolder" xml:space="preserve"><value>Senkron klasörünü seçin</value></data>
+  <data name="Sync_CopyKey" xml:space="preserve"><value>Anahtarı kopyala</value></data>
 </root>

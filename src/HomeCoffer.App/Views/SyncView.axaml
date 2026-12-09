@@ -1,0 +1,59 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="using:HomeCoffer.App.Resources"
+             xmlns:vm="using:HomeCoffer.App.ViewModels"
+             x:Class="HomeCoffer.App.Views.SyncView"
+             x:DataType="vm:SyncViewModel"
+             FontSize="14" Foreground="#1F2937">
+  <ScrollViewer>
+    <StackPanel Margin="24" Spacing="12" MaxWidth="640" HorizontalAlignment="Left">
+      <TextBlock Text="{x:Static res:Strings.Sync_Title}" FontSize="20" FontWeight="SemiBold" />
+      <TextBlock Text="{x:Static res:Strings.Sync_Intro}" TextWrapping="Wrap" Foreground="#4B5563" />
+
+      <StackPanel Spacing="8" IsVisible="{Binding IsOff}">
+        <Button Content="{x:Static res:Strings.Sync_SetUp}" Command="{Binding ChooseFolderCommand}" HorizontalAlignment="Left" />
+        <Button Content="{x:Static res:Strings.Sync_JoinExisting}" Command="{Binding JoinFolderCommand}" HorizontalAlignment="Left" />
+      </StackPanel>
+
+      <StackPanel Spacing="8" IsVisible="{Binding IsConfirmKey}">
+        <TextBlock Text="{Binding FolderPath}" Foreground="#4B5563" TextWrapping="Wrap" />
+        <TextBlock Text="{x:Static res:Strings.Sync_KeyIntro}" TextWrapping="Wrap" />
+        <Border Background="#E5E9F0" CornerRadius="8" Padding="12">
+          <SelectableTextBlock Text="{Binding RecoveryKey}" FontFamily="monospace" FontSize="16" TextWrapping="Wrap" />
+        </Border>
+        <Button Content="{x:Static res:Strings.Sync_CopyKey}" Click="CopyKey" HorizontalAlignment="Left" />
+        <TextBlock Text="{x:Static res:Strings.Sync_ConfirmPrompt}" TextWrapping="Wrap" />
+        <TextBox Text="{Binding ConfirmText}" Width="200" HorizontalAlignment="Left" AutomationProperties.Name="{x:Static res:Strings.Sync_ConfirmPrompt}" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Content="{x:Static res:Strings.Sync_Start}" Command="{Binding ConfirmCommand}" />
+          <Button Content="{x:Static res:Strings.Sync_Cancel}" Command="{Binding CancelCommand}" />
+        </StackPanel>
+      </StackPanel>
+
+      <StackPanel Spacing="8" IsVisible="{Binding IsJoin}">
+        <TextBlock Text="{Binding FolderPath}" Foreground="#4B5563" TextWrapping="Wrap" />
+        <TextBlock Text="{x:Static res:Strings.Sync_EnterKey}" TextWrapping="Wrap" />
+        <TextBox Text="{Binding KeyInput}" FontFamily="monospace" AutomationProperties.Name="{x:Static res:Strings.Sync_EnterKey}" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Content="{x:Static res:Strings.Sync_Join}" Command="{Binding JoinWithKeyCommand}" />
+          <Button Content="{x:Static res:Strings.Sync_Cancel}" Command="{Binding CancelCommand}" />
+        </StackPanel>
+      </StackPanel>
+
+      <StackPanel Spacing="8" IsVisible="{Binding IsOn}">
+        <TextBlock Text="{Binding FolderPath}" Foreground="#4B5563" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding StatusText}" />
+        <TextBlock Text="{Binding ProblemsText}" Foreground="#B91C1C" TextWrapping="Wrap"
+                   IsVisible="{Binding ProblemsText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Content="{x:Static res:Strings.Sync_Now}" Command="{Binding SyncNowCommand}" />
+          <Button Content="{x:Static res:Strings.Sync_TurnOff}" Command="{Binding TurnOffCommand}" />
+        </StackPanel>
+      </StackPanel>
+
+      <TextBlock Text="{x:Static res:Strings.Sync_FileFallback}" Foreground="#92400E" TextWrapping="Wrap" IsVisible="{Binding IsFileFallback}" />
+      <TextBlock Text="{Binding Message}" Foreground="#B91C1C" TextWrapping="Wrap"
+                 IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

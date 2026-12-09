@@ -1,4 +1,7 @@
 using Avalonia.Controls;
+using Avalonia.Platform.Storage;
+using Avalonia.Threading;
+using HomeCoffer.Platform.Secrets;
 using HomeCoffer.App.Demo;
 using HomeCoffer.App.Resources;
 using HomeCoffer.App.Setup;
@@ -88,7 +91,21 @@ public partial class MainWindow : Window
 
     private void ShowShell(BudgetStore store)
     {
-        DataContext = new ShellViewModel(store, _time, OnlineRates.Create(RatesHttp));
+        var directory = Path.GetDirectoryName(BudgetDatabase.DefaultPath)!;
+        var sync = new SyncViewModel(_database, _time, Path.Combine(directory, "sync.json"), new FileSecretStore(directory),
+            PickSyncFolderAsync, run => Dispatcher.UIThread.Invoke(run), action => Dispatcher.UIThread.Post(action));
+        Closed += (_, _) => sync.Dispose();
+        DataContext = new ShellViewModel(store, _time, OnlineRates.Create(RatesHttp), sync);
+    }
+
+    private async Task<string?> PickSyncFolderAsync()
+    {
+        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        {
+            Title = Strings.Sync_PickFolder,
+            AllowMultiple = false,
+        });
+        return folders.Count == 1 ? folders[0].TryGetLocalPath() : null;
     }
 
     /// <summary>

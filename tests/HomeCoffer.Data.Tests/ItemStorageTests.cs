@@ -16,7 +16,11 @@ public sealed class ItemStorageTests : IDisposable
 
     public ItemStorageTests() => _store = NewStore(_database);
 
-    public void Dispose() => _database.Dispose();
+    public void Dispose()
+    {
+        ReplayAssert.Matches(_database);
+        _database.Dispose();
+    }
 
     [Fact]
     public void Items_round_trip_with_every_schedule_shape_and_end_rule()

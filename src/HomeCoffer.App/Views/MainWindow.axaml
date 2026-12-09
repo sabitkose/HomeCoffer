@@ -9,6 +9,7 @@
         Background="#F4F5F7"
         Width="1600" Height="900" WindowStartupLocation="CenterScreen">
   <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+D5" Command="{Binding ShowSyncCommand}" />
     <KeyBinding Gesture="Ctrl+D1" Command="{Binding ShowDashboardCommand}" />
     <KeyBinding Gesture="Ctrl+D2" Command="{Binding ShowPaymentTrackingCommand}" />
     <KeyBinding Gesture="Ctrl+D3" Command="{Binding ShowDebtsCommand}" />
@@ -39,6 +40,8 @@
                 Command="{Binding ShowDebtsCommand}" ToolTip.Tip="Ctrl+3" />
         <Button Classes="screen" Classes.selected="{Binding IsAssetsSelected}" Content="{x:Static res:Strings.Nav_Assets}"
                 Command="{Binding ShowAssetsCommand}" ToolTip.Tip="Ctrl+4" />
+        <Button Classes="screen" Classes.selected="{Binding IsSyncSelected}" Content="{x:Static res:Strings.Nav_Sync}"
+                Command="{Binding ShowSyncCommand}" ToolTip.Tip="Ctrl+5" IsVisible="{Binding HasSync}" />
       </StackPanel>
     </Border>
     <ContentControl Content="{Binding Current}">
@@ -51,6 +54,9 @@
         </DataTemplate>
         <DataTemplate DataType="vm:DebtsViewModel">
           <views:DebtsView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:SyncViewModel">
+          <views:SyncView />
         </DataTemplate>
         <DataTemplate DataType="vm:AssetsViewModel">
           <views:AssetsView />

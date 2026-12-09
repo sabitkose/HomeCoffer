@@ -10,7 +10,11 @@ public sealed class AssetStorageTests : IDisposable
 
     public AssetStorageTests() => _store = NewStore(_database);
 
-    public void Dispose() => _database.Dispose();
+    public void Dispose()
+    {
+        ReplayAssert.Matches(_database);
+        _database.Dispose();
+    }
 
     /// <summary>A gold account costing in TRY: 20 g worth 60,000 TRY from 1 June 2025.</summary>
     internal static Asset Gold(string name = "Gold") =>

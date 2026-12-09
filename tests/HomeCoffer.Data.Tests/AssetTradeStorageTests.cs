@@ -15,7 +15,11 @@ public sealed class AssetTradeStorageTests : IDisposable
         _store.AddAsset(_gold);
     }
 
-    public void Dispose() => _database.Dispose();
+    public void Dispose()
+    {
+        ReplayAssert.Matches(_database);
+        _database.Dispose();
+    }
 
     private AssetTrade Trade(TradeKind kind, DateOnly date, decimal quantity, decimal amount) =>
         new(Guid.NewGuid(), _gold.Id, kind, date, quantity, TL(amount));

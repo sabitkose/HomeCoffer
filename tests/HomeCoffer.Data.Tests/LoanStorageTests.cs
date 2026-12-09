@@ -11,7 +11,11 @@ public sealed class LoanStorageTests : IDisposable
 
     public LoanStorageTests() => _store = NewStore(_database);
 
-    public void Dispose() => _database.Dispose();
+    public void Dispose()
+    {
+        ReplayAssert.Matches(_database);
+        _database.Dispose();
+    }
 
     /// <summary>A TRY loan: 12 monthly instalments of 25,000 on the 10th from 10 January 2026, principal 280,000.</summary>
     internal static (Loan Loan, LoanStart Start) NewLoan(string name = "Home loan")

@@ -20,7 +20,11 @@ public sealed class DebtStorageTests : IDisposable
         _store.AddDebt(_debt);
     }
 
-    public void Dispose() => _database.Dispose();
+    public void Dispose()
+    {
+        ReplayAssert.Matches(_database);
+        _database.Dispose();
+    }
 
     [Fact]
     public void A_debt_round_trips_with_every_field()

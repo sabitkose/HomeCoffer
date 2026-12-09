@@ -23,8 +23,8 @@ public sealed class BudgetDatabaseTests : IDisposable
     {
         using var database = BudgetDatabase.OpenInMemory();
 
-        Assert.Equal(8, BudgetDatabase.LatestVersion);
-        Assert.Equal(8L, database.Scalar("PRAGMA user_version;"));
+        Assert.Equal(9, BudgetDatabase.LatestVersion);
+        Assert.Equal(9L, database.Scalar("PRAGMA user_version;"));
         Assert.Equal(0L, database.Scalar("SELECT COUNT(*) FROM change_log;"));
     }
 

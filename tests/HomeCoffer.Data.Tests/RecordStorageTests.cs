@@ -20,7 +20,11 @@ public sealed class RecordStorageTests : IDisposable
         _store.AddItem(_market);
     }
 
-    public void Dispose() => _database.Dispose();
+    public void Dispose()
+    {
+        ReplayAssert.Matches(_database);
+        _database.Dispose();
+    }
 
     [Fact]
     public void Records_of_a_month_range_include_both_ends()
@@ -76,7 +80,7 @@ public sealed class RecordStorageTests : IDisposable
     {
         _store.AddEntry(_rent.Id, M(2026, 6), TL(15000), D(2026, 6, 5));
 
-        _database.Execute($"UPDATE items SET planned_amount = '17000' WHERE id = '{_rent.Id.Value:D}';");
+        _store.UpdateItem(_rent with { PlannedAmount = TL(17000) });
 
         Assert.Equal(TL(15000), _store.RecordOf(_rent.Id, M(2026, 6))!.PlannedAtRealization);
         Assert.Equal(TL(17000), _store.LoadItem(_rent.Id).PlannedAmount);

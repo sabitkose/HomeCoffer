@@ -272,5 +272,27 @@ internal static class Migrations
         ALTER TABLE asset_accounts ADD COLUMN liquid INTEGER NOT NULL DEFAULT 1;
         UPDATE asset_accounts SET liquid = 0 WHERE kind IN ('Home', 'Car', 'Other');
         """,
+        """
+        ALTER TABLE change_log ADD COLUMN seen TEXT NOT NULL DEFAULT '{}';
+
+        CREATE TABLE entity_versions (
+            entity TEXT PRIMARY KEY NOT NULL,
+            device_id TEXT NOT NULL,
+            seq INTEGER NOT NULL,
+            at_utc TEXT NOT NULL,
+            change_id TEXT NOT NULL);
+
+        CREATE TABLE conflicts (
+            id TEXT PRIMARY KEY NOT NULL,
+            entity TEXT NOT NULL,
+            kept_change_id TEXT NOT NULL,
+            other_change_id TEXT NOT NULL,
+            detected_utc TEXT NOT NULL,
+            resolved INTEGER NOT NULL DEFAULT 0);
+
+        CREATE TABLE sync_positions (
+            device_id TEXT PRIMARY KEY NOT NULL,
+            applied_seq INTEGER NOT NULL);
+        """,
     ];
 }

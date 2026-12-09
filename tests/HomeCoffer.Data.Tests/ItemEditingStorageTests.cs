@@ -23,7 +23,11 @@ public sealed class ItemEditingStorageTests : IDisposable
         _store.AddItem(_water);
     }
 
-    public void Dispose() => _database.Dispose();
+    public void Dispose()
+    {
+        ReplayAssert.Matches(_database);
+        _database.Dispose();
+    }
 
     [Fact]
     public void Realized_cells_are_reported_per_item()
