@@ -612,4 +612,25 @@
 File: {0}
 
 Error: {1}</value></data>
+  <data name="Chart_Title" xml:space="preserve"><value>Net worth history</value></data>
+  <data name="Chart_Unit" xml:space="preserve"><value>Unit</value></data>
+  <data name="Chart_Range" xml:space="preserve"><value>Range</value></data>
+  <data name="Chart_Range1" xml:space="preserve"><value>1 year</value></data>
+  <data name="Chart_Range3" xml:space="preserve"><value>3 years</value></data>
+  <data name="Chart_Range5" xml:space="preserve"><value>5 years</value></data>
+  <data name="Chart_RangeAll" xml:space="preserve"><value>All</value></data>
+  <data name="Chart_ShowDebt" xml:space="preserve"><value>Show total debt</value></data>
+  <data name="Chart_LogScale" xml:space="preserve"><value>Logarithmic scale</value></data>
+  <data name="Chart_LogHint" xml:space="preserve"><value>A logarithmic scale may be easier to read.</value></data>
+  <data name="Chart_ShowTable" xml:space="preserve"><value>Show as table</value></data>
+  <data name="Chart_HideTable" xml:space="preserve"><value>Show as chart</value></data>
+  <data name="Chart_Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Chart_Gross" xml:space="preserve"><value>Gross</value></data>
+  <data name="Chart_Debt" xml:space="preserve"><value>Debt</value></data>
+  <data name="Chart_Net" xml:space="preserve"><value>Net</value></data>
+  <data name="Chart_NeedTwo" xml:space="preserve"><value>Two snapshots are needed to draw the history.</value></data>
+  <data name="Chart_SummaryUp" xml:space="preserve"><value>Net worth rose from {0} to {1} between {2} and {3}, up {4}%.</value></data>
+  <data name="Chart_SummaryDown" xml:space="preserve"><value>Net worth fell from {0} to {1} between {2} and {3}, down {4}%.</value></data>
+  <data name="Chart_SummaryFlat" xml:space="preserve"><value>Net worth stayed at {0} between {1} and {2}.</value></data>
+  <data name="Chart_Hover" xml:space="preserve"><value>{0}: gross {1}, debt {2}, net {3}</value></data>
 </root>

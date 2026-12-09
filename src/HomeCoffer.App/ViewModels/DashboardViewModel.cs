@@ -52,6 +52,9 @@ public sealed partial class DashboardViewModel : ObservableObject
 
     public ObservableCollection<NetWorthCardViewModel> Cards { get; } = [];
 
+    /// <summary>The net worth history chart below the cards.</summary>
+    public NetWorthChartViewModel Chart { get; } = new();
+
     [ObservableProperty]
     public partial bool HasNoSnapshots { get; private set; }
 
@@ -196,6 +199,7 @@ public sealed partial class DashboardViewModel : ObservableObject
         var assets = _store.LoadAssetStates().ToDictionary(s => s.Asset.Id, s => s.Asset);
         var yearStart = _store.Calendar.RangeOf(_store.Calendar.YearOf(Today)).Start;
         var today = _fetched is null ? null : NetWorthCards.TodaysRates(snapshots, _fetched);
+        Chart.Load(snapshots, units, main, assets, UnitSettings.Weight(_store, main.AsCurrency));
         Cards.Clear();
         foreach (var card in NetWorthCards.Of([.. units.Where(u => u == main), .. units.Where(u => u != main)], snapshots, assets, yearStart, today))
         {
