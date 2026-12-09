@@ -421,19 +421,29 @@ public sealed partial class BudgetStore
     private void Write(string kind, string payload, Action<SqliteTransaction> apply)
     {
         using var transaction = _database.Connection.BeginTransaction();
+        var id = Codec.Id(Guid.NewGuid());
         using (var log = _database.Command(
             """
-            INSERT INTO change_log (id, device_id, seq, at_utc, kind, payload)
-            VALUES ($id, $device, (SELECT COALESCE(MAX(seq), 0) + 1 FROM change_log WHERE device_id = $device), $at, $kind, $payload);
+            INSERT INTO change_log (id, device_id, seq, at_utc, kind, payload, seen)
+            VALUES ($id, $device, (SELECT COALESCE(MAX(seq), 0) + 1 FROM change_log WHERE device_id = $device), $at, $kind, $payload,
+                    (SELECT json_group_object(device_id, seq) FROM (
+                        SELECT device_id, applied_seq AS seq FROM sync_positions
+                        UNION ALL
+                        SELECT $device, COALESCE(MAX(seq), 0) FROM change_log WHERE device_id = $device)));
             """,
             transaction))
         {
-            Add(log, "$id", Codec.Id(Guid.NewGuid()));
+            Add(log, "$id", id);
             Add(log, "$device", Codec.Id(_database.DeviceId));
             Add(log, "$at", Codec.Timestamp(_time.GetUtcNow()));
             Add(log, "$kind", kind);
             Add(log, "$payload", payload);
             log.ExecuteNonQuery();
+        }
+
+        if (ChangeEntity.Of(kind, payload) is { } entity)
+        {
+            _database.RecordEntityVersion(entity, id, transaction);
         }
 
         apply(transaction);

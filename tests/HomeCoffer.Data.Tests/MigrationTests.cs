@@ -44,7 +44,7 @@ public sealed class MigrationTests : IDisposable
         using var database = BudgetDatabase.OpenFile(DbPath);
         var store = NewStore(database);
 
-        Assert.Equal(8L, database.Scalar("PRAGMA user_version;"));
+        Assert.Equal(9L, database.Scalar("PRAGMA user_version;"));
         var record = Assert.Single(store.LoadRecords(new Domain.Periods.BudgetYear(2026, 1)));
         Assert.Equal(item, record.Line.Value);
         Assert.Equal(TL(15000), record.PlannedAtRealization);
@@ -92,7 +92,7 @@ public sealed class MigrationTests : IDisposable
         using var database = BudgetDatabase.OpenFile(DbPath);
         var store = NewStore(database);
 
-        Assert.Equal(8L, database.Scalar("PRAGMA user_version;"));
+        Assert.Equal(9L, database.Scalar("PRAGMA user_version;"));
         Assert.Equal("Everyday card", Assert.Single(store.LoadCards()).Name);
         Assert.Equal(TL(12000), Assert.Single(store.LoadRecords(new Domain.Periods.BudgetYear(2026, 1))).Actual);
         Assert.Empty(store.LoadDebts());
@@ -121,7 +121,7 @@ public sealed class MigrationTests : IDisposable
         using var database = BudgetDatabase.OpenFile(DbPath);
         var store = NewStore(database);
 
-        Assert.Equal(8L, database.Scalar("PRAGMA user_version;"));
+        Assert.Equal(9L, database.Scalar("PRAGMA user_version;"));
         Assert.Equal("Brother", Assert.Single(store.LoadDebts()).Counterparty);
         Assert.Empty(store.LoadLoans());
     }
@@ -149,7 +149,7 @@ public sealed class MigrationTests : IDisposable
         using var database = BudgetDatabase.OpenFile(DbPath);
         var store = NewStore(database);
 
-        Assert.Equal(8L, database.Scalar("PRAGMA user_version;"));
+        Assert.Equal(9L, database.Scalar("PRAGMA user_version;"));
         Assert.Equal("Home loan", Assert.Single(store.LoadLoans()).Name);
         Assert.Empty(store.LoadAssetStates());
     }
@@ -178,7 +178,7 @@ public sealed class MigrationTests : IDisposable
         using var database = BudgetDatabase.OpenFile(DbPath);
         var store = NewStore(database);
 
-        Assert.Equal(8L, database.Scalar("PRAGMA user_version;"));
+        Assert.Equal(9L, database.Scalar("PRAGMA user_version;"));
         var state = Assert.Single(store.LoadAssetStates());
         Assert.Equal(gold, state.Asset.Id.Value);
         Assert.Null(state.Asset.CloseDate);
@@ -213,7 +213,7 @@ public sealed class MigrationTests : IDisposable
         using var database = BudgetDatabase.OpenFile(DbPath);
         var store = NewStore(database);
 
-        Assert.Equal(8L, database.Scalar("PRAGMA user_version;"));
+        Assert.Equal(9L, database.Scalar("PRAGMA user_version;"));
         var asset = Assert.Single(store.LoadAssetStates()).Asset;
         Assert.Equal(HomeCoffer.Domain.Assets.MetalSpec.GoldGram, asset.Metal);
         var rates = Assert.Single(store.LoadSnapshots()).Rates;
@@ -247,7 +247,7 @@ public sealed class MigrationTests : IDisposable
         using var database = BudgetDatabase.OpenFile(DbPath);
         var store = NewStore(database);
 
-        Assert.Equal(8L, database.Scalar("PRAGMA user_version;"));
+        Assert.Equal(9L, database.Scalar("PRAGMA user_version;"));
         var assets = store.LoadAssetStates().Select(s => s.Asset).ToArray();
         Assert.All(assets, a => Assert.Null(a.Owner));
         Assert.Equal([true, false], assets.Select(a => a.IsLiquid));

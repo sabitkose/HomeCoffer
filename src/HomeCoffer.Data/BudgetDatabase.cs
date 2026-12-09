@@ -109,13 +109,60 @@ public sealed class BudgetDatabase : IDisposable
             return;
         }
 
+        var before = version;
         for (var next = version + 1; next <= LatestVersion; next++)
         {
             Execute(Migrations.Scripts[next - 1], transaction);
             Execute(string.Create(CultureInfo.InvariantCulture, $"PRAGMA user_version = {next};"), transaction);
         }
 
+        if (before is > 0 and < EntityVersionsSchema)
+        {
+            BackfillEntityVersions(transaction);
+        }
+
         transaction.Commit();
+    }
+
+    /// <summary>The schema version that added <c>entity_versions</c>.</summary>
+    private const int EntityVersionsSchema = 9;
+
+    /// <summary>Notes that change-log row <paramref name="changeId"/> is now the last change to <paramref name="entity"/>.</summary>
+    internal void RecordEntityVersion(string entity, string changeId, SqliteTransaction transaction)
+    {
+        using var command = Command(
+            """
+            INSERT INTO entity_versions (entity, device_id, seq, at_utc, change_id)
+            SELECT $entity, device_id, seq, at_utc, id FROM change_log WHERE id = $change
+            ON CONFLICT (entity) DO UPDATE SET device_id = excluded.device_id, seq = excluded.seq,
+                at_utc = excluded.at_utc, change_id = excluded.change_id;
+            """,
+            transaction);
+        command.Parameters.AddWithValue("$entity", entity);
+        command.Parameters.AddWithValue("$change", changeId);
+        command.ExecuteNonQuery();
+    }
+
+    /// <summary>Fills <c>entity_versions</c> from the log of a database made before it existed.</summary>
+    private void BackfillEntityVersions(SqliteTransaction transaction)
+    {
+        var rows = new List<(string Id, string Kind, string Payload)>();
+        using (var command = Command("SELECT id, kind, payload FROM change_log ORDER BY at_utc, device_id, seq;", transaction))
+        using (var reader = command.ExecuteReader())
+        {
+            while (reader.Read())
+            {
+                rows.Add((reader.GetString(0), reader.GetString(1), reader.GetString(2)));
+            }
+        }
+
+        foreach (var (id, kind, payload) in rows)
+        {
+            if (ChangeEntity.Of(kind, payload) is { } entity)
+            {
+                RecordEntityVersion(entity, id, transaction);
+            }
+        }
     }
 
     private Guid LoadOrCreateDeviceId()
