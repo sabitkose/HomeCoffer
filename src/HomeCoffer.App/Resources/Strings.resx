@@ -707,4 +707,22 @@ Error: {1}</value></data>
   <data name="Goals_TargetInvalid" xml:space="preserve"><value>Enter a target amount greater than zero.</value></data>
   <data name="Goals_DateRequired" xml:space="preserve"><value>Pick a target date.</value></data>
   <data name="Goals_ChartLine" xml:space="preserve"><value>Hedef — {0}: {1}</value></data>
+  <data name="Setup_MembersTitle" xml:space="preserve"><value>Family members</value></data>
+  <data name="Setup_MembersHint" xml:space="preserve"><value>Add the people who share this budget (optional). Pick which one uses this computer; it is remembered on this device only.</value></data>
+  <data name="Setup_MemberName" xml:space="preserve"><value>Name to add</value></data>
+  <data name="Setup_ThisDevice" xml:space="preserve"><value>This computer belongs to</value></data>
+  <data name="Setup_SyncTitle" xml:space="preserve"><value>Sync with other devices</value></data>
+  <data name="Setup_SyncHint" xml:space="preserve"><value>Choose a shared folder that your cloud client keeps in sync (Syncthing, Dropbox, a network drive…) to use the budget on several devices. Everything written there is encrypted. You can also skip this and set it up later.</value></data>
+  <data name="Setup_ChooseFolder" xml:space="preserve"><value>Choose folder…</value></data>
+  <data name="Setup_NoFolderChosen" xml:space="preserve"><value>No folder chosen.</value></data>
+  <data name="Setup_FolderHasFamily" xml:space="preserve"><value>This folder already holds a family. To join it, go back to the first step and choose "Join an existing family".</value></data>
+  <data name="Setup_KeyTitle" xml:space="preserve"><value>Recovery key</value></data>
+  <data name="Setup_KeyWarning" xml:space="preserve"><value>If every device is lost and this key is lost too, the data cannot be recovered.</value></data>
+  <data name="Setup_JoinLink" xml:space="preserve"><value>I am joining a family that already uses HomeCoffer…</value></data>
+  <data name="Setup_JoinTitle" xml:space="preserve"><value>Join a family</value></data>
+  <data name="Setup_JoinHint" xml:space="preserve"><value>Choose the family's shared folder and enter its recovery key. This device must be new (no data yet).</value></data>
+  <data name="Setup_PickJoinFolder" xml:space="preserve"><value>Choose the family's folder first.</value></data>
+  <data name="Setup_JoinMemberTitle" xml:space="preserve"><value>Who uses this computer?</value></data>
+  <data name="Setup_JoinMemberHint" xml:space="preserve"><value>Pick the family member this computer belongs to; it is remembered on this device only.</value></data>
+  <data name="Setup_JoinNoMembers" xml:space="preserve"><value>The family has no members yet; you can add them later in Assets.</value></data>
 </root>

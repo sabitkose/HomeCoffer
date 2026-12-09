@@ -6,6 +6,8 @@ using HomeCoffer.Domain.Periods;
 using HomeCoffer.Domain.Scheduling;
 using HomeCoffer.Domain.Snapshots;
 using HomeCoffer.Domain.Tracking;
+using HomeCoffer.Platform.Secrets;
+using HomeCoffer.Sync;
 
 namespace HomeCoffer.App.Setup;
 
@@ -176,5 +178,22 @@ public static class SetupWriter
         var worth = row.Kind.IsValued() ? row.Amount : rates.Convert(row.Amount, UnitOf(row, main), ValuationUnit.Of(main));
         var start = new StartPosition(quantity, decimal.Round(worth, 2), today);
         return new Asset(id, name, row.Kind, row.Kind.HoldsCurrency() ? row.HeldCurrency : null, main, start);
+    }
+
+    /// <summary>
+    /// Saves what stays on this device once the wizard finished: the family key and sync folder (sync then starts with
+    /// the window) and the family member this device belongs to.
+    /// </summary>
+    public static void SaveDevice(SetupOutcome outcome, string syncSettingsPath, ISecretStore secrets, string deviceSettingsPath)
+    {
+        ArgumentNullException.ThrowIfNull(outcome);
+        ArgumentNullException.ThrowIfNull(secrets);
+        if (outcome.Sync is { } sync)
+        {
+            secrets.Save(SyncViewModel.KeyName, sync.Key.ToBytes());
+            new SyncSettings(true, sync.FolderPath, null, null).Save(syncSettingsPath);
+        }
+
+        DeviceSettings.SaveMember(deviceSettingsPath, outcome.DeviceMember);
     }
 }

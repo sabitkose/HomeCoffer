@@ -22,7 +22,8 @@ public sealed class SetupWizardTests : IDisposable
     {
         var clock = new SetupClock();
         _store = new BudgetStore(_database, clock);
-        _wizard = new SetupWizardViewModel(_store, clock, _rates, "en", _languages.Add, () => _finished++);
+        _wizard = new SetupWizardViewModel(_store, clock, _rates, "en", _languages.Add, () => _finished++,
+            new SetupSyncHost(_database, () => Task.FromResult<string?>(null)));
     }
 
     public void Dispose() => _database.Dispose();
@@ -102,7 +103,8 @@ public sealed class SetupWizardTests : IDisposable
         Assert.Equal("TR", _store.Country);
         Assert.Equal(Currency.Parse("TRY"), _store.MainCurrency);
         Assert.NotNull(_wizard.Debts);
-        Assert.True(_wizard.IsLast);
+        Assert.False(_wizard.IsLast);
+        Assert.False(_wizard.CanJoin);
         Assert.Equal(0, _finished);
         Assert.Empty(_store.LoadItems());
     }
@@ -133,7 +135,7 @@ public sealed class SetupWizardTests : IDisposable
         Assert.True(_wizard.HasRates);
         Assert.Equal("40", _wizard.Rates.Single(r => r.Unit == ValuationUnit.Usd).Text);
         Assert.Equal("4000", _wizard.Rates.Single(r => r.Unit == ValuationUnit.GoldGram).Text);
-        GoTo(SetupStep.Debts);
+        GoTo(SetupStep.SyncFolder);
         _wizard.FinishCommand.Execute(null);
 
         Assert.Equal(1, _finished);
@@ -164,8 +166,9 @@ public sealed class SetupWizardTests : IDisposable
 
         GoTo(SetupStep.Debts);
         _wizard.Rates[0].Text = "";
-        _wizard.FinishCommand.Execute(null);
+        _wizard.NextCommand.Execute(null);
 
+        Assert.Equal(SetupStep.Debts, _wizard.Step);
         Assert.Equal(0, _finished);
         Assert.True(_wizard.ShowsRatesOnDebts);
         Assert.Empty(_store.LoadSnapshots());
@@ -178,7 +181,7 @@ public sealed class SetupWizardTests : IDisposable
         GoTo(SetupStep.Items);
 
         _wizard.SkipCommand.Execute(null);
-        GoTo(SetupStep.Debts);
+        GoTo(SetupStep.SyncFolder);
         _wizard.FinishCommand.Execute(null);
 
         Assert.Null(_wizard.Error);

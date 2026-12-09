@@ -7,10 +7,14 @@ using HomeCoffer.App.Resources;
 using HomeCoffer.App.Setup;
 using HomeCoffer.Data;
 using HomeCoffer.Domain.Assets;
+using HomeCoffer.Domain.Family;
 using HomeCoffer.Domain.Monetary;
 using HomeCoffer.Domain.Periods;
 using HomeCoffer.Domain.Scheduling;
 using HomeCoffer.Domain.Snapshots;
+using HomeCoffer.Sync;
+using HomeCoffer.Sync.Crypto;
+using HomeCoffer.Sync.Folder;
 
 namespace HomeCoffer.App.ViewModels;
 
@@ -21,6 +25,13 @@ public enum SetupStep
     Items,
     Assets,
     Debts,
+    Members,
+    SyncFolder,
+    RecoveryKey,
+
+    // The "join an existing family" path.
+    JoinKey,
+    JoinMember,
 }
 
 /// <summary>A choice in a list: a language code, a day or a month, with its text.</summary>
@@ -202,6 +213,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         [AssetKind.Cash, AssetKind.BankAccount, AssetKind.Currency, AssetKind.Metal, AssetKind.Home, AssetKind.Car, AssetKind.Other];
 
     private readonly BudgetStore _staging;
+    private readonly SetupSyncHost _sync;
     private readonly TimeProvider _time;
     private readonly IRateSource _rateSource;
     private readonly Action<string> _languageChanged;
@@ -217,10 +229,13 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     /// <param name="rateSource">Today's rates for the first snapshot; null fetches nothing.</param>
     /// <param name="language">The UI language in use.</param>
     /// <param name="languageChanged">Applies and saves a picked UI language; the view is then rebuilt.</param>
-    /// <param name="finished">Called after <see cref="Finish"/> wrote everything into the staging store.</param>
+    /// <param name="sync">The staging database and the folder picker the sync steps and the join path need.</param>
+    /// <param name="finished">Called after <see cref="Finish"/> wrote everything into the staging store; <see cref="Outcome"/> is then set.</param>
     public SetupWizardViewModel(BudgetStore staging, TimeProvider time, IRateSource? rateSource, string language,
-        Action<string> languageChanged, Action finished)
+        Action<string> languageChanged, Action finished, SetupSyncHost sync)
     {
+        _sync = sync ?? throw new ArgumentNullException(nameof(sync));
+        Members = CreateMembers();
         _staging = staging ?? throw new ArgumentNullException(nameof(staging));
         _time = time ?? throw new ArgumentNullException(nameof(time));
         _rateSource = rateSource ?? NoRateSource.Instance;
@@ -243,7 +258,8 @@ public sealed partial class SetupWizardViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsBasics), nameof(IsPeriod), nameof(IsItems), nameof(IsAssets), nameof(IsDebts),
-        nameof(CanGoBack), nameof(IsLast), nameof(StepText), nameof(StepTitle), nameof(CanSkip))]
+        nameof(IsMembers), nameof(IsSyncFolder), nameof(IsRecoveryKey), nameof(IsJoinKey), nameof(IsJoinMember),
+        nameof(CanGoBack), nameof(IsLast), nameof(StepText), nameof(StepTitle), nameof(CanSkip), nameof(CanJoin))]
     public partial SetupStep Step { get; private set; }
 
     public bool IsBasics => Step == SetupStep.Basics;
@@ -256,14 +272,28 @@ public sealed partial class SetupWizardViewModel : ObservableObject
 
     public bool IsDebts => Step == SetupStep.Debts;
 
-    public bool CanGoBack => Step != SetupStep.Basics;
+    public bool IsMembers => Step == SetupStep.Members;
 
-    public bool IsLast => Step == SetupStep.Debts;
+    public bool IsSyncFolder => Step == SetupStep.SyncFolder;
 
-    public bool CanSkip => Step != SetupStep.Debts;
+    public bool IsRecoveryKey => Step == SetupStep.RecoveryKey;
 
-    /// <summary>"Step 2 of 5".</summary>
-    public string StepText => DisplayText.Format(Strings.Setup_StepOf, (int)Step + 1, 5);
+    public bool IsJoinKey => Step == SetupStep.JoinKey;
+
+    public bool IsJoinMember => Step == SetupStep.JoinMember;
+
+    /// <summary>The joined data is already in the staging store, so the last join step cannot be undone.</summary>
+    public bool CanGoBack => Step is not (SetupStep.Basics or SetupStep.JoinMember);
+
+    public bool IsLast => Step is SetupStep.RecoveryKey or SetupStep.JoinMember
+        || (Step == SetupStep.SyncFolder && Folder is null);
+
+    public bool CanSkip => Step is not (SetupStep.Debts or SetupStep.RecoveryKey or SetupStep.JoinKey);
+
+    /// <summary>"Step 2 of 8".</summary>
+    public string StepText => Joining
+        ? DisplayText.Format(Strings.Setup_StepOf, Step switch { SetupStep.Basics => 1, SetupStep.JoinKey => 2, _ => 3 }, 3)
+        : DisplayText.Format(Strings.Setup_StepOf, (int)Step + 1, 8);
 
     public string StepTitle => Step switch
     {
@@ -271,8 +301,22 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         SetupStep.Period => Strings.Setup_PeriodTitle,
         SetupStep.Items => Strings.Setup_ItemsTitle,
         SetupStep.Assets => Strings.Setup_AssetsTitle,
-        _ => Strings.Setup_DebtsTitle,
+        SetupStep.Debts => Strings.Setup_DebtsTitle,
+        SetupStep.Members => Strings.Setup_MembersTitle,
+        SetupStep.SyncFolder => Strings.Setup_SyncTitle,
+        SetupStep.RecoveryKey => Strings.Setup_KeyTitle,
+        SetupStep.JoinKey => Strings.Setup_JoinTitle,
+        _ => Strings.Setup_JoinMemberTitle,
     };
+
+    private static SetupStep NextOf(SetupStep step, bool joining) => step switch
+    {
+        SetupStep.Basics when joining => SetupStep.JoinKey,
+        SetupStep.JoinKey => SetupStep.JoinMember,
+        _ => step + 1,
+    };
+
+    private static SetupStep PreviousOf(SetupStep step) => step == SetupStep.JoinKey ? SetupStep.Basics : step - 1;
 
     [ObservableProperty]
     public partial string? Error { get; private set; }
@@ -280,29 +324,34 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     [RelayCommand]
     private void Back()
     {
-        if (Step > SetupStep.Basics && !IsDialogOpen)
+        if (CanGoBack && !IsDialogOpen)
         {
             Error = null;
-            Go(Step - 1);
+            if (Step == SetupStep.JoinKey)
+            {
+                Joining = false;
+            }
+
+            Go(PreviousOf(Step));
         }
     }
 
     [RelayCommand]
     private void Next()
     {
-        if (IsDialogOpen || Step == SetupStep.Debts || !Validate())
+        if (IsDialogOpen || IsLast || !Validate())
         {
             return;
         }
 
-        Go(Step + 1);
+        Go(NextOf(Step, Joining));
     }
 
     /// <summary>Leaves the step out: steps 1–2 go back to their defaults, items and assets are unticked.</summary>
     [RelayCommand]
     private void Skip()
     {
-        if (IsDialogOpen || Step == SetupStep.Debts)
+        if (IsDialogOpen || !CanSkip)
         {
             return;
         }
@@ -332,9 +381,26 @@ public sealed partial class SetupWizardViewModel : ObservableObject
                 }
 
                 break;
+            case SetupStep.Members:
+                Members.Clear();
+                ThisDevice = null;
+                break;
+            case SetupStep.SyncFolder:
+                Folder = null;
+                break;
+            case SetupStep.JoinMember:
+                JoinMember = null;
+                break;
         }
 
-        Next();
+        if (IsLast)
+        {
+            Finish();
+        }
+        else
+        {
+            Next();
+        }
     }
 
     private void Go(SetupStep step)
@@ -350,6 +416,13 @@ public sealed partial class SetupWizardViewModel : ObservableObject
             BuildAssets();
             StartFetch();
             UpdateRates();
+        }
+
+        if (step == SetupStep.RecoveryKey && _pendingKey is null)
+        {
+            _pendingKey = FamilyKey.Generate();
+            RecoveryKey = _pendingKey.ToRecoveryKey();
+            ConfirmText = string.Empty;
         }
 
         if (step == SetupStep.Debts)
@@ -380,6 +453,9 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         SetupStep.Basics => ValidateBasics(),
         SetupStep.Items => ValidateItems(),
         SetupStep.Assets => ValidateAssets(),
+        SetupStep.Debts => ValidateRates(),
+        SetupStep.Members => ValidateMembers(),
+        SetupStep.JoinKey => TryJoin(),
         _ => true,
     };
 
@@ -732,39 +808,84 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     [ObservableProperty]
     public partial bool ShowsRatesOnDebts { get; private set; }
 
-    /// <summary>Writes the ticked items, the assets and the first snapshot into the staging store, then hands it back.</summary>
+    /// <summary>Whether the first snapshot has every rate it needs; otherwise the rate fields show on step 5.</summary>
+    private bool ValidateRates()
+    {
+        UpdateRates();
+        if (Assets.Any(r => r.Parse() is not null) && Rates.Any(r => r.Parse() is null))
+        {
+            ShowsRatesOnDebts = true;
+            return Fail(Strings.Setup_FixRates);
+        }
+
+        return true;
+    }
+
+    /// <summary>Writes the ticked items, the assets, the family and the first snapshot into the staging store, then hands it back.</summary>
     [RelayCommand]
     private void Finish()
     {
-        if (IsDialogOpen || Step != SetupStep.Debts)
+        if (IsDialogOpen || !IsLast)
         {
             return;
         }
 
         Error = null;
-        var main = MainCurrency!.Value;
-        var items = Items.Select(r => r.Parse()).OfType<SetupItem>().ToArray();
-        var assets = Assets.Select(r => r.Parse()).OfType<SetupAsset>().ToArray();
-        UpdateRates();
-        var rates = Rates.Select(r => (r.Unit, Rate: r.Parse())).ToArray();
-        if (assets.Length > 0 && rates.Any(r => r.Rate is null))
+        if (Joining)
         {
-            ShowsRatesOnDebts = true;
-            Error = Strings.Setup_FixRates;
+            Outcome = new SetupOutcome(new SetupSync(_joinFolder!, _joinKey!), JoinMember?.Id);
+            _finished();
             return;
         }
 
+        if (Step == SetupStep.RecoveryKey && !ConfirmedKey())
+        {
+            return;
+        }
+
+        var main = MainCurrency!.Value;
+        var items = Items.Select(r => r.Parse()).OfType<SetupItem>().ToArray();
+        var assets = Assets.Select(r => r.Parse()).OfType<SetupAsset>().ToArray();
+        if (!ValidateRates())
+        {
+            return;
+        }
+
+        var rates = Rates.Select(r => (r.Unit, Rate: r.Parse())).ToArray();
         try
         {
             SetupWriter.SaveSettings(_staging, Country!.Code, main, Period, CheckedUnits());
             SetupWriter.AddAssetsAndSnapshot(_staging, assets, main, rates.Where(r => r.Rate is not null).ToDictionary(r => r.Unit, r => r.Rate!.Value), Today,
                 Rates.Where(r => r.IsByHand).Select(r => r.Unit));
             SetupWriter.AddItems(_staging, items, main, Today);
+            if (Members.Count > 0)
+            {
+                _staging.SaveFamilyMembers(Members.Select(m => new FamilyMember(m.Id, m.Name.Trim())).ToArray());
+            }
         }
         catch (Exception error) when (error is InvalidOperationException or ArgumentException)
         {
             Error = Strings.Editor_SaveFailed;
             return;
+        }
+
+        if (Folder is not null && _pendingKey is not null)
+        {
+            try
+            {
+                FolderSync.CreateFamily(new DirectorySyncFolder(Folder), _pendingKey, _time);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                Error = DisplayText.Format(Strings.Sync_FolderUnreadable, error.Message);
+                return;
+            }
+
+            Outcome = new SetupOutcome(new SetupSync(Folder, _pendingKey), ThisDevice?.Id);
+        }
+        else
+        {
+            Outcome = new SetupOutcome(null, ThisDevice?.Id);
         }
 
         _finished();

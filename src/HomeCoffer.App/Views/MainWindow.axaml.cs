@@ -130,10 +130,17 @@ public partial class MainWindow : Window
             {
                 _database.Dispose();
                 staging.CopyTo(BudgetDatabase.DefaultPath);
+                var directory = Path.GetDirectoryName(BudgetDatabase.DefaultPath)!;
+                if (wizard!.Outcome is { } outcome)
+                {
+                    SetupWriter.SaveDevice(outcome, Path.Combine(directory, "sync.json"), new FileSecretStore(directory), DeviceSettings.DefaultPath);
+                }
+
                 _database = BudgetDatabase.OpenFile(BudgetDatabase.DefaultPath);
                 InitializeComponent(); // the screen switcher again, in the language picked in the wizard
                 ShowShell(new BudgetStore(_database, _time));
-            });
+            },
+            new SetupSyncHost(staging, PickSyncFolderAsync));
         DataContext = null;
         Content = new SetupWizardView { DataContext = wizard };
     }
