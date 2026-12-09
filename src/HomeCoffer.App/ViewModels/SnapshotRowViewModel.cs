@@ -17,12 +17,15 @@ public sealed partial class SnapshotRowViewModel : ObservableObject
     private readonly string[] _columnCells;
     private readonly WeightUnit _weight;
     private readonly bool _assetsOnly;
+    private readonly ValuationUnit _main;
+    private IReadOnlyList<string>? _history;
 
     public SnapshotRowViewModel(Snapshot snapshot, IReadOnlyList<SnapshotColumn> columns, IReadOnlyList<ValuationUnit> units, ValuationUnit main,
         ValuationUnit shown, IReadOnlyDictionary<AssetId, AssetState> states, AssetsViewModel screen, WeightUnit weight = WeightUnit.Gram,
         bool assetsOnly = false)
     {
         _weight = weight;
+        _main = main;
         _assetsOnly = assetsOnly;
         ArgumentNullException.ThrowIfNull(units);
         ArgumentNullException.ThrowIfNull(states);
@@ -78,6 +81,9 @@ public sealed partial class SnapshotRowViewModel : ObservableObject
 
     public bool HasWarnings => WarningLines.Count > 0;
 
+    /// <summary>The snapshot's saved versions, newest first; read from the change log when first asked.</summary>
+    public IReadOnlyList<string> HistoryLines => !IsOpen ? [] : _history ??= SnapshotHistoryText.Entries(_screen.HistoryOf(Id), _assets, _main, _weight);
+
     [ObservableProperty]
     public partial bool IsOpen { get; private set; }
 
@@ -97,7 +103,11 @@ public sealed partial class SnapshotRowViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void Toggle() => IsOpen = !IsOpen;
+    private void Toggle()
+    {
+        IsOpen = !IsOpen;
+        OnPropertyChanged(nameof(HistoryLines));
+    }
 
     [RelayCommand]
     private void Delete() => ConfirmingDelete = true;

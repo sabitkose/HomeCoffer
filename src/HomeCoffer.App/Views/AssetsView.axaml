@@ -182,6 +182,8 @@
                           <ItemsControl ItemsSource="{Binding CorrectedLines}" ItemTemplate="{StaticResource TextLine}" IsVisible="{Binding HasCorrected}" />
                           <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Snapshot_Warnings}" IsVisible="{Binding HasWarnings}" />
                           <ItemsControl ItemsSource="{Binding WarningLines}" ItemTemplate="{StaticResource TextLine}" IsVisible="{Binding HasWarnings}" />
+                          <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Snapshot_History}" />
+                          <ItemsControl ItemsSource="{Binding HistoryLines}" ItemTemplate="{StaticResource TextLine}" />
                           <StackPanel Orientation="Horizontal" Spacing="8">
                             <Button Content="{x:Static res:Strings.Card_Edit}" Command="{Binding EditCommand}" />
                             <Button Content="{x:Static res:Strings.Snapshot_Delete}" Command="{Binding DeleteCommand}" IsVisible="{Binding !ConfirmingDelete}"

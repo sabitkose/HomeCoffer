@@ -163,6 +163,23 @@ public sealed class SnapshotEditorTests : EditorFixture
         Assert.Equal(2200m, saved.Accounts.Single(l => l.Account == _wallet.Id).Amount);
     }
 
+    [Fact]
+    public void An_opened_row_lists_its_saved_versions_newest_first()
+    {
+        var editor = Edit();
+        Field(editor, _wallet).AmountText = "2200";
+        editor.SaveCommand.Execute(null);
+        var row = _screen.SnapshotRows.Single(r => r.Id == _june.Id);
+        Assert.Empty(row.HistoryLines); // not read until the row is opened
+
+        row.ToggleCommand.Execute(null);
+
+        Assert.Equal(2, row.HistoryLines.Count);
+        Assert.Contains(_wallet.Name, row.HistoryLines[0]);
+        Assert.Contains("2,200", row.HistoryLines[0]);
+        Assert.DoesNotContain(_wallet.Name, row.HistoryLines[1]);
+    }
+
     private SnapshotEditorViewModel Edit()
     {
         _screen.SnapshotRows.Single(r => r.Id == _june.Id).EditCommand.Execute(null);
