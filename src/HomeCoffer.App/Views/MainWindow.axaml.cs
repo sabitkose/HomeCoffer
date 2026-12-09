@@ -14,18 +14,29 @@ public partial class MainWindow : Window
     private static readonly HttpClient RatesHttp = CreateRatesHttp();
 
     private readonly TimeProvider _time = TimeProvider.System;
-    private BudgetDatabase _database;
+    private BudgetDatabase _database = null!; // set before the shell or wizard is shown
 
     public MainWindow()
     {
         InitializeComponent();
-        _database = BudgetDatabase.OpenFile(BudgetDatabase.DefaultPath);
+        try
+        {
+            _database = BudgetDatabase.OpenFile(BudgetDatabase.DefaultPath);
+        }
+        catch (Exception ex) when (ex is Microsoft.Data.Sqlite.SqliteException or InvalidOperationException or IOException
+                                       or UnauthorizedAccessException)
+        {
+            ShowOpenFailure(ex);
+            return;
+        }
+
         Closed += (_, _) => _database.Dispose();
         var store = new BudgetStore(_database, _time);
         var demo = Environment.GetCommandLineArgs().Contains("--demo", StringComparer.Ordinal);
         if (demo && store.IsEmpty)
         {
-            DemoData.Seed(store, DateOnly.FromDateTime(_time.GetLocalNow().DateTime));
+            SeedDemo();
+            store = new BudgetStore(_database, _time);
         }
         else if (!demo && store.NeedsSetup)
         {
@@ -34,6 +45,45 @@ public partial class MainWindow : Window
         }
 
         ShowShell(store);
+    }
+
+    /// <summary>Tells the user the database could not be opened (nothing is written) instead of closing silently.</summary>
+    private void ShowOpenFailure(Exception error)
+    {
+        DataContext = null;
+        Content = new ScrollViewer
+        {
+            Content = new StackPanel
+            {
+                Margin = new Avalonia.Thickness(24),
+                Spacing = 12,
+                Children =
+                {
+                    new TextBlock { Text = Strings.DbOpenFailed_Title, FontSize = 20, FontWeight = Avalonia.Media.FontWeight.SemiBold },
+                    new TextBlock
+                    {
+#pragma warning disable CA1863 // shown once
+                        Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.DbOpenFailed_Body,
+                            BudgetDatabase.DefaultPath, error.Message),
+#pragma warning restore CA1863
+                        TextWrapping = Avalonia.Media.TextWrapping.Wrap,
+                    },
+                },
+            },
+        };
+    }
+
+    /// <summary>
+    /// Writes the demo data on an in-memory database and copies it over the empty file in one step, so an
+    /// interrupted run never leaves a half-filled file.
+    /// </summary>
+    private void SeedDemo()
+    {
+        using var staging = BudgetDatabase.OpenInMemory();
+        DemoData.Seed(new BudgetStore(staging, _time), DateOnly.FromDateTime(_time.GetLocalNow().DateTime));
+        _database.Dispose();
+        staging.CopyTo(BudgetDatabase.DefaultPath);
+        _database = BudgetDatabase.OpenFile(BudgetDatabase.DefaultPath);
     }
 
     private void ShowShell(BudgetStore store)

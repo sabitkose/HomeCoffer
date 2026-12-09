@@ -606,4 +606,10 @@
   <data name="Export_Done" xml:space="preserve"><value>Saved {0}.</value></data>
   <data name="Export_Failed" xml:space="preserve"><value>The file could not be saved: {0}</value></data>
   <data name="Export_SheetName" xml:space="preserve"><value>Net worth history</value></data>
+  <data name="DbOpenFailed_Title" xml:space="preserve"><value>HomeCoffer could not open your data</value></data>
+  <data name="DbOpenFailed_Body" xml:space="preserve"><value>The database file could not be opened, so nothing was changed. Close other copies of HomeCoffer and start it again. If the problem stays, keep the file and report the error below.
+
+File: {0}
+
+Error: {1}</value></data>
 </root>
