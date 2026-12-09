@@ -684,4 +684,5 @@ Error: {1}</value></data>
   <data name="Sync_NewerFormat" xml:space="preserve"><value>The folder was written by a newer HomeCoffer. Update the app.</value></data>
   <data name="Sync_NoFamily" xml:space="preserve"><value>The folder holds no family yet.</value></data>
   <data name="Sync_PickFolder" xml:space="preserve"><value>Choose the sync folder</value></data>
+  <data name="Sync_CopyKey" xml:space="preserve"><value>Copy key</value></data>
 </root>

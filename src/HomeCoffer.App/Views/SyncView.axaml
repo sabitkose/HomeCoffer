@@ -19,8 +19,9 @@
         <TextBlock Text="{Binding FolderPath}" Foreground="#4B5563" TextWrapping="Wrap" />
         <TextBlock Text="{x:Static res:Strings.Sync_KeyIntro}" TextWrapping="Wrap" />
         <Border Background="#E5E9F0" CornerRadius="8" Padding="12">
-          <TextBlock Text="{Binding RecoveryKey}" FontFamily="monospace" FontSize="16" TextWrapping="Wrap" IsHitTestVisible="True" />
+          <SelectableTextBlock Text="{Binding RecoveryKey}" FontFamily="monospace" FontSize="16" TextWrapping="Wrap" />
         </Border>
+        <Button Content="{x:Static res:Strings.Sync_CopyKey}" Click="CopyKey" HorizontalAlignment="Left" />
         <TextBlock Text="{x:Static res:Strings.Sync_ConfirmPrompt}" TextWrapping="Wrap" />
         <TextBox Text="{Binding ConfirmText}" Width="200" HorizontalAlignment="Left" AutomationProperties.Name="{x:Static res:Strings.Sync_ConfirmPrompt}" />
         <StackPanel Orientation="Horizontal" Spacing="8">

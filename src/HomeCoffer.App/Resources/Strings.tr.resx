@@ -684,4 +684,5 @@ Hata: {1}</value></data>
   <data name="Sync_NewerFormat" xml:space="preserve"><value>Klasör daha yeni bir HomeCoffer ile yazılmış. Uygulamayı güncelleyin.</value></data>
   <data name="Sync_NoFamily" xml:space="preserve"><value>Klasörde henüz aile yok.</value></data>
   <data name="Sync_PickFolder" xml:space="preserve"><value>Senkron klasörünü seçin</value></data>
+  <data name="Sync_CopyKey" xml:space="preserve"><value>Anahtarı kopyala</value></data>
 </root>
