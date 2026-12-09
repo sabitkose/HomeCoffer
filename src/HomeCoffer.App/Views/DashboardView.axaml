@@ -168,6 +168,31 @@
               </ItemsControl>
             </StackPanel>
           </Button>
+          <Button Classes="box" Command="{Binding ShowAssetsCommand}" AutomationProperties.Name="{x:Static res:Strings.Dashboard_MyAssets}">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="boxTitle" Text="{x:Static res:Strings.Dashboard_MyAssets}" />
+              <TextBlock Classes="muted" Text="{x:Static res:Strings.Dashboard_NoGains}" IsVisible="{Binding !Gains.Count}" />
+              <ItemsControl ItemsSource="{Binding Gains}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><StackPanel Spacing="10" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:GainRowViewModel">
+                    <StackPanel Spacing="2">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="muted" Text="{x:Static res:Strings.Dashboard_GainTotal}" />
+                        <TextBlock Grid.Column="1" Classes="change" Classes.down="{Binding IsLoss}" Text="{Binding TotalText}" FontWeight="SemiBold" />
+                      </Grid>
+                      <TextBlock Classes="muted" FontSize="12" Text="{Binding BestText}" TextWrapping="Wrap"
+                                 IsVisible="{Binding BestText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                      <TextBlock Classes="muted" FontSize="12" Text="{Binding WorstText}" TextWrapping="Wrap"
+                                 IsVisible="{Binding WorstText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Button>
         </ctl:StretchWrapPanel>
       </StackPanel>
     </ScrollViewer>
