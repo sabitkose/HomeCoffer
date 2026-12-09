@@ -1,0 +1,60 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: win-x64, os: windows-latest }
+          - { rid: linux-x64, os: ubuntu-latest }
+          - { rid: osx-arm64, os: macos-latest }
+          - { rid: osx-x64, os: macos-latest }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Publish
+        shell: bash
+        run: >
+          dotnet publish src/HomeCoffer.Desktop -c Release -r ${{ matrix.rid }}
+          --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:GenerateDocumentationFile=false
+          -o publish/HomeCoffer-${{ matrix.rid }}
+      - name: Archive
+        shell: bash
+        run: |
+          cp LICENSE THIRD-PARTY-NOTICES.md publish/HomeCoffer-${{ matrix.rid }}/
+          cd publish
+          if [ "${{ matrix.rid }}" = "win-x64" ]; then
+            7z a HomeCoffer-${{ matrix.rid }}.zip HomeCoffer-${{ matrix.rid }}
+          else
+            zip -r HomeCoffer-${{ matrix.rid }}.zip HomeCoffer-${{ matrix.rid }}
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HomeCoffer-${{ matrix.rid }}
+          path: publish/*.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" dist/*.zip --repo "${{ github.repository }}" --draft --generate-notes --title "${{ github.ref_name }}"

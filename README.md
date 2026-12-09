@@ -5,17 +5,31 @@ and asset management. Family members install it on their own computers and share
 through their own cloud folder (Dropbox, Google Drive, OneDrive, ...), end-to-end encrypted.
 There is no server and no account.
 
-> **Status:** pre-alpha. The design is complete and the technology spike (`spike/`) has validated
-> the stack on Windows, macOS, Linux and Android. Product development has started under `src/`.
+> **Status:** pre-release, working towards v1.0. v1.0 is a local-only app: your data stays in a SQLite
+> file on your computer. Cloud-folder sync with end-to-end encryption, the net worth chart and goals
+> are planned for v1.1.
 
-## Planned features
+## Features
+
+Available now:
 
 - Payment tracking: a 12-month grid of planned and actual income and expenses, with recurring entries.
-- Debts and credit cards, including minimum and partial payments.
-- Asset history: periodic counts of cash, investments, valuables and receivables, in multiple currencies.
-- Dashboard with net worth history, goals and native reminders.
+- Debts: personal debts, loans and credit cards (statements, minimum and partial payments).
+- Asset history: periodic counts of cash, bank, metals, crypto and receivables in multiple currencies,
+  with online exchange rates, change history and CSV / Excel export.
+- Dashboard with net worth, "My assets" and debt summaries.
+- Setup wizard (or `--demo` sample data); localized UI (English and Turkish), regional formats follow the OS.
+
+Planned (v1.1+):
+
 - Multi-device sync through a user-owned cloud folder, end-to-end encrypted, no data overwritten on conflicts.
-- Localized UI (English and Turkish first); regional formats follow the OS.
+- Net worth history chart, goals and native reminders.
+
+## Download
+
+Prebuilt self-contained builds for Windows, macOS and Linux are attached to each
+[GitHub release](https://github.com/sabitkose/HomeCoffer/releases). Unzip and run `HomeCoffer.Desktop`.
+The builds are not code-signed, so Windows SmartScreen and macOS Gatekeeper may ask for confirmation.
 
 ## Technology
 

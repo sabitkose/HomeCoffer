@@ -142,7 +142,7 @@
                                AutomationProperties.Name="{x:Static res:Strings.Setup_Name}" />
                       <TextBlock Grid.Column="2" Classes="caption" Text="{Binding DetailsText}" VerticalAlignment="Center" />
                       <TextBox Grid.Column="3" Text="{Binding AmountText}" IsEnabled="{Binding IsChecked}" HorizontalContentAlignment="Right"
-                               Watermark="{x:Static res:Strings.Setup_Amount}" AutomationProperties.Name="{x:Static res:Strings.Setup_Amount}" />
+                               PlaceholderText="{x:Static res:Strings.Setup_Amount}" AutomationProperties.Name="{x:Static res:Strings.Setup_Amount}" />
                       <ComboBox Grid.Column="4" ItemsSource="{Binding Months}" SelectedItem="{Binding Month}" IsVisible="{Binding HasMonth}"
                                 IsEnabled="{Binding IsChecked}" HorizontalAlignment="Stretch" MaxDropDownHeight="400"
                                 ToolTip.Tip="{x:Static res:Strings.Setup_FirstMonth}" AutomationProperties.Name="{x:Static res:Strings.Setup_FirstMonth}" />
@@ -173,7 +173,7 @@
                                  AutomationProperties.Name="{x:Static res:Strings.Setup_Name}" />
                         <TextBlock Grid.Column="2" Classes="caption" Text="{Binding KindText}" VerticalAlignment="Center" />
                         <TextBox Grid.Column="3" Text="{Binding AmountText}" IsEnabled="{Binding IsChecked}" HorizontalContentAlignment="Right"
-                                 Watermark="{x:Static res:Strings.Setup_Amount}" AutomationProperties.Name="{x:Static res:Strings.Setup_Amount}" />
+                                 PlaceholderText="{x:Static res:Strings.Setup_Amount}" AutomationProperties.Name="{x:Static res:Strings.Setup_Amount}" />
                         <TextBlock Grid.Column="4" Text="{Binding UnitText}" VerticalAlignment="Center" />
                         <Button Grid.Column="5" Content="{x:Static res:Strings.Setup_Remove}" Command="{Binding RemoveCommand}"
                                 IsVisible="{Binding CanRemove}" />
@@ -188,7 +188,7 @@
                 <ComboBox ItemsSource="{Binding AddKinds}" SelectedItem="{Binding AddKind}" MinWidth="180"
                           AutomationProperties.Name="{x:Static res:Strings.Setup_AddKind}" />
                 <AutoCompleteBox Text="{Binding AddCurrencyText}" ItemsSource="{Binding CurrencyChoices}" FilterMode="Contains" MinWidth="240"
-                                 IsVisible="{Binding AddNeedsCurrency}" Watermark="{x:Static res:Strings.Setup_AddCurrency}"
+                                 IsVisible="{Binding AddNeedsCurrency}" PlaceholderText="{x:Static res:Strings.Setup_AddCurrency}"
                                  AutomationProperties.Name="{x:Static res:Strings.Setup_AddCurrency}" />
                 <Button Content="{x:Static res:Strings.Setup_AddRow}" Command="{Binding AddAssetCommand}" />
               </StackPanel>
