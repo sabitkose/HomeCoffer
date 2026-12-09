@@ -1,4 +1,6 @@
 using HomeCoffer.App.ViewModels;
+using HomeCoffer.Domain.Assets;
+using HomeCoffer.Domain.Family;
 using HomeCoffer.Domain.Snapshots;
 using static HomeCoffer.App.Tests.SnapshotSeed;
 
@@ -81,5 +83,66 @@ public sealed class NetWorthChartTests : EditorFixture
         Assert.True(chart.SuggestLog);
         chart.IsLog = true;
         Assert.False(chart.SuggestLog);
+    }
+
+    [Fact]
+    public void Breakdown_tables_the_subtotals_and_comparison_the_percent_of_every_unit()
+    {
+        var wallet = AddWallet(Store);
+        Count(Store, D(2026, 1, 1), new SnapshotAccountLine(wallet.Id, 4000m));
+        Count(Store, D(2026, 6, 1), new SnapshotAccountLine(wallet.Id, 5000m));
+        var chart = Open().Chart;
+
+        chart.SelectedMode = chart.Modes.Single(m => m.Mode == ChartMode.Breakdown);
+        Assert.Equal(4, chart.TableHeaders.Count);
+        Assert.Equal(2, chart.Rows.Count);
+        Assert.False(chart.CanScale);
+
+        chart.SelectedMode = chart.Modes.Single(m => m.Mode == ChartMode.Compare);
+        Assert.False(chart.PicksUnit);
+        Assert.Equal(2, chart.Lines.Count);
+        Assert.Equal(["+25%", "+25%"], chart.Rows[1].Cells);
+        Assert.Contains("+25%", chart.SummaryText);
+        Assert.Contains("+25%", chart.HoverAt(1));
+    }
+
+    [Fact]
+    public void An_owner_filter_draws_gross_only_and_hides_debt_and_net()
+    {
+        var mum = new FamilyMember(FamilyMemberId.New(), "Mum");
+        Store.SaveFamilyMembers([mum]);
+        var wallet = new Asset(AssetId.New(), "Mum's wallet", AssetKind.Cash, Lira, Lira) { Owner = mum.Id };
+        Store.AddAsset(wallet);
+        var shared = AddBank(Store);
+        Count(Store, D(2026, 1, 1), new SnapshotAccountLine(wallet.Id, 1000m), new SnapshotAccountLine(shared.Id, 3000m));
+        Count(Store, D(2026, 6, 1), new SnapshotAccountLine(wallet.Id, 2000m), new SnapshotAccountLine(shared.Id, 3000m));
+        var chart = Open().Chart;
+        Assert.True(chart.HasOwnerFilter);
+        Assert.Equal([4000m, 5000m], chart.Points.Select(p => p.Gross));
+
+        chart.OwnerFilter = chart.OwnerFilters.Single(o => o.Member == mum.Id);
+
+        Assert.True(chart.IsFiltered);
+        Assert.False(chart.CanDebt);
+        Assert.Equal([1000m, 2000m], chart.Points.Select(p => p.Gross));
+        Assert.Single(chart.TableHeaders);
+        Assert.NotNull(chart.FilterBannerText);
+
+        chart.ClearFilterCommand.Execute(null);
+        Assert.False(chart.IsFiltered);
+    }
+
+    [Fact]
+    public void Opening_a_mark_asks_for_that_snapshot()
+    {
+        var wallet = AddWallet(Store);
+        Count(Store, D(2026, 1, 1), new SnapshotAccountLine(wallet.Id, 4000m));
+        var newest = Count(Store, D(2026, 6, 1), new SnapshotAccountLine(wallet.Id, 5000m));
+        SnapshotId? opened = null;
+        var chart = new DashboardViewModel(Store, Time, null, () => { }, openSnapshot: id => opened = id).Chart;
+
+        chart.Open(1);
+
+        Assert.Equal(newest.Id, opened);
     }
 }

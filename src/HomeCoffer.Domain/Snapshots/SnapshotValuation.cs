@@ -4,12 +4,15 @@ namespace HomeCoffer.Domain.Snapshots;
 
 /// <summary>A snapshot counted in one unit.</summary>
 public sealed record SnapshotTotals(ValuationUnit Unit, decimal MoneyAssets, decimal Investments, decimal Valuables, decimal Receivables,
-    decimal TotalDebt)
+    decimal TotalDebt, decimal LiquidAssets = 0, decimal LoanDebt = 0)
 {
     /// <summary>Money assets, investments, valuables and receivables.</summary>
     public decimal TotalAssets => MoneyAssets + Investments + Valuables + Receivables;
 
     public decimal NetWorth => TotalAssets - TotalDebt;
+
+    /// <summary>Liquid accounts and receivables minus the short-term debts (every debt except the loans' remaining principal).</summary>
+    public decimal LiquidNet => LiquidAssets - (TotalDebt - LoanDebt);
 }
 
 /// <summary>Converts every figure and line with the snapshot's rates (through USD) and adds them up.</summary>
@@ -35,10 +38,17 @@ public static class SnapshotValuation
         }
 
         var sums = new decimal[4];
+        var liquid = 0m;
+        var loans = 0m;
         foreach (var line in accounts)
         {
             var asset = assets[line.Account];
-            sums[(int)SnapshotRules.SubtotalOf(asset.Kind)] += rates.Convert(SnapshotRules.Worth(asset, line), SnapshotRules.UnitOf(asset, line), unit);
+            var worth = rates.Convert(SnapshotRules.Worth(asset, line), SnapshotRules.UnitOf(asset, line), unit);
+            sums[(int)SnapshotRules.SubtotalOf(asset.Kind)] += worth;
+            if (asset.IsLiquid)
+            {
+                liquid += worth;
+            }
         }
 
         var debt = 0m;
@@ -48,14 +58,19 @@ public static class SnapshotValuation
             if (line.Side == DebtSide.Receivable)
             {
                 sums[(int)Subtotal.Receivables] += amount;
+                liquid += amount;
             }
             else
             {
                 debt += amount;
+                if (line.Source == DebtSource.Loan)
+                {
+                    loans += amount;
+                }
             }
         }
 
         return new SnapshotTotals(unit, sums[(int)Subtotal.MoneyAssets], sums[(int)Subtotal.Investments], sums[(int)Subtotal.Valuables],
-            sums[(int)Subtotal.Receivables], debt);
+            sums[(int)Subtotal.Receivables], debt, liquid, loans);
     }
 }

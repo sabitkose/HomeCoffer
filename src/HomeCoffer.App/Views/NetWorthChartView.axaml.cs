@@ -11,7 +11,7 @@ using ScottPlot.Avalonia;
 
 namespace HomeCoffer.App.Views;
 
-/// <summary>Draws <see cref="NetWorthChartViewModel"/> with ScottPlot: gross, net and optional debt lines over dates.</summary>
+/// <summary>Draws <see cref="NetWorthChartViewModel"/> with ScottPlot: lines, stacked areas or percent lines over dates.</summary>
 public partial class NetWorthChartView : UserControl
 {
     private readonly AvaPlot _plot = new() { Focusable = true };
@@ -26,7 +26,7 @@ public partial class NetWorthChartView : UserControl
         _plot.UserInputProcessor.Disable();
         _plot.PointerMoved += (_, e) =>
         {
-            if (Points.Count == 0)
+            if (Marks.Count == 0)
             {
                 return;
             }
@@ -35,21 +35,45 @@ public partial class NetWorthChartView : UserControl
             var scale = (float)(TopLevel.GetTopLevel(this)?.RenderScaling ?? 1);
             Select(Nearest(_plot.Plot.GetCoordinates(new Pixel((float)p.X * scale, (float)p.Y * scale)).X));
         };
-        _plot.KeyDown += (_, e) =>
+        _plot.PointerPressed += (_, e) =>
         {
-            if (Points.Count == 0 || e.Key is not (Key.Left or Key.Right))
+            if (Marks.Count == 0 || !e.GetCurrentPoint(_plot).Properties.IsLeftButtonPressed)
             {
                 return;
             }
 
-            var from = _selected < 0 ? Points.Count - 1 : _selected;
-            Select(Math.Clamp(from + (e.Key == Key.Right ? 1 : -1), 0, Points.Count - 1));
+            var p = e.GetPosition(_plot);
+            var scale = (float)(TopLevel.GetTopLevel(this)?.RenderScaling ?? 1);
+            _model?.Open(Nearest(_plot.Plot.GetCoordinates(new Pixel((float)p.X * scale, (float)p.Y * scale)).X));
+        };
+        _plot.KeyDown += (_, e) =>
+        {
+            if (Marks.Count == 0 || e.Key is not (Key.Left or Key.Right or Key.Enter))
+            {
+                return;
+            }
+
+            if (e.Key == Key.Enter)
+            {
+                if (_selected >= 0)
+                {
+                    _model?.Open(_selected);
+                }
+            }
+            else
+            {
+                var from = _selected < 0 ? Marks.Count - 1 : _selected;
+                Select(Math.Clamp(from + (e.Key == Key.Right ? 1 : -1), 0, Marks.Count - 1));
+            }
+
             e.Handled = true;
         };
         DataContextChanged += (_, _) => Attach();
     }
 
     private IReadOnlyList<NetWorthPoint> Points => _model?.Points ?? [];
+
+    private IReadOnlyList<ChartMark> Marks => _model?.Marks ?? [];
 
     private void Attach()
     {
@@ -69,7 +93,8 @@ public partial class NetWorthChartView : UserControl
 
     private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(NetWorthChartViewModel.Points) or nameof(NetWorthChartViewModel.ShowDebt) or nameof(NetWorthChartViewModel.IsLog))
+        if (e.PropertyName is nameof(NetWorthChartViewModel.Marks) or nameof(NetWorthChartViewModel.ShowDebt) or nameof(NetWorthChartViewModel.ShowLiquid)
+            or nameof(NetWorthChartViewModel.IsLog))
         {
             Redraw();
         }
@@ -83,14 +108,14 @@ public partial class NetWorthChartView : UserControl
         }
     }
 
-    private static double X(NetWorthPoint p) => p.Date.ToDateTime(TimeOnly.MinValue).ToOADate();
+    private static double X(DateOnly date) => date.ToDateTime(TimeOnly.MinValue).ToOADate();
 
     private int Nearest(double x)
     {
         var best = 0;
-        for (var i = 1; i < Points.Count; i++)
+        for (var i = 1; i < Marks.Count; i++)
         {
-            if (Math.Abs(X(Points[i]) - x) < Math.Abs(X(Points[best]) - x))
+            if (Math.Abs(X(Marks[i].Date) - x) < Math.Abs(X(Marks[best].Date) - x))
             {
                 best = i;
             }
@@ -105,25 +130,46 @@ public partial class NetWorthChartView : UserControl
         plot.Clear();
         _selected = -1;
         _marker = null;
-        if (_model is not { } model || Points.Count < 2)
+        if (_model is not { } model || !model.HasChart)
         {
             _plot.Refresh();
             return;
         }
 
-        var log = model.IsLog;
-        AddLine(Points, p => p.Gross, "#2F7D9E", 1.5f, LinePattern.Solid, Strings.Chart_Gross, log);
-        AddLine(Points, p => p.Net, "#1E3A5F", 3.5f, LinePattern.Solid, Strings.Chart_Net, log);
-        if (model.ShowDebt)
+        var log = model.IsLog && model.IsSingle;
+        if (model.IsCompare)
         {
-            AddLine(Points, p => p.Debt, "#B91C1C", 1.5f, LinePattern.Dashed, Strings.Chart_Debt, log);
+            DrawComparison(model);
+        }
+        else if (model.IsBreakdown)
+        {
+            DrawBreakdown(model);
+        }
+        else
+        {
+            AddLine(Points, p => p.Gross, "#2F7D9E", 1.5f, LinePattern.Solid, Strings.Chart_Gross, log);
+            if (!model.IsFiltered)
+            {
+                AddLine(Points, p => p.Net, "#1E3A5F", 3.5f, LinePattern.Solid, Strings.Chart_Net, log);
+            }
+
+            if (model.ShowDebt && model.CanDebt)
+            {
+                AddLine(Points, p => p.Debt, "#B91C1C", 1.5f, LinePattern.Dashed, Strings.Chart_Debt, log);
+            }
+
+            if (model.ShowLiquid && model.CanDebt)
+            {
+                AddLine(Points, p => p.LiquidNet, "#15803D", 2f, LinePattern.Dotted, Strings.Chart_LiquidNet, log);
+            }
         }
 
         plot.Axes.DateTimeTicksBottom();
         // ScottPlot renders on its own thread: capture plain values, never touch controls in the formatter.
+        var percent = model.IsCompare;
         var ticks = new ScottPlot.TickGenerators.NumericAutomatic
         {
-            LabelFormatter = v => Compact(log ? Math.Pow(10, v) : v),
+            LabelFormatter = v => percent ? Compact(v) + "%" : Compact(log ? Math.Pow(10, v) : v),
         };
         if (log)
         {
@@ -138,6 +184,48 @@ public partial class NetWorthChartView : UserControl
         _plot.Refresh();
     }
 
+    private static readonly string[] Palette = ["#1E3A5F", "#B45309", "#15803D", "#7C3AED", "#BE185D", "#0E7490", "#4D7C0F", "#9F1239"];
+
+    private static readonly LinePattern[] Patterns = [LinePattern.Solid, LinePattern.Dashed, LinePattern.Dotted];
+
+    private void DrawComparison(NetWorthChartViewModel model)
+    {
+        var index = 0;
+        foreach (var line in model.Lines)
+        {
+            var scatter = _plot.Plot.Add.Scatter(line.Points.Select(p => X(p.Date)).ToArray(), line.Points.Select(p => (double)p.Percent).ToArray());
+            scatter.LegendText = model.UnitTitle(line.Unit);
+            scatter.LineWidth = 2.5f;
+            scatter.LinePattern = Patterns[index % Patterns.Length];
+            scatter.Color = Color.FromHex(Palette[index % Palette.Length]);
+            scatter.MarkerSize = 4;
+            index++;
+        }
+    }
+
+    /// <summary>Money, investments, valuables and receivables stacked on top of each other.</summary>
+    private void DrawBreakdown(NetWorthChartViewModel model)
+    {
+        var xs = Points.Select(p => X(p.Date)).ToArray();
+        var bands = new (string Name, string Color, Func<NetWorthPoint, decimal> Value)[]
+        {
+            (Strings.Chart_Money, "#2F7D9E", p => p.MoneyAssets),
+            (Strings.Chart_Investments, "#B45309", p => p.Investments),
+            (Strings.Chart_Valuables, "#7C3AED", p => p.Valuables),
+            (Strings.Chart_Receivables, "#15803D", p => p.Receivables),
+        };
+        var lower = new double[xs.Length];
+        foreach (var (name, color, value) in bands)
+        {
+            var upper = lower.Select((l, i) => l + (double)value(Points[i])).ToArray();
+            var fill = _plot.Plot.Add.FillY(xs, lower, upper);
+            fill.LegendText = name;
+            fill.FillColor = Color.FromHex(color).WithAlpha(0.75);
+            fill.LineColor = Color.FromHex(color);
+            lower = upper;
+        }
+    }
+
     private void AddLine(IReadOnlyList<NetWorthPoint> points, Func<NetWorthPoint, decimal> value, string color, float width,
         LinePattern pattern, string name, bool log)
     {
@@ -147,7 +235,7 @@ public partial class NetWorthChartView : UserControl
             return;
         }
 
-        var xs = shown.Select(X).ToArray();
+        var xs = shown.Select(p => X(p.Date)).ToArray();
         var ys = shown.Select(p => log ? Math.Log10((double)value(p)) : (double)value(p)).ToArray();
         var line = _plot.Plot.Add.Scatter(xs, ys);
         line.LegendText = name;
@@ -167,27 +255,42 @@ public partial class NetWorthChartView : UserControl
 
     private void Select(int index)
     {
-        if (_model is not { } model || index == _selected)
+        if (_model is not { } model || index == _selected || index >= Marks.Count)
         {
             return;
         }
 
         _selected = index;
-        Hover.Text = model.HoverText(Points[index]);
+        Hover.Text = model.HoverAt(index);
         AutomationProperties.SetHelpText(_plot, Hover.Text);
         if (_marker is not null)
         {
             _plot.Plot.Remove(_marker);
+            _marker = null;
         }
 
-        var net = (double)Points[index].Net;
-        if (!model.IsLog || net > 0)
+        var y = MarkerY(model, index);
+        if (y is { } value)
         {
-            _marker = _plot.Plot.Add.Marker(X(Points[index]), model.IsLog ? Math.Log10(net) : net);
+            _marker = _plot.Plot.Add.Marker(X(Marks[index].Date), value);
             _marker.MarkerSize = 12;
             _marker.Color = Color.FromHex("#1E3A5F");
         }
 
         _plot.Refresh();
+    }
+
+    /// <summary>Where the selection dot sits: on the net line, the stack's top, or the first unit's percentage; null when off the log scale.</summary>
+    private double? MarkerY(NetWorthChartViewModel model, int index)
+    {
+        if (model.IsCompare)
+        {
+            var date = Marks[index].Date;
+            return model.Lines.Select(l => l.Points.FirstOrDefault(p => p.Date == date)).FirstOrDefault(p => p is not null) is { } hit ? (double)hit.Percent : null;
+        }
+
+        var point = Points[index];
+        var value = (double)(model.IsBreakdown || model.IsFiltered ? point.Gross : point.Net);
+        return !model.IsLog || !model.IsSingle ? value : value > 0 ? Math.Log10(value) : null;
     }
 }

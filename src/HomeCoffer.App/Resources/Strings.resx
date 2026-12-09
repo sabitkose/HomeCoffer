@@ -633,4 +633,25 @@ Error: {1}</value></data>
   <data name="Chart_SummaryDown" xml:space="preserve"><value>Net worth fell from {0} to {1} between {2} and {3}, down {4}%.</value></data>
   <data name="Chart_SummaryFlat" xml:space="preserve"><value>Net worth stayed at {0} between {1} and {2}.</value></data>
   <data name="Chart_Hover" xml:space="preserve"><value>{0}: gross {1}, debt {2}, net {3}</value></data>
+  <data name="Chart_ModeSingle" xml:space="preserve"><value>Single unit</value></data>
+  <data name="Chart_ModeBreakdown" xml:space="preserve"><value>Breakdown</value></data>
+  <data name="Chart_ModeCompare" xml:space="preserve"><value>Comparison</value></data>
+  <data name="Chart_View" xml:space="preserve"><value>View</value></data>
+  <data name="Chart_ShowLiquid" xml:space="preserve"><value>Show liquid net worth</value></data>
+  <data name="Chart_LiquidNet" xml:space="preserve"><value>Liquid net</value></data>
+  <data name="Chart_Money" xml:space="preserve"><value>Money</value></data>
+  <data name="Chart_Investments" xml:space="preserve"><value>Investments</value></data>
+  <data name="Chart_Valuables" xml:space="preserve"><value>Valuables</value></data>
+  <data name="Chart_Receivables" xml:space="preserve"><value>Receivables</value></data>
+  <data name="Chart_Owner" xml:space="preserve"><value>Owner</value></data>
+  <data name="Chart_FilterBanner" xml:space="preserve"><value>Owner: {0}. Only gross values of these accounts are drawn; debts and net worth are hidden.</value></data>
+  <data name="Chart_SummaryGrossUp" xml:space="preserve"><value>Total assets rose from {0} to {1} between {2} and {3}, up {4}%.</value></data>
+  <data name="Chart_SummaryGrossDown" xml:space="preserve"><value>Total assets fell from {0} to {1} between {2} and {3}, down {4}%.</value></data>
+  <data name="Chart_SummaryGrossFlat" xml:space="preserve"><value>Total assets stayed at {0} between {1} and {2}.</value></data>
+  <data name="Chart_SummaryCompare" xml:space="preserve"><value>Net worth change since {0}: {1}.</value></data>
+  <data name="Chart_HoverGross" xml:space="preserve"><value>{0}: gross {1}</value></data>
+  <data name="Chart_HoverLiquid" xml:space="preserve"><value>, liquid net {0}</value></data>
+  <data name="Chart_HoverBreakdown" xml:space="preserve"><value>{0}: money {1}, investments {2}, valuables {3}, receivables {4}</value></data>
+  <data name="Chart_HoverCompare" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Chart_ClearFilter" xml:space="preserve"><value>Clear</value></data>
 </root>
