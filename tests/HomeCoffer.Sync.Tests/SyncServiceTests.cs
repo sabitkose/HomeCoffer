@@ -98,15 +98,15 @@ public sealed class SyncServiceTests : IDisposable
     }
 
     [Fact]
-    public void DeviceSettings_round_trip_and_missing_file_means_off()
+    public void SyncSettings_round_trip_and_missing_file_means_off()
     {
-        var path = Path.Combine(_dir, "device.json");
-        Assert.Equal(DeviceSettings.Off, DeviceSettings.Load(path));
-        var saved = new DeviceSettings(true, "/x/y", new DateTime(2026, 12, 9, 1, 2, 3, DateTimeKind.Utc), "ok");
+        var path = Path.Combine(_dir, "sync.json");
+        Assert.Equal(SyncSettings.Off, SyncSettings.Load(path));
+        var saved = new SyncSettings(true, "/x/y", new DateTime(2026, 12, 9, 1, 2, 3, DateTimeKind.Utc), "ok");
         saved.Save(path);
-        Assert.Equal(saved, DeviceSettings.Load(path));
+        Assert.Equal(saved, SyncSettings.Load(path));
         File.WriteAllText(path, "{ not json");
-        Assert.Equal(DeviceSettings.Off, DeviceSettings.Load(path));
+        Assert.Equal(SyncSettings.Off, SyncSettings.Load(path));
     }
 
     [Fact]

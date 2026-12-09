@@ -2,19 +2,19 @@ using System.Text.Json;
 
 namespace HomeCoffer.Sync;
 
-/// <summary>This device's sync setup (<c>device.json</c> next to the database). Never synced, never in the change log.</summary>
-public sealed record DeviceSettings(bool Enabled, string? FolderPath, DateTime? LastSyncUtc, string? LastStatus)
+/// <summary>This device's sync setup (<c>sync.json</c> next to the database). Never synced, never in the change log.</summary>
+public sealed record SyncSettings(bool Enabled, string? FolderPath, DateTime? LastSyncUtc, string? LastStatus)
 {
-    public static DeviceSettings Off { get; } = new(false, null, null, null);
+    public static SyncSettings Off { get; } = new(false, null, null, null);
 
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
     /// <summary>The saved settings; <see cref="Off"/> when the file is missing or unreadable.</summary>
-    public static DeviceSettings Load(string path)
+    public static SyncSettings Load(string path)
     {
         try
         {
-            return File.Exists(path) ? JsonSerializer.Deserialize<DeviceSettings>(File.ReadAllText(path), Json) ?? Off : Off;
+            return File.Exists(path) ? JsonSerializer.Deserialize<SyncSettings>(File.ReadAllText(path), Json) ?? Off : Off;
         }
         catch (Exception e) when (e is JsonException or IOException)
         {

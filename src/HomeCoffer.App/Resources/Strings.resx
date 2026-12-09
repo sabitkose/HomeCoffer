@@ -654,4 +654,34 @@ Error: {1}</value></data>
   <data name="Chart_HoverBreakdown" xml:space="preserve"><value>{0}: money {1}, investments {2}, valuables {3}, receivables {4}</value></data>
   <data name="Chart_HoverCompare" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Chart_ClearFilter" xml:space="preserve"><value>Clear</value></data>
+  <data name="Nav_Sync" xml:space="preserve"><value>Sync</value></data>
+  <data name="Sync_Title" xml:space="preserve"><value>Synchronization</value></data>
+  <data name="Sync_Intro" xml:space="preserve"><value>Keep this budget the same on every family device through a shared folder (Syncthing, Dropbox, a network drive…). Everything written there is encrypted; the folder's provider cannot read it.</value></data>
+  <data name="Sync_SetUp" xml:space="preserve"><value>Set up sync (choose folder)…</value></data>
+  <data name="Sync_JoinExisting" xml:space="preserve"><value>Join an existing family (choose folder)…</value></data>
+  <data name="Sync_KeyIntro" xml:space="preserve"><value>This is your family's recovery key. Write it down and keep it safe: it is the only way to add another device or recover the data. It is shown only now.</value></data>
+  <data name="Sync_ConfirmPrompt" xml:space="preserve"><value>To confirm you wrote it down, type its last group:</value></data>
+  <data name="Sync_Start" xml:space="preserve"><value>Start sync</value></data>
+  <data name="Sync_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Sync_EnterKey" xml:space="preserve"><value>Enter the family's recovery key:</value></data>
+  <data name="Sync_Join" xml:space="preserve"><value>Join</value></data>
+  <data name="Sync_Now" xml:space="preserve"><value>Sync now</value></data>
+  <data name="Sync_TurnOff" xml:space="preserve"><value>Turn off</value></data>
+  <data name="Sync_FileFallback" xml:space="preserve"><value>No system secret store is available here, so the key is kept in a file only you can read.</value></data>
+  <data name="Sync_LastSync" xml:space="preserve"><value>Last sync: {0}</value></data>
+  <data name="Sync_NotYet" xml:space="preserve"><value>Not synced yet.</value></data>
+  <data name="Sync_Conflicts" xml:space="preserve"><value>{0} conflict(s)</value></data>
+  <data name="Sync_Error" xml:space="preserve"><value>Sync failed: {0}</value></data>
+  <data name="Sync_Problems" xml:space="preserve"><value>{0} file(s) in the folder were skipped.</value></data>
+  <data name="Sync_KeyMissing" xml:space="preserve"><value>Sync was on, but this device no longer has the key. Join again with the recovery key.</value></data>
+  <data name="Sync_FolderHasFamily" xml:space="preserve"><value>This folder already holds a family. Enter its recovery key to join.</value></data>
+  <data name="Sync_FolderUnreadable" xml:space="preserve"><value>The folder could not be used: {0}</value></data>
+  <data name="Sync_ConfirmWrong" xml:space="preserve"><value>That is not the last group of the key. Check what you wrote down.</value></data>
+  <data name="Sync_KeyCheckFailed" xml:space="preserve"><value>The key has a typing mistake. Check it against what was written down.</value></data>
+  <data name="Sync_KeyMalformed" xml:space="preserve"><value>That is not a recovery key (wrong length or characters).</value></data>
+  <data name="Sync_WrongKey" xml:space="preserve"><value>This key does not open the folder.</value></data>
+  <data name="Sync_DatabaseNotEmpty" xml:space="preserve"><value>This device already has data. Export it, then join from a clean install.</value></data>
+  <data name="Sync_NewerFormat" xml:space="preserve"><value>The folder was written by a newer HomeCoffer. Update the app.</value></data>
+  <data name="Sync_NoFamily" xml:space="preserve"><value>The folder holds no family yet.</value></data>
+  <data name="Sync_PickFolder" xml:space="preserve"><value>Choose the sync folder</value></data>
 </root>

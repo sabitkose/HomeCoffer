@@ -8,8 +8,9 @@ namespace HomeCoffer.App.ViewModels;
 /// <summary>The main window: a top screen switcher (Dashboard · Payment tracking · Debts · Assets) and the current screen.</summary>
 public sealed partial class ShellViewModel : ObservableObject
 {
-    public ShellViewModel(BudgetStore store, TimeProvider time, IRateSource? rates = null)
+    public ShellViewModel(BudgetStore store, TimeProvider time, IRateSource? rates = null, SyncViewModel? sync = null)
     {
+        Sync = sync;
         PaymentTracking = new PaymentTrackingViewModel(store, time, () => Show(Debts!), () => Show(Assets!));
         Debts = new DebtsViewModel(store, time);
         Assets = new AssetsViewModel(store, time, rates);
@@ -19,6 +20,11 @@ public sealed partial class ShellViewModel : ObservableObject
 
     public DashboardViewModel Dashboard { get; }
 
+    /// <summary>The Sync screen; null where sync is not offered (tests).</summary>
+    public SyncViewModel? Sync { get; }
+
+    public bool HasSync => Sync is not null;
+
     public PaymentTrackingViewModel PaymentTracking { get; }
 
     public DebtsViewModel Debts { get; }
@@ -26,7 +32,7 @@ public sealed partial class ShellViewModel : ObservableObject
     public AssetsViewModel Assets { get; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsDashboardSelected), nameof(IsPaymentTrackingSelected), nameof(IsDebtsSelected), nameof(IsAssetsSelected))]
+    [NotifyPropertyChangedFor(nameof(IsDashboardSelected), nameof(IsPaymentTrackingSelected), nameof(IsDebtsSelected), nameof(IsAssetsSelected), nameof(IsSyncSelected))]
     public partial ObservableObject Current { get; private set; }
 
     public bool IsDashboardSelected => Current == Dashboard;
@@ -36,6 +42,8 @@ public sealed partial class ShellViewModel : ObservableObject
     public bool IsDebtsSelected => Current == Debts;
 
     public bool IsAssetsSelected => Current == Assets;
+
+    public bool IsSyncSelected => Sync is not null && Current == Sync;
 
     private bool IsDialogOpen => PaymentTracking.IsDialogOpen || Debts.IsDialogOpen || Assets.IsDialogOpen;
 
@@ -47,6 +55,7 @@ public sealed partial class ShellViewModel : ObservableObject
             return;
         }
 
+        Sync?.Poke(); // data written on the other screens goes out soon
         Dashboard.Refresh(); // snapshots, units or rates may have changed on the assets screen
         Current = Dashboard;
     }
@@ -83,6 +92,17 @@ public sealed partial class ShellViewModel : ObservableObject
         }
 
         Show(Assets);
+    }
+
+    [RelayCommand]
+    private void ShowSync()
+    {
+        if (IsDialogOpen || Sync is null)
+        {
+            return;
+        }
+
+        Current = Sync;
     }
 
     /// <summary>The dashboard's "Make the first snapshot": the assets screen with a new snapshot open.</summary>

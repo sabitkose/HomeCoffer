@@ -92,7 +92,7 @@ dedicated reader inside `HomeCoffer.Data` so it shares the schema knowledge.
 
 ## Storage (device-local)
 
-A small `device.json` next to the database (`%LocalAppData%/HomeCoffer/`): sync folder path, enabled flag, last status.
+A small `sync.json` next to the database (separate from the language file `device.json`) (`%LocalAppData%/HomeCoffer/`): sync folder path, enabled flag, last status.
 The family key is stored with the OS secret store through `HomeCoffer.Platform` (Windows DPAPI, macOS Keychain, Linux
 Secret Service) with an encrypted-file fallback protected by the user's own file permissions (0600) when no secret store is
 available; the user is told when the fallback is used. Nothing here is synced, and none of it is written to `change_log`.
