@@ -21,7 +21,11 @@ public sealed class CardStorageTests : IDisposable
         _store.AddCard(_card, new Statement(_card.Id, M(2026, 6), TL(14500), TL(4350)));
     }
 
-    public void Dispose() => _database.Dispose();
+    public void Dispose()
+    {
+        ReplayAssert.Matches(_database);
+        _database.Dispose();
+    }
 
     [Fact]
     public void A_store_with_a_card_but_no_items_is_not_empty()

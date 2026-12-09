@@ -21,7 +21,11 @@ public sealed class SnapshotStorageTests : IDisposable
         _store.AddAsset(_gold);
     }
 
-    public void Dispose() => _database.Dispose();
+    public void Dispose()
+    {
+        ReplayAssert.Matches(_database);
+        _database.Dispose();
+    }
 
     /// <summary>1 USD = 40 TRY, 1 g gold = 3,000 TRY.</summary>
     private static RateTable Rates() => RateTable.FromShown(Lira, new Dictionary<ValuationUnit, decimal>

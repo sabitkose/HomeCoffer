@@ -11,7 +11,11 @@ public sealed class FamilyStorageTests : IDisposable
 
     public FamilyStorageTests() => _store = NewStore(_database);
 
-    public void Dispose() => _database.Dispose();
+    public void Dispose()
+    {
+        ReplayAssert.Matches(_database);
+        _database.Dispose();
+    }
 
     private static FamilyMember Member(string name) => new(FamilyMemberId.New(), name);
 

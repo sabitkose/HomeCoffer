@@ -10,7 +10,11 @@ public sealed class BalanceAccountStorageTests : IDisposable
 
     public BalanceAccountStorageTests() => _store = NewStore(_database);
 
-    public void Dispose() => _database.Dispose();
+    public void Dispose()
+    {
+        ReplayAssert.Matches(_database);
+        _database.Dispose();
+    }
 
     internal static Asset Wallet() => new(AssetId.New(), "Wallet", AssetKind.Cash, Try, Try);
 

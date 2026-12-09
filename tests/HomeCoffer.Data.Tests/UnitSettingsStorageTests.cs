@@ -11,7 +11,11 @@ public sealed class UnitSettingsStorageTests : IDisposable
 
     public UnitSettingsStorageTests() => _store = NewStore(_database);
 
-    public void Dispose() => _database.Dispose();
+    public void Dispose()
+    {
+        ReplayAssert.Matches(_database);
+        _database.Dispose();
+    }
 
     [Fact]
     public void Unit_settings_are_empty_until_saved()

@@ -19,7 +19,11 @@ public sealed class DebtPaymentStorageTests : IDisposable
         _store.AddDebt(_debt);
     }
 
-    public void Dispose() => _database.Dispose();
+    public void Dispose()
+    {
+        ReplayAssert.Matches(_database);
+        _database.Dispose();
+    }
 
     [Fact]
     public void The_first_payment_freezes_the_current_plan_and_lowers_what_is_left()

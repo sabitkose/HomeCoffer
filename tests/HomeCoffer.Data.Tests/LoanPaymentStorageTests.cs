@@ -18,7 +18,11 @@ public sealed class LoanPaymentStorageTests : IDisposable
         _store.AddLoan(_loan, _start);
     }
 
-    public void Dispose() => _database.Dispose();
+    public void Dispose()
+    {
+        ReplayAssert.Matches(_database);
+        _database.Dispose();
+    }
 
     private LoanState State => _store.LoadLoanState(_loan.Id);
 
