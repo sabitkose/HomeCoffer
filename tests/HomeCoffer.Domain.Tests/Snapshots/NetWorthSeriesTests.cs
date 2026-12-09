@@ -47,4 +47,40 @@ public sealed class NetWorthSeriesTests
         Assert.False(NetWorthSeries.SuggestsLogScale(NetWorthSeries.Of([Count(D(2024, 1, 1), 100), Count(D(2026, 1, 1), 1000)], Lira, ChartRange.All, Assets)));
         Assert.False(NetWorthSeries.SuggestsLogScale(NetWorthSeries.Of([Count(D(2026, 1, 1), 100)], Lira, ChartRange.All, Assets)));
     }
+
+    [Fact]
+    public void Liquid_net_counts_liquid_accounts_and_receivables_minus_every_debt_but_the_loans()
+    {
+        var house = new Asset(AssetId.New(), "House", AssetKind.Home, null, Try);
+        var assets = new Dictionary<AssetId, Asset> { [Account.Id] = Account, [house.Id] = house };
+        var snapshot = Snap(D(2026, 6, 1), new SnapshotAccountLine(Account.Id, 4000m), new SnapshotAccountLine(house.Id, 100000m)) with
+        {
+            Lines = [Debt("Mortgage", 50000m), Debt("Card", 1000m, DebtSource.Card), Receivable("Ali", 500m)],
+        };
+
+        var point = Assert.Single(NetWorthSeries.Of([snapshot], Lira, ChartRange.All, assets));
+
+        Assert.Equal(3500m, point.LiquidNet); // 4,000 wallet + 500 receivable − 1,000 card
+        Assert.Equal(104500m - 51000m, point.Net);
+        Assert.Equal(4000m, point.MoneyAssets);
+        Assert.Equal(500m, point.Receivables);
+    }
+
+    [Fact]
+    public void Comparison_is_the_percent_change_since_the_first_point_in_each_unit()
+    {
+        var lines = NetWorthSeries.Compare([Count(D(2026, 1, 1), 4000), Count(D(2026, 6, 1), 5600)], [Lira, ValuationUnit.Usd], ChartRange.All, Assets);
+
+        Assert.Equal([Lira, ValuationUnit.Usd], lines.Select(l => l.Unit));
+        Assert.Equal([0m, 40m], lines[0].Points.Select(p => p.Percent));
+        Assert.Equal([0m, 40m], lines[1].Points.Select(p => p.Percent));
+    }
+
+    [Fact]
+    public void Comparison_skips_a_unit_that_starts_at_zero()
+    {
+        var lines = NetWorthSeries.Compare([Count(D(2026, 1, 1), 0), Count(D(2026, 6, 1), 5600)], [Lira], ChartRange.All, Assets);
+
+        Assert.Empty(lines);
+    }
 }

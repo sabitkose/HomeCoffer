@@ -633,4 +633,25 @@ Hata: {1}</value></data>
   <data name="Chart_SummaryDown" xml:space="preserve"><value>Net değer, {2} ile {3} arasında {0} değerinden {1} değerine düştü, %{4} azalış.</value></data>
   <data name="Chart_SummaryFlat" xml:space="preserve"><value>Net değer, {1} ile {2} arasında {0} olarak kaldı.</value></data>
   <data name="Chart_Hover" xml:space="preserve"><value>{0}: brüt {1}, borç {2}, net {3}</value></data>
+  <data name="Chart_ModeSingle" xml:space="preserve"><value>Tek birim</value></data>
+  <data name="Chart_ModeBreakdown" xml:space="preserve"><value>Dağılım</value></data>
+  <data name="Chart_ModeCompare" xml:space="preserve"><value>Karşılaştırma</value></data>
+  <data name="Chart_View" xml:space="preserve"><value>Görünüm</value></data>
+  <data name="Chart_ShowLiquid" xml:space="preserve"><value>Likit net değeri göster</value></data>
+  <data name="Chart_LiquidNet" xml:space="preserve"><value>Likit net</value></data>
+  <data name="Chart_Money" xml:space="preserve"><value>Para</value></data>
+  <data name="Chart_Investments" xml:space="preserve"><value>Yatırımlar</value></data>
+  <data name="Chart_Valuables" xml:space="preserve"><value>Değerli varlıklar</value></data>
+  <data name="Chart_Receivables" xml:space="preserve"><value>Alacaklar</value></data>
+  <data name="Chart_Owner" xml:space="preserve"><value>Sahip</value></data>
+  <data name="Chart_FilterBanner" xml:space="preserve"><value>Sahip: {0}. Yalnızca bu hesapların brüt değerleri çizilir; borç ve net değer gizlenir.</value></data>
+  <data name="Chart_SummaryGrossUp" xml:space="preserve"><value>Toplam varlık, {2} ile {3} arasında {0} değerinden {1} değerine yükseldi, %{4} artış.</value></data>
+  <data name="Chart_SummaryGrossDown" xml:space="preserve"><value>Toplam varlık, {2} ile {3} arasında {0} değerinden {1} değerine düştü, %{4} azalış.</value></data>
+  <data name="Chart_SummaryGrossFlat" xml:space="preserve"><value>Toplam varlık, {1} ile {2} arasında {0} olarak kaldı.</value></data>
+  <data name="Chart_SummaryCompare" xml:space="preserve"><value>{0} tarihinden beri net değer değişimi: {1}.</value></data>
+  <data name="Chart_HoverGross" xml:space="preserve"><value>{0}: brüt {1}</value></data>
+  <data name="Chart_HoverLiquid" xml:space="preserve"><value>, likit net {0}</value></data>
+  <data name="Chart_HoverBreakdown" xml:space="preserve"><value>{0}: para {1}, yatırım {2}, değerli varlık {3}, alacak {4}</value></data>
+  <data name="Chart_HoverCompare" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Chart_ClearFilter" xml:space="preserve"><value>Temizle</value></data>
 </root>

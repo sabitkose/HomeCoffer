@@ -13,7 +13,7 @@ public sealed partial class ShellViewModel : ObservableObject
         PaymentTracking = new PaymentTrackingViewModel(store, time, () => Show(Debts!), () => Show(Assets!));
         Debts = new DebtsViewModel(store, time);
         Assets = new AssetsViewModel(store, time, rates);
-        Dashboard = new DashboardViewModel(store, time, rates, FirstSnapshot, () => ShowPaymentTracking(), () => Show(Debts), () => Show(Assets));
+        Dashboard = new DashboardViewModel(store, time, rates, FirstSnapshot, () => ShowPaymentTracking(), () => Show(Debts), () => Show(Assets), OpenSnapshot);
         Current = Dashboard;
     }
 
@@ -90,6 +90,13 @@ public sealed partial class ShellViewModel : ObservableObject
     {
         Show(Assets);
         Assets.NewSnapshotCommand.Execute(null);
+    }
+
+    /// <summary>A click on the chart's point: the assets screen with that snapshot's details open.</summary>
+    private void OpenSnapshot(SnapshotId id)
+    {
+        Show(Assets);
+        Assets.OpenSnapshot(id);
     }
 
     private void Show(DebtsViewModel debts)

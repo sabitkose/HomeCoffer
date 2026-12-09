@@ -36,8 +36,9 @@ public sealed partial class DashboardViewModel : ObservableObject
     public const int UpcomingShown = 5;
 
     public DashboardViewModel(BudgetStore store, TimeProvider time, IRateSource? rates, Action firstSnapshot,
-        Action? showPaymentTracking = null, Action? showDebts = null, Action? showAssets = null)
+        Action? showPaymentTracking = null, Action? showDebts = null, Action? showAssets = null, Action<SnapshotId>? openSnapshot = null)
     {
+        Chart = new NetWorthChartViewModel(openSnapshot);
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _time = time ?? throw new ArgumentNullException(nameof(time));
         _rates = rates ?? NoRateSource.Instance;
@@ -53,7 +54,7 @@ public sealed partial class DashboardViewModel : ObservableObject
     public ObservableCollection<NetWorthCardViewModel> Cards { get; } = [];
 
     /// <summary>The net worth history chart below the cards.</summary>
-    public NetWorthChartViewModel Chart { get; } = new();
+    public NetWorthChartViewModel Chart { get; }
 
     [ObservableProperty]
     public partial bool HasNoSnapshots { get; private set; }
@@ -199,7 +200,7 @@ public sealed partial class DashboardViewModel : ObservableObject
         var assets = _store.LoadAssetStates().ToDictionary(s => s.Asset.Id, s => s.Asset);
         var yearStart = _store.Calendar.RangeOf(_store.Calendar.YearOf(Today)).Start;
         var today = _fetched is null ? null : NetWorthCards.TodaysRates(snapshots, _fetched);
-        Chart.Load(snapshots, units, main, assets, UnitSettings.Weight(_store, main.AsCurrency));
+        Chart.Load(snapshots, units, main, assets, UnitSettings.Weight(_store, main.AsCurrency), _store.LoadFamilyMembers());
         Cards.Clear();
         foreach (var card in NetWorthCards.Of([.. units.Where(u => u == main), .. units.Where(u => u != main)], snapshots, assets, yearStart, today))
         {

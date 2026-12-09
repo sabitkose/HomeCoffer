@@ -363,6 +363,17 @@ public sealed partial class AssetsViewModel : ObservableObject
         HasNoSnapshots = shownSnapshots.Count == 0;
     }
 
+    /// <summary>Opens the details of the snapshot <paramref name="id"/> in the table, with the owner filter cleared so its row is there.</summary>
+    internal void OpenSnapshot(SnapshotId id)
+    {
+        Refresh();
+        ClearFilter();
+        if (SnapshotRows.FirstOrDefault(r => r.Id == id) is { IsOpen: false } row)
+        {
+            row.ToggleCommand.Execute(null);
+        }
+    }
+
     /// <summary>Rebuilds the owner choices from the family list and keeps the chosen one while it still exists.</summary>
     private void RefreshOwnerFilters()
     {
