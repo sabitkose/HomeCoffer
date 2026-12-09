@@ -1,5 +1,6 @@
 using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
+using HomeCoffer.Domain.Assets;
 using HomeCoffer.Domain.Monetary;
 using HomeCoffer.Domain.Overview;
 using HomeCoffer.Domain.Tracking;
@@ -82,4 +83,19 @@ public sealed class PayableRowViewModel(Payable payable, bool showsMonth)
         PayableSource.PersonalDebt => Strings.Debts_PartOfPersonalDebt,
         _ => null,
     };
+}
+
+/// <summary>One currency's row of the "My assets" box: the total gain or loss and the best and worst account.</summary>
+public sealed class GainRowViewModel(GainSummary summary)
+{
+    private static string Signed(Money money) => (money.Amount > 0 ? "+" : "") + DisplayText.AmountWithCurrency(money);
+
+    public string TotalText { get; } = Signed(summary.Total);
+
+    public bool IsLoss { get; } = summary.Total.Amount < 0;
+
+    /// <summary>"Most gained: Gold +12,000 TRY"; null when no account gained.</summary>
+    public string? BestText { get; } = summary.Best is { } best ? DisplayText.Format(Strings.Dashboard_GainBest, $"{best.Name} {Signed(best.Amount)}") : null;
+
+    public string? WorstText { get; } = summary.Worst is { } worst ? DisplayText.Format(Strings.Dashboard_GainWorst, $"{worst.Name} {Signed(worst.Amount)}") : null;
 }

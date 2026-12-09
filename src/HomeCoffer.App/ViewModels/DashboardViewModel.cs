@@ -25,6 +25,7 @@ public sealed partial class DashboardViewModel : ObservableObject
     private readonly Action _firstSnapshot;
     private readonly Action? _showPaymentTracking;
     private readonly Action? _showDebts;
+    private readonly Action? _showAssets;
     private IReadOnlyDictionary<ValuationUnit, RateQuote>? _fetched;
     private DateOnly? _fetchedFor;
 
@@ -35,7 +36,7 @@ public sealed partial class DashboardViewModel : ObservableObject
     public const int UpcomingShown = 5;
 
     public DashboardViewModel(BudgetStore store, TimeProvider time, IRateSource? rates, Action firstSnapshot,
-        Action? showPaymentTracking = null, Action? showDebts = null)
+        Action? showPaymentTracking = null, Action? showDebts = null, Action? showAssets = null)
     {
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _time = time ?? throw new ArgumentNullException(nameof(time));
@@ -43,6 +44,7 @@ public sealed partial class DashboardViewModel : ObservableObject
         _firstSnapshot = firstSnapshot ?? throw new ArgumentNullException(nameof(firstSnapshot));
         _showPaymentTracking = showPaymentTracking;
         _showDebts = showDebts;
+        _showAssets = showAssets;
         Refresh();
     }
 
@@ -68,6 +70,9 @@ public sealed partial class DashboardViewModel : ObservableObject
 
     [RelayCommand]
     private void ShowDebts() => _showDebts?.Invoke();
+
+    [RelayCommand]
+    private void ShowAssets() => _showAssets?.Invoke();
 
     /// <summary>"This month (June)".</summary>
     [ObservableProperty]
@@ -97,6 +102,9 @@ public sealed partial class DashboardViewModel : ObservableObject
     public partial string OverdueTotalText { get; private set; } = "";
 
     public ObservableCollection<DebtTotalsViewModel> Debts { get; } = [];
+
+    /// <summary>The "My assets" box: gain or loss per cost currency.</summary>
+    public ObservableCollection<GainRowViewModel> Gains { get; } = [];
 
     /// <summary>Recounts the cards from the stored snapshots; fetches today's rates the first time each day.</summary>
     internal void Refresh()
@@ -172,6 +180,12 @@ public sealed partial class DashboardViewModel : ObservableObject
         foreach (var debt in DebtSummary.Of(sources, today, calendar).Where(d => !d.Total.IsZero || !d.ThisMonth.IsZero))
         {
             Debts.Add(new DebtTotalsViewModel(debt));
+        }
+
+        Gains.Clear();
+        foreach (var gain in AssetGains.Summarize(_store.LoadAssetStates(), today))
+        {
+            Gains.Add(new GainRowViewModel(gain));
         }
     }
 

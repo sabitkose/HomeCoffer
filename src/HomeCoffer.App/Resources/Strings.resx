@@ -510,6 +510,11 @@
   <data name="Dashboard_OverdueCount" xml:space="preserve"><value>Payments: {0}</value></data>
   <data name="Dashboard_DebtSummary" xml:space="preserve"><value>Debt summary</value></data>
   <data name="Dashboard_NoDebts" xml:space="preserve"><value>No debts.</value></data>
+  <data name="Dashboard_MyAssets" xml:space="preserve"><value>My assets</value></data>
+  <data name="Dashboard_NoGains" xml:space="preserve"><value>No gain or loss to show yet.</value></data>
+  <data name="Dashboard_GainTotal" xml:space="preserve"><value>Gain/loss</value></data>
+  <data name="Dashboard_GainBest" xml:space="preserve"><value>Most gained: {0}</value></data>
+  <data name="Dashboard_GainWorst" xml:space="preserve"><value>Most lost: {0}</value></data>
   <data name="Dashboard_Open" xml:space="preserve"><value>{0}: open {1}</value></data>
   <data name="Debts_SummarySection" xml:space="preserve"><value>SUMMARY</value></data>
   <data name="DebtSummary_Total" xml:space="preserve"><value>Total debt</value></data>

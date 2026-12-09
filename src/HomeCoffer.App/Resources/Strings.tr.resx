@@ -510,6 +510,11 @@
   <data name="Dashboard_OverdueCount" xml:space="preserve"><value>Kayıt sayısı: {0}</value></data>
   <data name="Dashboard_DebtSummary" xml:space="preserve"><value>Borç özeti</value></data>
   <data name="Dashboard_NoDebts" xml:space="preserve"><value>Borç yok.</value></data>
+  <data name="Dashboard_MyAssets" xml:space="preserve"><value>Varlıklarım</value></data>
+  <data name="Dashboard_NoGains" xml:space="preserve"><value>Gösterilecek kâr/zarar yok.</value></data>
+  <data name="Dashboard_GainTotal" xml:space="preserve"><value>Kâr/zarar</value></data>
+  <data name="Dashboard_GainBest" xml:space="preserve"><value>En çok kazandıran: {0}</value></data>
+  <data name="Dashboard_GainWorst" xml:space="preserve"><value>En çok kaybettiren: {0}</value></data>
   <data name="Dashboard_Open" xml:space="preserve"><value>{0}: {1} ekranını aç</value></data>
   <data name="Debts_SummarySection" xml:space="preserve"><value>ÖZET</value></data>
   <data name="DebtSummary_Total" xml:space="preserve"><value>Toplam borç</value></data>

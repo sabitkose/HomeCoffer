@@ -1,6 +1,7 @@
 using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
 using HomeCoffer.App.ViewModels;
+using HomeCoffer.Domain.Assets;
 using HomeCoffer.Domain.Monetary;
 using HomeCoffer.Domain.Periods;
 using HomeCoffer.Domain.Scheduling;
@@ -14,8 +15,8 @@ namespace HomeCoffer.App.Tests;
 /// </summary>
 public sealed class DashboardBoxesTests : EditorFixture
 {
-    private DashboardViewModel Open(Action? showPaymentTracking = null, Action? showDebts = null) =>
-        new(Store, Time, rates: null, () => { }, showPaymentTracking, showDebts);
+    private DashboardViewModel Open(Action? showPaymentTracking = null, Action? showDebts = null, Action? showAssets = null) =>
+        new(Store, Time, rates: null, () => { }, showPaymentTracking, showDebts, showAssets);
 
     private static string Text(decimal amount, Currency currency) => DisplayText.AmountWithCurrency(new Money(amount, currency));
 
@@ -105,5 +106,39 @@ public sealed class DashboardBoxesTests : EditorFixture
         shell.ShowDashboardCommand.Execute(null);
         shell.Dashboard.ShowPaymentTrackingCommand.Execute(null);
         Assert.Same(shell.PaymentTracking, shell.Current);
+    }
+
+    private Asset AddHolding(string name, decimal cost, decimal worth)
+    {
+        var asset = new Asset(AssetId.New(), name, AssetKind.Metal, null, Try, new StartPosition(10, cost, new DateOnly(2026, 1, 1)));
+        Store.AddAsset(asset);
+        Store.AddAssetValue(new AssetValue(Guid.NewGuid(), asset.Id, new DateOnly(2026, 5, 1), new Money(worth, Try)));
+        return asset;
+    }
+
+    [Fact]
+    public void My_assets_adds_up_gains_and_names_the_best_and_worst_account()
+    {
+        AddHolding("Gold", 60000, 72000);
+        AddHolding("Silver", 10000, 8500);
+        AddHolding("Platinum", 5000, 5100);
+
+        var row = Assert.Single(Open().Gains);
+
+        Assert.Equal("+" + Text(10600, Try), row.TotalText);
+        Assert.False(row.IsLoss);
+        Assert.Equal(DisplayText.Format(Strings.Dashboard_GainBest, "Gold +" + Text(12000, Try)), row.BestText);
+        Assert.Equal(DisplayText.Format(Strings.Dashboard_GainWorst, "Silver " + Text(-1500, Try)), row.WorstText);
+    }
+
+    [Fact]
+    public void My_assets_is_empty_without_a_value_in_the_cost_currency_and_opens_the_assets_screen()
+    {
+        var opened = 0;
+        var dashboard = Open(showAssets: () => opened++);
+
+        Assert.Empty(dashboard.Gains);
+        dashboard.ShowAssetsCommand.Execute(null);
+        Assert.Equal(1, opened);
     }
 }
