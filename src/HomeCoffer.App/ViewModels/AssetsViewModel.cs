@@ -292,7 +292,7 @@ public sealed partial class AssetsViewModel : ObservableObject
         SnapshotRows.Clear();
         foreach (var snapshot in shownSnapshots.OrderByDescending(s => s.Date))
         {
-            SnapshotRows.Add(new SnapshotRowViewModel(snapshot, columns, Units, MainUnit, shown, byId, this, weight, assetsOnly: filter is not null));
+            SnapshotRows.Add(new SnapshotRowViewModel(snapshot, columns, Units, UnitSettings.Direction(_store, main).Base(MainUnit), shown, byId, this, weight, assetsOnly: filter is not null));
         }
 
         UnitChoices.Clear();

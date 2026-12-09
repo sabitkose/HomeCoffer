@@ -1,3 +1,4 @@
+using System.Globalization;
 using HomeCoffer.App.Resources;
 using HomeCoffer.Domain.Assets;
 using HomeCoffer.Domain.Monetary;
@@ -17,7 +18,13 @@ public static class SnapshotText
     public static string Amount(decimal amount, ValuationUnit unit, WeightUnit weight = WeightUnit.Gram) => unit.Metal is { } metal
         ? DisplayText.Format(Strings.Unit_MetalAmount, AssetText.Number(Math.Round(amount / weight.Grams(), weight == WeightUnit.Gram ? 2 : 4)),
             AssetText.Weight(weight), AssetText.MetalName(metal))
+        : unit.IsCrypto ? $"{CryptoNumber(amount)} {unit.Code}"
         : DisplayText.AmountWithCurrency(new Money(amount, unit.AsCurrency));
+
+    /// <summary>A coin amount with enough decimals for small values: "1.8423", "0.00012345".</summary>
+    public static string CryptoNumber(decimal amount) => Math.Abs(amount) >= 1m
+        ? Math.Round(amount, 4).ToString("#,0.####", CultureInfo.CurrentCulture)
+        : Math.Round(amount, 8).ToString("#,0.########", CultureInfo.CurrentCulture);
 
     /// <summary>
     /// "1 USD = 40 TRY", "1 oz gold = 2,650 USD"; in USD when the snapshot has no rate for the main currency; "✎ typed by

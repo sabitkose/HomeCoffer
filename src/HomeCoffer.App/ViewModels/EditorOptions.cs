@@ -1,6 +1,7 @@
 using HomeCoffer.Domain.Assets;
 using HomeCoffer.Domain.Loans;
 using HomeCoffer.Domain.Scheduling;
+using HomeCoffer.Domain.Snapshots;
 using HomeCoffer.Domain.Tracking;
 
 namespace HomeCoffer.App.ViewModels;
@@ -72,6 +73,11 @@ public sealed record MetalFormOption(MetalForm Form, string Label)
 }
 
 public sealed record WeightUnitOption(WeightUnit Unit, string Label)
+{
+    public override string ToString() => Label;
+}
+
+public sealed record RateDirectionOption(RateDirection Direction, string Label)
 {
     public override string ToString() => Label;
 }

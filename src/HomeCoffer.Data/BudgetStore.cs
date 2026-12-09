@@ -76,11 +76,14 @@ public sealed partial class BudgetStore
     /// <summary>The weight unit metal valuation units are shown in; null until saved with <see cref="SaveUnitSettings"/>.</summary>
     public WeightUnit? MetalWeightUnit => ReadSetting("metal_weight_unit") is { } unit ? Codec.ParseEnum<WeightUnit>(unit) : null;
 
+    /// <summary>How rates are shown and typed; null until saved with <see cref="SaveUnitSettings"/>.</summary>
+    public RateDirection? RateDirection => ReadSetting("rate_direction") is { } direction ? Codec.ParseEnum<RateDirection>(direction) : null;
+
     /// <summary>
-    /// Saves the main currency, the valuation units and (when given) the metal weight unit for the whole household, in one change.
+    /// Saves the main currency, the valuation units and (when given) the metal weight unit and rate direction for the whole household, in one change.
     /// </summary>
     /// <exception cref="ArgumentException">The units leave out the main currency or repeat a unit.</exception>
-    public void SaveUnitSettings(Currency main, IReadOnlyList<ValuationUnit> units, WeightUnit? weight = null)
+    public void SaveUnitSettings(Currency main, IReadOnlyList<ValuationUnit> units, WeightUnit? weight = null, RateDirection? direction = null)
     {
         ArgumentNullException.ThrowIfNull(units);
         if (!units.Contains(ValuationUnit.Of(main)) || units.Distinct().Count() != units.Count)
@@ -97,6 +100,11 @@ public sealed partial class BudgetStore
             {
                 w.WriteString("metalWeightUnit", unit.ToString());
             }
+
+            if (direction is { } rateDirection)
+            {
+                w.WriteString("rateDirection", rateDirection.ToString());
+            }
         });
         Write("SettingsChanged", payload, transaction =>
         {
@@ -105,6 +113,11 @@ public sealed partial class BudgetStore
             if (weight is { } unit)
             {
                 SaveSetting(transaction, "metal_weight_unit", unit.ToString());
+            }
+
+            if (direction is { } rateDirection)
+            {
+                SaveSetting(transaction, "rate_direction", rateDirection.ToString());
             }
         });
     }

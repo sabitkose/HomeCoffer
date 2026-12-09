@@ -30,6 +30,15 @@ public readonly record struct ValuationUnit
     /// <summary>Grams of each metal, in the order they are offered.</summary>
     public static IReadOnlyList<ValuationUnit> MetalGrams { get; } = Enum.GetValues<Metal>().Select(MetalGram).ToArray();
 
+    public static ValuationUnit Btc { get; } = new("BTC");
+
+    public static ValuationUnit Eth { get; } = new("ETH");
+
+    /// <summary>Bitcoin and Ether: shown with more decimals; only ever a valuation unit.</summary>
+    public static IReadOnlyList<ValuationUnit> Cryptos { get; } = [Btc, Eth];
+
+    public bool IsCrypto => Code is "BTC" or "ETH";
+
     public bool IsGoldGram => Code == GoldGramCode;
 
     /// <summary>The metal whose pure grams this unit counts; null for a currency.</summary>

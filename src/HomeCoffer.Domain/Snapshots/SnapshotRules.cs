@@ -90,15 +90,19 @@ public static class SnapshotRules
     }
 
     /// <summary>
-    /// The units the snapshot dialog asks a rate for: the valuation units, then the figure units, then USD, without the
-    /// main currency (its rate follows from USD's).
+    /// The units the snapshot dialog asks a rate for: the valuation units, then the figure units, then USD and the main
+    /// currency, without the unit rates are shown against (the main currency, or USD when shown in dollars): its rate
+    /// follows from the others.
     /// </summary>
     public static IReadOnlyList<ValuationUnit> ShownUnits(ValuationUnit main, IEnumerable<ValuationUnit> valuationUnits,
-        IEnumerable<ValuationUnit> figureUnits)
+        IEnumerable<ValuationUnit> figureUnits, RateDirection direction = RateDirection.InMain)
     {
         ArgumentNullException.ThrowIfNull(valuationUnits);
         ArgumentNullException.ThrowIfNull(figureUnits);
-        return valuationUnits.Concat(figureUnits).Append(ValuationUnit.Usd).Distinct().Where(u => u != main).ToArray();
+        var baseUnit = direction.Base(main);
+        return valuationUnits.Concat(figureUnits).Append(ValuationUnit.Usd).Append(main).Distinct()
+            .Where(u => u != baseUnit)
+            .ToArray();
     }
 
     /// <summary>

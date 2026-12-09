@@ -2,6 +2,7 @@ using System.Globalization;
 using HomeCoffer.App.Resources;
 using HomeCoffer.Domain.Assets;
 using HomeCoffer.Domain.Monetary;
+using HomeCoffer.Domain.Snapshots;
 
 namespace HomeCoffer.App.Formatting;
 
@@ -94,6 +95,10 @@ public static class AssetText
     };
 
     /// <summary>"Gram", "Troy ounce", "Tola", as offered in a list.</summary>
+    public static string DirectionChoice(RateDirection direction) => direction == RateDirection.InUsd
+        ? Strings.RateDirection_InUsd
+        : Strings.RateDirection_InMain;
+
     public static string WeightChoice(WeightUnit unit) => unit switch
     {
         WeightUnit.TroyOunce => Strings.WeightChoice_TroyOunce,
