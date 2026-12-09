@@ -125,6 +125,13 @@
                       Background="#1E3A5F" Foreground="White" FontWeight="SemiBold" />
             </StackPanel>
           </Grid>
+          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding !HasNoSnapshots}">
+            <TextBlock Text="{x:Static res:Strings.Export_Label}" VerticalAlignment="Center" Classes="fieldLabel" />
+            <Button Content="{x:Static res:Strings.Export_Balances}" Command="{Binding ExportBalancesCommand}" />
+            <Button Content="{x:Static res:Strings.Export_RatesDebts}" Command="{Binding ExportRatesAndDebtsCommand}" />
+            <Button Content="{x:Static res:Strings.Export_Excel}" Command="{Binding ExportExcelCommand}" />
+            <TextBlock Text="{Binding ExportMessage}" VerticalAlignment="Center" Classes="caption" />
+          </StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding HasNoSnapshots}">
             <TextBlock Text="{x:Static res:Strings.Snapshots_None}" Foreground="#4B5563" VerticalAlignment="Center" />
             <Button Content="{x:Static res:Strings.Snapshots_First}" Command="{Binding NewSnapshotCommand}" />

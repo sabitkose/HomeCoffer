@@ -8,7 +8,17 @@ namespace HomeCoffer.App.Views;
 
 public partial class AssetsView : UserControl
 {
-    public AssetsView() => InitializeComponent();
+    public AssetsView()
+    {
+        InitializeComponent();
+        DataContextChanged += (_, _) =>
+        {
+            if (DataContext is ViewModels.AssetsViewModel screen)
+            {
+                screen.FileSaver = new WindowFileSaver(this);
+            }
+        };
+    }
 
     // A dialog is created when Dialog is set: put the keyboard focus in its first field.
     /// <summary>The amount takes the first focus of a trade dialog only while the quantity box is hidden.</summary>

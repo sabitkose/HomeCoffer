@@ -599,4 +599,11 @@
   <data name="History_Date" xml:space="preserve"><value>tarih {0} → {1}</value></data>
   <data name="History_Rate" xml:space="preserve"><value>kur {1} → {2}</value></data>
   <data name="History_Item" xml:space="preserve"><value>{0} {1} → {2}</value></data>
+  <data name="Export_Label" xml:space="preserve"><value>Dışa aktar:</value></data>
+  <data name="Export_Balances" xml:space="preserve"><value>Bakiyeler (CSV)</value></data>
+  <data name="Export_RatesDebts" xml:space="preserve"><value>Kurlar ve borçlar (CSV)</value></data>
+  <data name="Export_Excel" xml:space="preserve"><value>Excel</value></data>
+  <data name="Export_Done" xml:space="preserve"><value>{0} kaydedildi.</value></data>
+  <data name="Export_Failed" xml:space="preserve"><value>Dosya kaydedilemedi: {0}</value></data>
+  <data name="Export_SheetName" xml:space="preserve"><value>Varlık Geçmişi</value></data>
 </root>
