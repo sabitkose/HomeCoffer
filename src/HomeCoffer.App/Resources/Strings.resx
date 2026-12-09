@@ -599,4 +599,11 @@
   <data name="History_Date" xml:space="preserve"><value>date {0} → {1}</value></data>
   <data name="History_Rate" xml:space="preserve"><value>rate {1} → {2}</value></data>
   <data name="History_Item" xml:space="preserve"><value>{0} {1} → {2}</value></data>
+  <data name="Export_Label" xml:space="preserve"><value>Export:</value></data>
+  <data name="Export_Balances" xml:space="preserve"><value>Balances (CSV)</value></data>
+  <data name="Export_RatesDebts" xml:space="preserve"><value>Rates and debts (CSV)</value></data>
+  <data name="Export_Excel" xml:space="preserve"><value>Excel</value></data>
+  <data name="Export_Done" xml:space="preserve"><value>Saved {0}.</value></data>
+  <data name="Export_Failed" xml:space="preserve"><value>The file could not be saved: {0}</value></data>
+  <data name="Export_SheetName" xml:space="preserve"><value>Net worth history</value></data>
 </root>

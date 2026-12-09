@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using HomeCoffer.App.Export;
 using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
 using HomeCoffer.Data;
@@ -102,6 +103,61 @@ public sealed partial class AssetsViewModel : ObservableObject
     /// <summary>"Owner: Mum. Only these assets are shown; …"; null without a filter.</summary>
     [ObservableProperty]
     public partial string? FilterBannerText { get; private set; }
+
+    /// <summary>Asks the person where to save a file; set by the view. Null while no window can ask.</summary>
+    public IFileSaver? FileSaver { get; set; }
+
+    /// <summary>"Saved net-worth-balances.csv." or why saving failed; null before the first export.</summary>
+    [ObservableProperty]
+    public partial string? ExportMessage { get; private set; }
+
+    [RelayCommand]
+    private Task ExportBalances() => ExportAsync("homecoffer-balances.csv", "csv",
+        stream => WriteCsv(stream, SnapshotExport.BalancesCsv(Snapshots, AllAssets(), _store.LoadFamilyMembers())));
+
+    [RelayCommand]
+    private Task ExportRatesAndDebts() => ExportAsync("homecoffer-rates-debts.csv", "csv",
+        stream => WriteCsv(stream, SnapshotExport.RatesAndDebtsCsv(Snapshots)));
+
+    [RelayCommand]
+    private Task ExportExcel() => ExportAsync("homecoffer-net-worth.xlsx", "xlsx", stream =>
+    {
+        var weight = UnitSettings.Weight(_store, MainUnit.AsCurrency);
+        var assets = AllAssets();
+        var sheet = SnapshotExport.Table(Snapshots, assets, MainUnit, Units, c => SnapshotText.Header(c, assets, weight),
+            u => SnapshotText.Unit(u, weight),
+            (Strings.Snapshots_Date, Strings.Snapshot_TotalAssets, Strings.Snapshot_TotalDebt, Strings.Snapshot_NetWorth));
+        XlsxWriter.Write(stream, sheet, Strings.Export_SheetName);
+    });
+
+    /// <summary>UTF-8 with a byte order mark, so Excel reads accents right.</summary>
+    private static void WriteCsv(Stream stream, string text) => stream.Write([.. System.Text.Encoding.UTF8.GetPreamble(), .. System.Text.Encoding.UTF8.GetBytes(text)]);
+
+    private Dictionary<AssetId, Asset> AllAssets() => _store.LoadAssetStates().ToDictionary(s => s.Asset.Id, s => s.Asset);
+
+    private async Task ExportAsync(string suggestedName, string extension, Action<Stream> write)
+    {
+        if (FileSaver is not { } saver)
+        {
+            return;
+        }
+
+        try
+        {
+            using var stream = await saver.OpenWriteAsync(suggestedName, extension);
+            if (stream is null)
+            {
+                return;
+            }
+
+            write(stream);
+            ExportMessage = DisplayText.Format(Strings.Export_Done, saver.LastName ?? suggestedName);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            ExportMessage = DisplayText.Format(Strings.Export_Failed, e.Message);
+        }
+    }
 
     [RelayCommand]
     private void ClearFilter() => OwnerFilter = OwnerFilters.FirstOrDefault();
