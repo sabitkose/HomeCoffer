@@ -10,6 +10,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\HomeCoffer.Sync\HomeCoffer.Sync.csproj" />
+    <ProjectReference Include="..\..\src\HomeCoffer.Platform\HomeCoffer.Platform.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
