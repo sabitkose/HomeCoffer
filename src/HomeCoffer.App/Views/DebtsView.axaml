@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:res="using:HomeCoffer.App.Resources"
              xmlns:vm="using:HomeCoffer.App.ViewModels"
+             xmlns:ctl="using:HomeCoffer.App.Views.Controls"
              x:Class="HomeCoffer.App.Views.DebtsView"
              x:DataType="vm:DebtsViewModel"
              FontSize="14" Foreground="#1F2937">
@@ -118,27 +119,22 @@
 
   <Panel>
     <DockPanel Margin="24" IsEnabled="{Binding !IsDialogOpen}">
-      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,16">
-        <StackPanel Spacing="4">
-          <TextBlock Text="{x:Static res:Strings.Debts_Title}" FontSize="24" FontWeight="Bold" Foreground="#111827" />
-          <TextBlock Text="{Binding TodayText}" FontSize="13" Foreground="#4B5563" />
-        </StackPanel>
-        <Button Grid.Column="1" Content="{x:Static res:Strings.Debts_AddCard}" Command="{Binding AddCardCommand}" VerticalAlignment="Bottom"
-                Height="36" Padding="14,0" FontWeight="SemiBold" Foreground="White" Background="#1E3A5F" CornerRadius="6"
-                VerticalContentAlignment="Center" />
-      </Grid>
+      <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,16">
+        <TextBlock Text="{x:Static res:Strings.Debts_Title}" FontSize="24" FontWeight="Bold" Foreground="#111827" />
+        <TextBlock Text="{Binding TodayText}" FontSize="13" Foreground="#4B5563" />
+      </StackPanel>
 
       <ScrollViewer>
-        <StackPanel Spacing="10" MaxWidth="1100" HorizontalAlignment="Left">
+        <StackPanel Spacing="10">
           <StackPanel Spacing="10" IsVisible="{Binding HasSummary}" Margin="0,0,0,8">
             <TextBlock Text="{x:Static res:Strings.Debts_SummarySection}" FontSize="12" FontWeight="Bold" LetterSpacing="1" Foreground="#1E3A5F" />
             <ItemsControl ItemsSource="{Binding Summary}">
               <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                <ItemsPanelTemplate><ctl:StretchWrapPanel MinItemWidth="460" /></ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:DebtTotalsViewModel">
-                  <Border Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,12,12"
+                  <Border Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="10" Padding="16"
                           AutomationProperties.Name="{Binding Currency}">
                     <WrapPanel>
                       <StackPanel Spacing="2" Margin="0,0,32,0">
@@ -211,7 +207,13 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </StackPanel>
-          <TextBlock Text="{x:Static res:Strings.Debts_CardsSection}" Margin="0,18,0,0" FontSize="12" FontWeight="Bold" LetterSpacing="1" Foreground="#1E3A5F" />
+          <Grid ColumnDefinitions="*,Auto" Margin="0,18,0,0">
+            <TextBlock Text="{x:Static res:Strings.Debts_CardsSection}" FontSize="12" FontWeight="Bold" LetterSpacing="1"
+                       Foreground="#1E3A5F" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="{x:Static res:Strings.Debts_AddCard}" Command="{Binding AddCardCommand}"
+                    Height="32" Padding="12,0" FontSize="13" FontWeight="SemiBold" Foreground="#1E3A5F" Background="White"
+                    BorderBrush="#C3CCD9" BorderThickness="1" CornerRadius="6" VerticalContentAlignment="Center" />
+          </Grid>
           <TextBlock Text="{x:Static res:Strings.Debts_NoCards}" IsVisible="{Binding HasNoCards}" Foreground="#4B5563" />
           <ItemsControl ItemsSource="{Binding Cards}">
             <ItemsControl.ItemsPanel>
