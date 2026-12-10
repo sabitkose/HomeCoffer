@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="using:HomeCoffer.App.Resources"
+             xmlns:vm="using:HomeCoffer.App.ViewModels"
+             x:Class="HomeCoffer.App.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel"
+             xmlns:views="using:HomeCoffer.App.Views"
+             FontSize="14" Foreground="#1F2937">
+  <ScrollViewer>
+    <StackPanel Margin="24" Spacing="24" MaxWidth="480" HorizontalAlignment="Left">
+      <TextBlock Text="{x:Static res:Strings.Nav_Settings}" FontSize="20" FontWeight="SemiBold" />
+
+      <StackPanel Spacing="8">
+        <TextBlock Text="{x:Static res:Strings.Settings_ThisDevice}" FontSize="16" FontWeight="SemiBold" />
+        <TextBlock Text="{x:Static res:Strings.Setup_Language}" />
+        <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" MinWidth="320"
+                  AutomationProperties.Name="{x:Static res:Strings.Setup_Language}" />
+        <TextBlock Text="{x:Static res:Strings.Settings_Region}" />
+        <ComboBox ItemsSource="{Binding Regions}" SelectedItem="{Binding Region}" MinWidth="320" MaxDropDownHeight="360"
+                  AutomationProperties.Name="{x:Static res:Strings.Settings_Region}" />
+        <TextBlock Text="{Binding FormatExample}" FontSize="12" Foreground="#4B5563" TextWrapping="Wrap" />
+        <TextBlock Text="{x:Static res:Strings.Settings_StartScreen}" />
+        <ComboBox ItemsSource="{Binding StartScreens}" SelectedItem="{Binding StartScreen}" MinWidth="320"
+                  AutomationProperties.Name="{x:Static res:Strings.Settings_StartScreen}" />
+      </StackPanel>
+
+      <StackPanel Spacing="8">
+        <TextBlock Text="{x:Static res:Strings.Settings_Period}" FontSize="16" FontWeight="SemiBold" />
+        <TextBlock Text="{x:Static res:Strings.Settings_PeriodHint}" FontSize="12" Foreground="#4B5563" TextWrapping="Wrap" />
+        <TextBlock Text="{x:Static res:Strings.Setup_MonthStartDay}" />
+        <ComboBox ItemsSource="{Binding MonthStartDays}" SelectedItem="{Binding MonthStartDay}" MinWidth="320" MaxDropDownHeight="360"
+                  AutomationProperties.Name="{x:Static res:Strings.Setup_MonthStartDay}" />
+        <TextBlock Text="{x:Static res:Strings.Setup_YearStartMonth}" />
+        <ComboBox ItemsSource="{Binding Months}" SelectedItem="{Binding YearStartMonth}" MinWidth="320"
+                  AutomationProperties.Name="{x:Static res:Strings.Setup_YearStartMonth}" />
+        <StackPanel Spacing="8" IsVisible="{Binding IsPeriodChanged}">
+          <TextBlock Text="{x:Static res:Strings.Settings_PeriodWarning}" Foreground="#92400E" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="{x:Static res:Strings.Settings_PeriodApply}" Command="{Binding ApplyPeriodCommand}" Background="#1E3A5F" Foreground="White" />
+            <Button Content="{x:Static res:Strings.Editor_Cancel}" Command="{Binding RevertPeriodCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+
+      <StackPanel Spacing="8">
+        <TextBlock Text="{x:Static res:Strings.FamilyEditor_Title}" FontSize="16" FontWeight="SemiBold" />
+        <ContentControl Content="{Binding Family}">
+          <ContentControl.ContentTemplate>
+            <DataTemplate x:DataType="vm:FamilyEditorViewModel">
+              <views:FamilyEditorView />
+            </DataTemplate>
+          </ContentControl.ContentTemplate>
+        </ContentControl>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -21,8 +21,13 @@ public sealed class FamilyAndLiquidTests : EditorFixture
 
     private FamilyEditorViewModel OpenFamily()
     {
-        _screen.EditFamilyCommand.Execute(null);
-        return Assert.IsType<FamilyEditorViewModel>(_screen.Dialog);
+        return new FamilyEditorViewModel(Store, changed =>
+        {
+            if (changed)
+            {
+                _screen.Refresh();
+            }
+        });
     }
 
     private FamilyMember[] SaveFamily(params string[] names)

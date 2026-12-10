@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="using:HomeCoffer.App.Resources"
+             xmlns:vm="using:HomeCoffer.App.ViewModels"
+             x:Class="HomeCoffer.App.Views.FamilyEditorView"
+             x:DataType="vm:FamilyEditorViewModel">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.fieldError">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="#B91C1C" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+  </UserControl.Styles>
+  <StackPanel Spacing="10">
+      <TextBlock FontSize="12" Foreground="#4B5563" Text="{x:Static res:Strings.FamilyEditor_Hint}" TextWrapping="Wrap" />
+      <TextBlock Text="{x:Static res:Strings.FamilyEditor_None}" IsVisible="{Binding HasNoMembers}" Foreground="#4B5563" />
+      <ItemsControl ItemsSource="{Binding Members}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:FamilyRowViewModel">
+            <StackPanel Spacing="4" Margin="0,0,0,6">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBox Text="{Binding Name}" AutomationProperties.Name="{x:Static res:Strings.FamilyEditor_NameLabel}" />
+                <Button Grid.Column="1" Content="{x:Static res:Strings.UnitsEditor_Remove}" Command="{Binding RemoveCommand}"
+                        IsVisible="{Binding !ConfirmingRemove}" AutomationProperties.Name="{Binding RemoveLabel}"
+                        Foreground="#B91C1C" Background="Transparent" />
+              </Grid>
+              <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding ConfirmingRemove}">
+                <TextBlock Text="{Binding OwnsAccountsText}" VerticalAlignment="Center" FontSize="13" TextWrapping="Wrap" MaxWidth="260" />
+                <Button Content="{x:Static res:Strings.UnitsEditor_Remove}" Command="{Binding ConfirmRemoveCommand}" Background="#B91C1C" Foreground="White" />
+                <Button Content="{x:Static res:Strings.Editor_Keep}" Command="{Binding CancelRemoveCommand}" />
+              </StackPanel>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <TextBox Text="{Binding AddText}" AutomationProperties.Name="{x:Static res:Strings.FamilyEditor_AddLabel}"
+                 PlaceholderText="{x:Static res:Strings.FamilyEditor_AddLabel}">
+          <TextBox.KeyBindings>
+            <KeyBinding Gesture="Enter" Command="{Binding AddCommand}" />
+          </TextBox.KeyBindings>
+        </TextBox>
+        <Button Grid.Column="1" Content="{x:Static res:Strings.UnitsEditor_Add}" Command="{Binding AddCommand}" IsEnabled="{Binding CanAdd}" />
+      </Grid>
+      <TextBlock Classes="fieldError" Text="{Binding ListError}" IsVisible="{Binding ListError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <TextBlock Classes="fieldError" Text="{Binding SaveError}" IsVisible="{Binding SaveError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Left">
+        <Button Content="{x:Static res:Strings.Editor_Cancel}" Command="{Binding CancelCommand}" />
+        <Button Content="{x:Static res:Strings.Editor_Save}" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}"
+                Background="#1E3A5F" Foreground="White" FontWeight="SemiBold" />
+      </StackPanel>
+  </StackPanel>
+</UserControl>

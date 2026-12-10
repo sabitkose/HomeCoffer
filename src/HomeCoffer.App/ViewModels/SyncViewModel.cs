@@ -284,6 +284,9 @@ public sealed partial class SyncViewModel : ObservableObject, IDisposable
         RefreshStatus();
     }
 
+    /// <summary>Writes the status text again in the current language and formats.</summary>
+    public void Localize() => RefreshStatus();
+
     public void Dispose() => _service?.Dispose();
 
     private void Enable(FamilyKey key)

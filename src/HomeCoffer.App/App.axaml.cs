@@ -15,8 +15,10 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            DeviceSettings.Apply(DeviceSettings.LoadLanguage(DeviceSettings.DefaultPath)
-                ?? DeviceSettings.DefaultLanguage(CultureInfo.CurrentUICulture));
+            var language = DeviceSettings.LoadLanguage(DeviceSettings.DefaultPath)
+                ?? DeviceSettings.DefaultLanguage(CultureInfo.CurrentUICulture);
+            DeviceSettings.ApplyFormats(DeviceSettings.LoadRegion(DeviceSettings.DefaultPath), language);
+            DeviceSettings.Apply(language);
             desktop.MainWindow = new MainWindow();
         }
 

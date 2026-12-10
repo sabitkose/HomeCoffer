@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
@@ -11,13 +12,16 @@ using HomeCoffer.ExchangeRates;
 
 namespace HomeCoffer.App.Views;
 
+#pragma warning disable CA1001 // the shell is disposed when the window closes
 public partial class MainWindow : Window
+#pragma warning restore CA1001
 {
     /// <summary>One client for the app's life; requests carry only a date and a generic product name.</summary>
     private static readonly HttpClient RatesHttp = CreateRatesHttp();
 
     private readonly TimeProvider _time = TimeProvider.System;
     private BudgetDatabase _database = null!; // set before the shell or wizard is shown
+    private ShellViewModel? _shell;
 
     public MainWindow()
     {
@@ -94,11 +98,37 @@ public partial class MainWindow : Window
         var directory = Path.GetDirectoryName(BudgetDatabase.DefaultPath)!;
         var sync = new SyncViewModel(_database, _time, Path.Combine(directory, "sync.json"), new FileSecretStore(directory),
             PickSyncFolderAsync, run => Dispatcher.UIThread.Invoke(run), action => Dispatcher.UIThread.Post(action));
-        Closed += (_, _) => sync.Dispose();
-        var shell = new ShellViewModel(store, _time, OnlineRates.Create(RatesHttp), sync,
-            DeviceSettings.LoadMember(DeviceSettings.DefaultPath));
-        Closed += (_, _) => shell.Dispose();
-        DataContext = shell;
+        Closed += (_, _) =>
+        {
+            sync.Dispose();
+            _shell?.Dispose();
+        };
+        OpenShell(store, sync, onSettings: false);
+    }
+
+    /// <summary>Builds the screens; called again after a setting changed what they show (language, formats, periods).</summary>
+    private void OpenShell(BudgetStore store, SyncViewModel sync, bool onSettings)
+    {
+        _shell?.Dispose();
+        var path = DeviceSettings.DefaultPath;
+        var settings = new SettingsViewModel(store, path, () => Dispatcher.UIThread.Post(() =>
+        {
+            var language = DeviceSettings.LoadLanguage(path) ?? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+            DeviceSettings.ApplyFormats(DeviceSettings.LoadRegion(path), language);
+            DeviceSettings.Apply(language);
+            Title = Strings.AppTitle;
+            sync.Localize();
+            OpenShell(store, sync, onSettings: true);
+        }));
+        _shell = new ShellViewModel(store, _time, OnlineRates.Create(RatesHttp), sync, DeviceSettings.LoadMember(path),
+            settings, DeviceSettings.LoadStartScreen(path));
+        if (onSettings)
+        {
+            _shell.ShowSettingsCommand.Execute(null);
+        }
+
+        DataContext = _shell;
+        Content = new ShellView(); // x:Static texts are read when the view is built
     }
 
     private async Task<string?> PickSyncFolderAsync()
@@ -140,7 +170,7 @@ public partial class MainWindow : Window
                 }
 
                 _database = BudgetDatabase.OpenFile(BudgetDatabase.DefaultPath);
-                InitializeComponent(); // the screen switcher again, in the language picked in the wizard
+                Title = Strings.AppTitle;
                 ShowShell(new BudgetStore(_database, _time));
             },
             new SetupSyncHost(staging, PickSyncFolderAsync));

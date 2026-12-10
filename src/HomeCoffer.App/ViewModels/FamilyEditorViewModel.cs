@@ -8,7 +8,7 @@ using HomeCoffer.Domain.Family;
 
 namespace HomeCoffer.App.ViewModels;
 
-/// <summary>One family member in the dialog: its name can be changed; removing one that owns accounts asks first.</summary>
+/// <summary>One family member in the list: its name can be changed; removing one that owns accounts asks first.</summary>
 public sealed partial class FamilyRowViewModel : ObservableObject
 {
     private readonly FamilyEditorViewModel _dialog;
@@ -62,17 +62,17 @@ public sealed partial class FamilyRowViewModel : ObservableObject
     private void CancelRemove() => ConfirmingRemove = false;
 }
 
-/// <summary>The household's family list: add, rename and remove members; nothing is stored until Save.</summary>
+/// <summary>The household's family list on the settings screen: add, rename and remove members; nothing is stored until Save.</summary>
 public sealed partial class FamilyEditorViewModel : ObservableObject
 {
     private readonly BudgetStore _store;
-    private readonly AssetsViewModel _screen;
+    private readonly Action<bool> _close;
     private readonly IReadOnlyList<FamilyMember> _loaded;
 
-    public FamilyEditorViewModel(BudgetStore store, AssetsViewModel screen)
+    public FamilyEditorViewModel(BudgetStore store, Action<bool> close)
     {
         _store = store ?? throw new ArgumentNullException(nameof(store));
-        _screen = screen ?? throw new ArgumentNullException(nameof(screen));
+        _close = close ?? throw new ArgumentNullException(nameof(close));
         var owned = store.LoadAssetStates().Where(s => s.Asset.Owner is not null).GroupBy(s => s.Asset.Owner!.Value)
             .ToDictionary(g => g.Key, g => g.Count());
         _loaded = store.LoadFamilyMembers();
@@ -85,6 +85,10 @@ public sealed partial class FamilyEditorViewModel : ObservableObject
     }
 
     public ObservableCollection<FamilyRowViewModel> Members { get; } = [];
+
+    /// <summary>True while the list differs from the stored one or a name is being typed.</summary>
+    public bool HasEdits => AddText.Length > 0
+        || !Members.Select(m => (m.Id, m.Name)).SequenceEqual(_loaded.Select(m => (m.Id, m.Name)));
 
     public bool HasNoMembers => Members.Count == 0;
 
@@ -131,7 +135,7 @@ public sealed partial class FamilyEditorViewModel : ObservableObject
         try
         {
             _store.SaveFamilyMembers(Members.Select(m => new FamilyMember(m.Id, m.Name)).ToArray(), _loaded);
-            _screen.CloseDialog(changed: true);
+            _close(true);
         }
         catch (Exception error) when (error is ArgumentException or InvalidOperationException)
         {
@@ -140,7 +144,7 @@ public sealed partial class FamilyEditorViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void Cancel() => _screen.CloseDialog();
+    private void Cancel() => _close(false);
 
     internal void RemoveRow(FamilyRowViewModel row)
     {

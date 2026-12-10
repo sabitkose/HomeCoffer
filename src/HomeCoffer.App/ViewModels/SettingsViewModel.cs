@@ -1,0 +1,164 @@
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using HomeCoffer.App.Formatting;
+using HomeCoffer.App.Resources;
+using HomeCoffer.App.Setup;
+using HomeCoffer.Data;
+using HomeCoffer.Domain.Periods;
+
+namespace HomeCoffer.App.ViewModels;
+
+/// <summary>
+/// The Settings screen: this device's language, format region and opening screen, and the household's period settings
+/// and family list. A change of language, region or periods asks the window to build the screens again.
+/// </summary>
+public sealed partial class SettingsViewModel : ObservableObject
+{
+    private readonly BudgetStore _store;
+    private readonly string _devicePath;
+    private readonly Action _reopen;
+    private readonly bool _loaded;
+    private PeriodSettings _period = PeriodSettings.Default;
+
+    public SettingsViewModel(BudgetStore store, string devicePath, Action reopen)
+    {
+        _store = store ?? throw new ArgumentNullException(nameof(store));
+        _devicePath = devicePath ?? throw new ArgumentNullException(nameof(devicePath));
+        _reopen = reopen ?? throw new ArgumentNullException(nameof(reopen));
+
+        var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        Languages = [new("en", "English"), new("tr", "Türkçe")];
+        Language = Languages.FirstOrDefault(l => l.Value == language) ?? Languages[0];
+
+        Regions = [new(null, Strings.Settings_RegionSystem), .. CountryCatalog.All().Select(c => new SetupChoice<string?>(c.Code, c.Name))];
+        var region = DeviceSettings.LoadRegion(devicePath);
+        Region = Regions.FirstOrDefault(r => r.Value == region) ?? Regions[0];
+
+        StartScreens =
+        [
+            new(Setup.StartScreen.Dashboard, Strings.Nav_Dashboard),
+            new(Setup.StartScreen.PaymentTracking, Strings.Nav_PaymentTracking),
+            new(Setup.StartScreen.Debts, Strings.Nav_Debts),
+            new(Setup.StartScreen.Assets, Strings.Nav_Assets),
+        ];
+        var start = DeviceSettings.LoadStartScreen(devicePath);
+        StartScreen = StartScreens.First(s => s.Value == start);
+
+        MonthStartDays = Enumerable.Range(1, 31).Select(d => new SetupChoice<int>(d, d.ToString(CultureInfo.CurrentCulture))).ToArray();
+        Months = Enumerable.Range(1, 12)
+            .Select(m => new SetupChoice<int>(m, CultureInfo.CurrentUICulture.DateTimeFormat.GetMonthName(m)))
+            .ToArray();
+        LoadPeriod();
+        Family = NewFamily();
+        _loaded = true;
+    }
+
+    public IReadOnlyList<SetupChoice<string>> Languages { get; }
+
+    [ObservableProperty]
+    public partial SetupChoice<string> Language { get; set; }
+
+    /// <summary>"System setting" (null) and every country.</summary>
+    public IReadOnlyList<SetupChoice<string?>> Regions { get; }
+
+    [ObservableProperty]
+    public partial SetupChoice<string?> Region { get; set; }
+
+    /// <summary>How a date and an amount look now.</summary>
+    public string FormatExample { get; } = DisplayText.Format(Strings.Settings_FormatExample,
+        DisplayText.Date(new DateOnly(2026, 12, 31)), 1234.5m.ToString("#,0.00", CultureInfo.CurrentCulture),
+        CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek));
+
+    public IReadOnlyList<SetupChoice<StartScreen>> StartScreens { get; }
+
+    [ObservableProperty]
+    public partial SetupChoice<StartScreen> StartScreen { get; set; }
+
+    public IReadOnlyList<SetupChoice<int>> MonthStartDays { get; }
+
+    public IReadOnlyList<SetupChoice<int>> Months { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPeriodChanged))]
+    public partial SetupChoice<int> MonthStartDay { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPeriodChanged))]
+    public partial SetupChoice<int> YearStartMonth { get; set; }
+
+    /// <summary>True while the picked periods differ from the stored ones: the warning and its buttons show.</summary>
+    public bool IsPeriodChanged => Period != _period;
+
+    [ObservableProperty]
+    public partial FamilyEditorViewModel Family { get; private set; }
+
+    private PeriodSettings Period => new(MonthStartDay?.Value ?? _period.MonthStartDay, YearStartMonth?.Value ?? _period.YearStartMonth);
+
+    /// <summary>Reads the stored household settings again, keeping what is being edited.</summary>
+    public void Refresh()
+    {
+        if (!IsPeriodChanged)
+        {
+            LoadPeriod();
+        }
+
+        if (!Family.HasEdits)
+        {
+            Family = NewFamily();
+        }
+    }
+
+    partial void OnLanguageChanged(SetupChoice<string> value)
+    {
+        if (_loaded && value is not null)
+        {
+            DeviceSettings.SaveLanguage(_devicePath, value.Value);
+            _reopen();
+        }
+    }
+
+    partial void OnRegionChanged(SetupChoice<string?> value)
+    {
+        if (_loaded && value is not null)
+        {
+            DeviceSettings.SaveRegion(_devicePath, value.Value);
+            _reopen();
+        }
+    }
+
+    partial void OnStartScreenChanged(SetupChoice<StartScreen> value)
+    {
+        if (_loaded && value is not null)
+        {
+            DeviceSettings.SaveStartScreen(_devicePath, value.Value);
+        }
+    }
+
+    [RelayCommand]
+    private void ApplyPeriod()
+    {
+        if (!IsPeriodChanged)
+        {
+            return;
+        }
+
+        _store.SavePeriodSettings(Period);
+        _period = Period;
+        OnPropertyChanged(nameof(IsPeriodChanged));
+        _reopen();
+    }
+
+    [RelayCommand]
+    private void RevertPeriod() => LoadPeriod();
+
+    private void LoadPeriod()
+    {
+        _period = _store.LoadPeriodSettings();
+        MonthStartDay = MonthStartDays[_period.MonthStartDay - 1];
+        YearStartMonth = Months[_period.YearStartMonth - 1];
+        OnPropertyChanged(nameof(IsPeriodChanged));
+    }
+
+    private FamilyEditorViewModel NewFamily() => new(_store, _ => Family = NewFamily());
+}

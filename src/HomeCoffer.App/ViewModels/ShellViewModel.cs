@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
+using HomeCoffer.App.Setup;
 using HomeCoffer.Data;
 using HomeCoffer.Domain.Family;
 using HomeCoffer.Domain.Snapshots;
@@ -21,8 +22,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private int _received; // changes from other devices that the screen does not show yet
 
     public ShellViewModel(BudgetStore store, TimeProvider time, IRateSource? rates = null, SyncViewModel? sync = null,
-        FamilyMemberId? member = null)
+        FamilyMemberId? member = null, SettingsViewModel? settings = null, StartScreen start = StartScreen.Dashboard)
     {
+        Settings = settings;
         _store = store;
         _time = time;
         _member = member;
@@ -31,7 +33,13 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Debts = new DebtsViewModel(store, time);
         Assets = new AssetsViewModel(store, time, rates, member);
         Dashboard = new DashboardViewModel(store, time, rates, FirstSnapshot, () => ShowPaymentTracking(), () => Show(Debts), () => Show(Assets), OpenSnapshot);
-        Current = Dashboard;
+        Current = start switch
+        {
+            StartScreen.PaymentTracking => PaymentTracking,
+            StartScreen.Debts => Debts,
+            StartScreen.Assets => Assets,
+            _ => Dashboard,
+        };
         PaymentTracking.PropertyChanged += OnScreenChanged;
         Debts.PropertyChanged += OnScreenChanged;
         Assets.PropertyChanged += OnScreenChanged;
@@ -53,6 +61,13 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     public DashboardViewModel Dashboard { get; }
 
+    /// <summary>The Settings screen; null where it is not offered (tests).</summary>
+    public SettingsViewModel? Settings { get; }
+
+    public bool HasSettings => Settings is not null;
+
+    public bool IsSettingsSelected => Settings is not null && Current == Settings;
+
     /// <summary>The Sync screen; null where sync is not offered (tests).</summary>
     public SyncViewModel? Sync { get; }
 
@@ -65,7 +80,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     public AssetsViewModel Assets { get; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsDashboardSelected), nameof(IsPaymentTrackingSelected), nameof(IsDebtsSelected), nameof(IsAssetsSelected), nameof(IsSyncSelected))]
+    [NotifyPropertyChangedFor(nameof(IsDashboardSelected), nameof(IsPaymentTrackingSelected), nameof(IsDebtsSelected), nameof(IsAssetsSelected), nameof(IsSyncSelected), nameof(IsSettingsSelected))]
     public partial ObservableObject Current { get; private set; }
 
     public bool IsDashboardSelected => Current == Dashboard;
@@ -148,7 +163,27 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Current = Sync;
     }
 
-    public void Dispose() => _noticeTimer?.Dispose();
+    [RelayCommand]
+    private void ShowSettings()
+    {
+        if (IsDialogOpen || Settings is null)
+        {
+            return;
+        }
+
+        Settings.Refresh(); // family or periods may have arrived from another device
+        Current = Settings;
+    }
+
+    public void Dispose()
+    {
+        if (Sync is not null)
+        {
+            Sync.Received -= OnReceived;
+        }
+
+        _noticeTimer?.Dispose();
+    }
 
     partial void OnCurrentChanged(ObservableObject value) => RefreshMember();
 
@@ -193,6 +228,10 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         else if (Current == Assets)
         {
             Assets.Refresh();
+        }
+        else if (Settings is not null && Current == Settings)
+        {
+            Settings.Refresh();
         }
 
         RefreshMember();

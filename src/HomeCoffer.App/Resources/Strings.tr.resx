@@ -572,7 +572,6 @@
   <data name="SnapshotEditor_MetalPriceHelp" xml:space="preserve"><value>Gerçek değer için alış fiyatını, yani satarsan eline geçecek fiyatı girin.</value></data>
   <data name="Snapshot_ByHand" xml:space="preserve"><value>✎ elle girildi</value></data>
   <data name="UnitsEditor_WeightUnit" xml:space="preserve"><value>Metaller için ağırlık birimi</value></data>
-  <data name="Snapshots_Family" xml:space="preserve"><value>Aile üyeleri</value></data>
   <data name="FamilyEditor_Title" xml:space="preserve"><value>Aile üyeleri</value></data>
   <data name="FamilyEditor_Hint" xml:space="preserve"><value>Bir hesap bunlardan birine ait ya da ortak olabilir.</value></data>
   <data name="FamilyEditor_None" xml:space="preserve"><value>Henüz aile üyesi yok.</value></data>
@@ -732,4 +731,34 @@ Hata: {1}</value></data>
   <data name="Search_Title" xml:space="preserve"><value>Ara</value></data>
   <data name="Search_Hint" xml:space="preserve"><value>Kalem adı ya da tutar</value></data>
   <data name="Search_NoResults" xml:space="preserve"><value>Kayıt bulunamadı.</value></data>
+  <data name="Nav_Settings" xml:space="preserve">
+    <value>Ayarlar</value>
+  </data>
+  <data name="Settings_ThisDevice" xml:space="preserve">
+    <value>Bu cihaz</value>
+  </data>
+  <data name="Settings_Region" xml:space="preserve">
+    <value>Bölge (tarih, sayı ve hafta biçimi)</value>
+  </data>
+  <data name="Settings_RegionSystem" xml:space="preserve">
+    <value>Sistem ayarı</value>
+  </data>
+  <data name="Settings_FormatExample" xml:space="preserve">
+    <value>Örnek: {0} · {1} · hafta {2} günü başlar</value>
+  </data>
+  <data name="Settings_StartScreen" xml:space="preserve">
+    <value>Açılış ekranı</value>
+  </data>
+  <data name="Settings_Period" xml:space="preserve">
+    <value>Bütçe dönemleri</value>
+  </data>
+  <data name="Settings_PeriodHint" xml:space="preserve">
+    <value>Tüm aile için ortaktır.</value>
+  </data>
+  <data name="Settings_PeriodWarning" xml:space="preserve">
+    <value>Bu değişiklik geçmiş kayıtları başka sütunlara taşır.</value>
+  </data>
+  <data name="Settings_PeriodApply" xml:space="preserve">
+    <value>Dönemleri değiştir</value>
+  </data>
 </root>

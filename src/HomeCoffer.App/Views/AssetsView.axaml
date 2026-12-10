@@ -119,7 +119,6 @@
             <TextBlock Text="{x:Static res:Strings.Snapshots_Title}" FontSize="12" FontWeight="Bold" LetterSpacing="1" Foreground="#1E3A5F"
                        VerticalAlignment="Center" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-              <Button Content="{x:Static res:Strings.Snapshots_Family}" Command="{Binding EditFamilyCommand}" />
               <Button Content="{x:Static res:Strings.Snapshots_Units}" Command="{Binding EditUnitsCommand}" />
               <Button Content="{x:Static res:Strings.Snapshots_New}" Command="{Binding NewSnapshotCommand}"
                       Background="#1E3A5F" Foreground="White" FontWeight="SemiBold" />
@@ -566,56 +565,6 @@
                   </Grid>
                 </StackPanel>
               </ScrollViewer>
-            </Border>
-          </Border>
-        </DataTemplate>
-        <DataTemplate DataType="vm:FamilyEditorViewModel">
-          <Border Background="#73111827">
-            <Border Background="White" CornerRadius="14" MaxWidth="480" Margin="16" Padding="20" VerticalAlignment="Center" BoxShadow="0 20 50 0 #40000000">
-              <StackPanel Spacing="14">
-                <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Text="{x:Static res:Strings.FamilyEditor_Title}" FontSize="18" FontWeight="Bold" Foreground="#111827" />
-                  <Button Grid.Column="1" Content="✕" Width="44" Height="44" Background="Transparent" Command="{Binding CancelCommand}"
-                          AutomationProperties.Name="{x:Static res:Strings.Modal_Close}" HotKey="Escape" />
-                </Grid>
-                <TextBlock Classes="caption" Text="{x:Static res:Strings.FamilyEditor_Hint}" TextWrapping="Wrap" />
-                <TextBlock Text="{x:Static res:Strings.FamilyEditor_None}" IsVisible="{Binding HasNoMembers}" Foreground="#4B5563" />
-                <ItemsControl ItemsSource="{Binding Members}">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:FamilyRowViewModel">
-                      <StackPanel Spacing="4" Margin="0,0,0,6">
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                          <TextBox Text="{Binding Name}" AutomationProperties.Name="{x:Static res:Strings.FamilyEditor_NameLabel}" />
-                          <Button Grid.Column="1" Content="{x:Static res:Strings.UnitsEditor_Remove}" Command="{Binding RemoveCommand}"
-                                  IsVisible="{Binding !ConfirmingRemove}" AutomationProperties.Name="{Binding RemoveLabel}"
-                                  Foreground="#B91C1C" Background="Transparent" />
-                        </Grid>
-                        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding ConfirmingRemove}">
-                          <TextBlock Text="{Binding OwnsAccountsText}" VerticalAlignment="Center" FontSize="13" TextWrapping="Wrap" MaxWidth="260" />
-                          <Button Content="{x:Static res:Strings.UnitsEditor_Remove}" Command="{Binding ConfirmRemoveCommand}" Background="#B91C1C" Foreground="White" />
-                          <Button Content="{x:Static res:Strings.Editor_Keep}" Command="{Binding CancelRemoveCommand}" />
-                        </StackPanel>
-                      </StackPanel>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                  <TextBox Text="{Binding AddText}" AutomationProperties.Name="{x:Static res:Strings.FamilyEditor_AddLabel}"
-                           PlaceholderText="{x:Static res:Strings.FamilyEditor_AddLabel}" AttachedToVisualTree="OnFirstFieldAttached">
-                    <TextBox.KeyBindings>
-                      <KeyBinding Gesture="Enter" Command="{Binding AddCommand}" />
-                    </TextBox.KeyBindings>
-                  </TextBox>
-                  <Button Grid.Column="1" Content="{x:Static res:Strings.UnitsEditor_Add}" Command="{Binding AddCommand}" IsEnabled="{Binding CanAdd}" />
-                </Grid>
-                <TextBlock Classes="fieldError" Text="{Binding ListError}" IsVisible="{Binding ListError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <TextBlock Classes="fieldError" Text="{Binding SaveError}" IsVisible="{Binding SaveError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                  <Button Content="{x:Static res:Strings.Editor_Cancel}" Command="{Binding CancelCommand}" />
-                  <Button Content="{x:Static res:Strings.Editor_Save}" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}"
-                          Background="#1E3A5F" Foreground="White" FontWeight="SemiBold" IsDefault="True" />
-                </StackPanel>
-              </StackPanel>
             </Border>
           </Border>
         </DataTemplate>
