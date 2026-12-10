@@ -4,13 +4,14 @@ using CommunityToolkit.Mvvm.Input;
 using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
 using HomeCoffer.App.Setup;
+using HomeCoffer.App.Theming;
 using HomeCoffer.Data;
 using HomeCoffer.Domain.Periods;
 
 namespace HomeCoffer.App.ViewModels;
 
 /// <summary>
-/// The Settings screen: this device's language, format region and opening screen, and the household's period settings
+/// The Settings screen: this device's language, format region, opening screen and theme, and the household's period settings
 /// and family list. A change of language, region or periods asks the window to build the screens again.
 /// </summary>
 public sealed partial class SettingsViewModel : ObservableObject
@@ -45,6 +46,17 @@ public sealed partial class SettingsViewModel : ObservableObject
         var start = DeviceSettings.LoadStartScreen(devicePath);
         StartScreen = StartScreens.First(s => s.Value == start);
 
+        Themes =
+        [
+            new(ThemeChoice.System, Strings.Settings_RegionSystem),
+            new(ThemeChoice.Light, Strings.Settings_ThemeLight),
+            new(ThemeChoice.Dark, Strings.Settings_ThemeDark),
+            new(ThemeChoice.HighContrast, Strings.Settings_ThemeHighContrast),
+        ];
+        var theme = DeviceSettings.LoadTheme(devicePath);
+        Theme = Themes.First(t => t.Value == theme);
+        ColorBlind = DeviceSettings.LoadColorBlind(devicePath);
+
         MonthStartDays = Enumerable.Range(1, 31).Select(d => new SetupChoice<int>(d, d.ToString(CultureInfo.CurrentCulture))).ToArray();
         Months = Enumerable.Range(1, 12)
             .Select(m => new SetupChoice<int>(m, CultureInfo.CurrentUICulture.DateTimeFormat.GetMonthName(m)))
@@ -74,6 +86,14 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial SetupChoice<StartScreen> StartScreen { get; set; }
+
+    public IReadOnlyList<SetupChoice<ThemeChoice>> Themes { get; }
+
+    [ObservableProperty]
+    public partial SetupChoice<ThemeChoice> Theme { get; set; }
+
+    [ObservableProperty]
+    public partial bool ColorBlind { get; set; }
 
     public IReadOnlyList<SetupChoice<int>> MonthStartDays { get; }
 
@@ -132,6 +152,24 @@ public sealed partial class SettingsViewModel : ObservableObject
         if (_loaded && value is not null)
         {
             DeviceSettings.SaveStartScreen(_devicePath, value.Value);
+        }
+    }
+
+    partial void OnThemeChanged(SetupChoice<ThemeChoice> value)
+    {
+        if (_loaded && value is not null)
+        {
+            DeviceSettings.SaveTheme(_devicePath, value.Value);
+            AppTheme.Apply(value.Value, ColorBlind);
+        }
+    }
+
+    partial void OnColorBlindChanged(bool value)
+    {
+        if (_loaded)
+        {
+            DeviceSettings.SaveColorBlind(_devicePath, value);
+            AppTheme.Apply(Theme.Value, value);
         }
     }
 

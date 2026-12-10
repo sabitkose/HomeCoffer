@@ -6,18 +6,18 @@
              xmlns:local="using:HomeCoffer.App.Views"
              x:Class="HomeCoffer.App.Views.DashboardView"
              x:DataType="vm:DashboardViewModel"
-             FontSize="14" Foreground="#1F2937">
+             FontSize="14" Foreground="{DynamicResource TextBodyBrush}">
   <UserControl.Styles>
     <Style Selector="TextBlock.change">
       <Setter Property="FontSize" Value="13" />
-      <Setter Property="Foreground" Value="#15803D" />
+      <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
     </Style>
     <Style Selector="TextBlock.change.down">
-      <Setter Property="Foreground" Value="#B91C1C" />
+      <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
     </Style>
     <Style Selector="Button.box">
-      <Setter Property="Background" Value="White" />
-      <Setter Property="BorderBrush" Value="#E5E7EB" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="10" />
       <Setter Property="Padding" Value="16" />
@@ -26,35 +26,35 @@
       <Setter Property="VerticalContentAlignment" Value="Top" />
     </Style>
     <Style Selector="Button.box:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="#F9FAFB" />
-      <Setter Property="BorderBrush" Value="#C3CCD9" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceSubtleBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
     </Style>
     <Style Selector="TextBlock.boxTitle">
       <Setter Property="FontSize" Value="16" />
       <Setter Property="FontWeight" Value="Bold" />
-      <Setter Property="Foreground" Value="#111827" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
     </Style>
     <Style Selector="TextBlock.muted">
       <Setter Property="FontSize" Value="13" />
-      <Setter Property="Foreground" Value="#4B5563" />
+      <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
   </UserControl.Styles>
 
   <DockPanel Margin="24">
     <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,16">
-      <TextBlock Text="{x:Static res:Strings.Dashboard_Title}" FontSize="24" FontWeight="Bold" Foreground="#111827" />
-      <TextBlock Text="{Binding LastSnapshotText}" FontSize="13" Foreground="#4B5563" IsVisible="{Binding !HasNoSnapshots}" />
+      <TextBlock Text="{x:Static res:Strings.Dashboard_Title}" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+      <TextBlock Text="{Binding LastSnapshotText}" FontSize="13" Foreground="{DynamicResource TextMutedBrush}" IsVisible="{Binding !HasNoSnapshots}" />
     </StackPanel>
 
     <ScrollViewer>
       <StackPanel Spacing="12">
-        <Border Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="10" Padding="16" MaxWidth="560"
+        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" MaxWidth="560"
                 HorizontalAlignment="Left" IsVisible="{Binding HasNoSnapshots}">
           <StackPanel Spacing="12">
-            <TextBlock Text="{x:Static res:Strings.Dashboard_NoSnapshots}" TextWrapping="Wrap" Foreground="#4B5563" />
+            <TextBlock Text="{x:Static res:Strings.Dashboard_NoSnapshots}" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
             <Button Content="{x:Static res:Strings.Dashboard_FirstSnapshot}" Command="{Binding FirstSnapshotCommand}"
-                    Background="#1E3A5F" Foreground="White" FontWeight="SemiBold" />
+                    Background="{DynamicResource AccentFillBrush}" Foreground="{DynamicResource OnFillBrush}" FontWeight="SemiBold" />
           </StackPanel>
         </Border>
 
@@ -64,17 +64,17 @@
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:NetWorthCardViewModel">
-              <Border Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="10" Padding="16"
+              <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16"
                       AutomationProperties.Name="{Binding Title}">
                 <StackPanel Spacing="6">
-                  <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="Bold" Foreground="#111827" />
+                  <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                   <Grid ColumnDefinitions="60,*" RowDefinitions="Auto,Auto">
-                    <TextBlock Text="{x:Static res:Strings.Dashboard_Gross}" Foreground="#4B5563" VerticalAlignment="Center" />
+                    <TextBlock Text="{x:Static res:Strings.Dashboard_Gross}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="1" Text="{Binding GrossText}" FontSize="18" FontWeight="SemiBold" />
-                    <TextBlock Grid.Row="1" Text="{x:Static res:Strings.Dashboard_Net}" Foreground="#4B5563" VerticalAlignment="Center" />
-                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding NetText}" FontSize="22" FontWeight="Bold" Foreground="#1E3A5F" />
+                    <TextBlock Grid.Row="1" Text="{x:Static res:Strings.Dashboard_Net}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding NetText}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
                   </Grid>
-                  <TextBlock Text="{Binding TodayText}" FontSize="12" Foreground="#4B5563"
+                  <TextBlock Text="{Binding TodayText}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"
                              IsVisible="{Binding TodayText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   <TextBlock Classes="change" Classes.down="{Binding SincePreviousIsDown}" Text="{Binding SincePreviousText}" TextWrapping="Wrap"
                              IsVisible="{Binding SincePreviousText, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -98,7 +98,7 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:GoalCardViewModel">
-                <Border Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="10" Padding="16" MinWidth="280"
+                <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" MinWidth="280"
                         AutomationProperties.Name="{Binding Title}">
                   <StackPanel Spacing="6">
                     <Grid ColumnDefinitions="*,Auto">
@@ -116,7 +116,7 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <Border Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="10" Padding="16" MaxWidth="560" HorizontalAlignment="Left"
+          <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" MaxWidth="560" HorizontalAlignment="Left"
                   IsVisible="{Binding GoalEditor, Converter={x:Static ObjectConverters.IsNotNull}}">
             <StackPanel Spacing="8" DataContext="{Binding GoalEditor}" x:DataType="vm:GoalEditorViewModel">
               <TextBlock Classes="muted" Text="{x:Static res:Strings.Goals_FormMetric}" />
@@ -130,10 +130,10 @@
               <TextBlock Classes="muted" Text="{x:Static res:Strings.Goals_FormDate}" />
               <CalendarDatePicker SelectedDate="{Binding Date}" HorizontalAlignment="Stretch"
                                   AutomationProperties.Name="{x:Static res:Strings.Goals_FormDate}" />
-              <TextBlock Text="{Binding Error}" Foreground="#B91C1C" TextWrapping="Wrap"
+              <TextBlock Text="{Binding Error}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap"
                          IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
               <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button Content="{x:Static res:Strings.Editor_Save}" Command="{Binding SaveCommand}" Background="#1E3A5F" Foreground="White" />
+                <Button Content="{x:Static res:Strings.Editor_Save}" Command="{Binding SaveCommand}" Background="{DynamicResource AccentFillBrush}" Foreground="{DynamicResource OnFillBrush}" />
                 <Button Content="{x:Static res:Strings.Editor_Cancel}" Command="{Binding CancelCommand}" />
                 <Button Content="{x:Static res:Strings.Goals_Delete}" Command="{Binding DeleteCommand}" IsVisible="{Binding !IsNew}" />
               </StackPanel>
@@ -199,7 +199,7 @@
               <TextBlock Classes="muted" Text="{x:Static res:Strings.Dashboard_NoOverdue}"
                          IsVisible="{Binding OverdueCountText, Converter={x:Static ObjectConverters.IsNull}}" />
               <StackPanel Spacing="4" IsVisible="{Binding OverdueCountText, Converter={x:Static ObjectConverters.IsNotNull}}">
-                <TextBlock Text="{Binding OverdueTotalText}" FontSize="18" FontWeight="Bold" Foreground="#B91C1C" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding OverdueTotalText}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" />
                 <TextBlock Classes="muted" Text="{Binding OverdueCountText}" />
               </StackPanel>
             </StackPanel>

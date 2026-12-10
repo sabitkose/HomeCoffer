@@ -4,6 +4,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using HomeCoffer.App.Resources;
+using HomeCoffer.App.Theming;
 using HomeCoffer.App.ViewModels;
 using HomeCoffer.Domain.Snapshots;
 using ScottPlot;
@@ -69,6 +70,30 @@ public partial class NetWorthChartView : UserControl
             e.Handled = true;
         };
         DataContextChanged += (_, _) => Attach();
+        // the plot paints its own colours, so it is drawn again when the theme changes
+        ActualThemeVariantChanged += (_, _) => Redraw();
+        AttachedToVisualTree += (_, _) =>
+        {
+            AppTheme.Changed += OnThemeChanged;
+            Redraw();
+        };
+        DetachedFromVisualTree += (_, _) => AppTheme.Changed -= OnThemeChanged;
+    }
+
+    private void OnThemeChanged(object? sender, EventArgs e) => Redraw();
+
+    private Color Themed(string name) => Color.FromHex(ThemePalette.Hex(name, AppTheme.Look(ActualThemeVariant), AppTheme.ColorBlind));
+
+    private void ApplyPlotColors()
+    {
+        var plot = _plot.Plot;
+        plot.FigureBackground.Color = Themed("Surface");
+        plot.DataBackground.Color = Themed("Surface");
+        plot.Axes.Color(Themed("TextMuted"));
+        plot.Grid.MajorLineColor = Themed("Border").WithAlpha(0.35);
+        plot.Legend.BackgroundColor = Themed("Surface");
+        plot.Legend.FontColor = Themed("Text");
+        plot.Legend.OutlineColor = Themed("BorderStrong");
     }
 
     private IReadOnlyList<NetWorthPoint> Points => _model?.Points ?? [];
@@ -147,20 +172,20 @@ public partial class NetWorthChartView : UserControl
         }
         else
         {
-            AddLine(Points, p => p.Gross, "#2F7D9E", 1.5f, LinePattern.Solid, Strings.Chart_Gross, log);
+            AddLine(Points, p => p.Gross, "ChartGross", 1.5f, LinePattern.Solid, Strings.Chart_Gross, log);
             if (!model.IsFiltered)
             {
-                AddLine(Points, p => p.Net, "#1E3A5F", 3.5f, LinePattern.Solid, Strings.Chart_Net, log);
+                AddLine(Points, p => p.Net, "ChartNet", 3.5f, LinePattern.Solid, Strings.Chart_Net, log);
             }
 
             if (model.ShowDebt && model.CanDebt)
             {
-                AddLine(Points, p => p.Debt, "#B91C1C", 1.5f, LinePattern.Dashed, Strings.Chart_Debt, log);
+                AddLine(Points, p => p.Debt, "ChartDebt", 1.5f, LinePattern.Dashed, Strings.Chart_Debt, log);
             }
 
             if (model.ShowLiquid && model.CanDebt)
             {
-                AddLine(Points, p => p.LiquidNet, "#15803D", 2f, LinePattern.Dotted, Strings.Chart_LiquidNet, log);
+                AddLine(Points, p => p.LiquidNet, "ChartLiquid", 2f, LinePattern.Dotted, Strings.Chart_LiquidNet, log);
             }
 
             foreach (var goal in model.GoalLines.Where(g => !log || g.Target > 0))
@@ -169,7 +194,7 @@ public partial class NetWorthChartView : UserControl
                 line.LegendText = goal.Label;
                 line.LineWidth = 1.5f;
                 line.LinePattern = LinePattern.Dashed;
-                line.Color = Color.FromHex("#B45309");
+                line.Color = Themed("ChartGoal");
             }
         }
 
@@ -187,13 +212,14 @@ public partial class NetWorthChartView : UserControl
         }
 
         plot.Axes.Left.TickGenerator = ticks;
+        ApplyPlotColors(); // after DateTimeTicksBottom, which makes a new axis
         plot.ShowLegend(Alignment.UpperLeft);
         plot.Axes.AutoScale();
         AutomationProperties.SetName(_plot, model.SummaryText);
         _plot.Refresh();
     }
 
-    private static readonly string[] Palette = ["#1E3A5F", "#B45309", "#15803D", "#7C3AED", "#BE185D", "#0E7490", "#4D7C0F", "#9F1239"];
+    private static readonly string[] Palette = ["Chart1", "Chart2", "Chart3", "Chart4", "Chart5", "Chart6", "Chart7", "Chart8"];
 
     private static readonly LinePattern[] Patterns = [LinePattern.Solid, LinePattern.Dashed, LinePattern.Dotted];
 
@@ -206,7 +232,7 @@ public partial class NetWorthChartView : UserControl
             scatter.LegendText = model.UnitTitle(line.Unit);
             scatter.LineWidth = 2.5f;
             scatter.LinePattern = Patterns[index % Patterns.Length];
-            scatter.Color = Color.FromHex(Palette[index % Palette.Length]);
+            scatter.Color = Themed(Palette[index % Palette.Length]);
             scatter.MarkerSize = 4;
             index++;
         }
@@ -218,10 +244,10 @@ public partial class NetWorthChartView : UserControl
         var xs = Points.Select(p => X(p.Date)).ToArray();
         var bands = new (string Name, string Color, Func<NetWorthPoint, decimal> Value)[]
         {
-            (Strings.Chart_Money, "#2F7D9E", p => p.MoneyAssets),
-            (Strings.Chart_Investments, "#B45309", p => p.Investments),
-            (Strings.Chart_Valuables, "#7C3AED", p => p.Valuables),
-            (Strings.Chart_Receivables, "#15803D", p => p.Receivables),
+            (Strings.Chart_Money, "ChartGross", p => p.MoneyAssets),
+            (Strings.Chart_Investments, "Chart2", p => p.Investments),
+            (Strings.Chart_Valuables, "Chart4", p => p.Valuables),
+            (Strings.Chart_Receivables, "Chart3", p => p.Receivables),
         };
         var lower = new double[xs.Length];
         foreach (var (name, color, value) in bands)
@@ -229,8 +255,8 @@ public partial class NetWorthChartView : UserControl
             var upper = lower.Select((l, i) => l + (double)value(Points[i])).ToArray();
             var fill = _plot.Plot.Add.FillY(xs, lower, upper);
             fill.LegendText = name;
-            fill.FillColor = Color.FromHex(color).WithAlpha(0.75);
-            fill.LineColor = Color.FromHex(color);
+            fill.FillColor = Themed(color).WithAlpha(0.75);
+            fill.LineColor = Themed(color);
             lower = upper;
         }
     }
@@ -250,7 +276,7 @@ public partial class NetWorthChartView : UserControl
         line.LegendText = name;
         line.LineWidth = width;
         line.LinePattern = pattern;
-        line.Color = Color.FromHex(color);
+        line.Color = Themed(color);
         line.MarkerSize = 4;
     }
 
@@ -283,7 +309,7 @@ public partial class NetWorthChartView : UserControl
         {
             _marker = _plot.Plot.Add.Marker(X(Marks[index].Date), value);
             _marker.MarkerSize = 12;
-            _marker.Color = Color.FromHex("#1E3A5F");
+            _marker.Color = Themed("ChartNet");
         }
 
         _plot.Refresh();

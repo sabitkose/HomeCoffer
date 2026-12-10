@@ -5,7 +5,7 @@
         x:Class="HomeCoffer.App.Views.MainWindow"
         x:DataType="vm:ShellViewModel"
         Title="{x:Static res:Strings.AppTitle}"
-        Background="#F4F5F7"
+        Background="{DynamicResource AppBackgroundBrush}"
         Width="1600" Height="900" WindowStartupLocation="CenterScreen">
   <Window.KeyBindings>
     <KeyBinding Gesture="Ctrl+D5" Command="{Binding ShowSyncCommand}" />

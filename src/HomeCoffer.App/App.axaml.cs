@@ -3,6 +3,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using System.Globalization;
 using HomeCoffer.App.Setup;
+using HomeCoffer.App.Theming;
 using HomeCoffer.App.Views;
 
 namespace HomeCoffer.App;
@@ -13,6 +14,7 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        AppTheme.Apply(DeviceSettings.LoadTheme(DeviceSettings.DefaultPath), DeviceSettings.LoadColorBlind(DeviceSettings.DefaultPath));
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var language = DeviceSettings.LoadLanguage(DeviceSettings.DefaultPath)

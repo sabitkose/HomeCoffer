@@ -4,26 +4,26 @@
              xmlns:vm="using:HomeCoffer.App.ViewModels"
              x:Class="HomeCoffer.App.Views.AssetsView"
              x:DataType="vm:AssetsViewModel"
-             FontSize="14" Foreground="#1F2937">
+             FontSize="14" Foreground="{DynamicResource TextBodyBrush}">
   <UserControl.Styles>
     <Style Selector="TextBlock.fieldLabel">
       <Setter Property="FontSize" Value="13" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="#374151" />
+      <Setter Property="Foreground" Value="{DynamicResource TextLabelBrush}" />
     </Style>
     <Style Selector="TextBlock.fieldError">
       <Setter Property="FontSize" Value="12" />
-      <Setter Property="Foreground" Value="#B91C1C" />
+      <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style Selector="TextBlock.fieldHint">
       <Setter Property="FontSize" Value="12" />
-      <Setter Property="Foreground" Value="#6B7280" />
+      <Setter Property="Foreground" Value="{DynamicResource TextHintBrush}" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style Selector="TextBlock.caption">
       <Setter Property="FontSize" Value="12" />
-      <Setter Property="Foreground" Value="#4B5563" />
+      <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
     </Style>
   </UserControl.Styles>
 
@@ -32,17 +32,17 @@
       <TextBlock Text="{Binding}" FontSize="13" TextWrapping="Wrap" />
     </DataTemplate>
     <DataTemplate x:Key="AssetBox" x:DataType="vm:AssetBoxViewModel">
-      <Border Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="10" Padding="16">
+      <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
         <StackPanel Spacing="8">
           <Grid ColumnDefinitions="*,Auto">
             <StackPanel Spacing="2">
-              <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" Foreground="#111827" />
+              <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
               <TextBlock Classes="caption" Text="{Binding QuantityText}"
                          IsVisible="{Binding QuantityText, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>
             <WrapPanel Grid.Column="1" HorizontalAlignment="Right" MaxWidth="560">
               <Button Content="{x:Static res:Strings.Asset_AddPurchase}" Command="{Binding AddPurchaseCommand}" IsEnabled="{Binding CanBuy}" IsVisible="{Binding IsTraded}" Margin="8,0,0,6"
-                      AutomationProperties.Name="{Binding AddPurchaseLabel}" Background="#1E3A5F" Foreground="White" />
+                      AutomationProperties.Name="{Binding AddPurchaseLabel}" Background="{DynamicResource AccentFillBrush}" Foreground="{DynamicResource OnFillBrush}" />
               <Button Content="{x:Static res:Strings.Asset_AddSale}" Command="{Binding AddSaleCommand}" IsEnabled="{Binding CanSell}" IsVisible="{Binding IsTraded}"
                       Margin="8,0,0,6" AutomationProperties.Name="{Binding AddSaleLabel}" />
               <Button Content="{x:Static res:Strings.Asset_UpdateValue}" Command="{Binding UpdateValueCommand}" IsEnabled="{Binding CanUpdateValue}" IsVisible="{Binding IsTraded}"
@@ -67,9 +67,9 @@
       <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,4">
         <TextBlock Text="{Binding Text}" FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap" />
         <Button Grid.Column="1" Content="{x:Static res:Strings.Card_Edit}" Command="{Binding EditCommand}" IsVisible="{Binding CanEdit}"
-                AutomationProperties.Name="{Binding EditLabel}" Background="Transparent" Foreground="#1E3A5F" />
+                AutomationProperties.Name="{Binding EditLabel}" Background="Transparent" Foreground="{DynamicResource AccentBrush}" />
         <Button Grid.Column="2" Content="{x:Static res:Strings.LoanEditor_DeleteRow}" Command="{Binding DeleteCommand}"
-                AutomationProperties.Name="{Binding DeleteLabel}" Foreground="#B91C1C" Background="Transparent" />
+                AutomationProperties.Name="{Binding DeleteLabel}" Foreground="{DynamicResource DangerBrush}" Background="Transparent" />
       </Grid>
     </DataTemplate>
     <DataTemplate x:Key="SnapshotLineField" x:DataType="vm:SnapshotLineFieldViewModel">
@@ -81,7 +81,7 @@
           <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsCorrected}">
             <TextBlock Text="{x:Static res:Strings.SnapshotEditor_Corrected}" Classes="caption" VerticalAlignment="Center" />
             <Button Content="{x:Static res:Strings.SnapshotEditor_BackToComputed}" Command="{Binding BackToComputedCommand}"
-                    IsVisible="{Binding CanGoBack}" Background="Transparent" Foreground="#1E3A5F" />
+                    IsVisible="{Binding CanGoBack}" Background="Transparent" Foreground="{DynamicResource AccentBrush}" />
           </StackPanel>
         </Grid>
         <TextBlock Classes="fieldError" Text="{Binding AmountError}" IsVisible="{Binding AmountError, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -93,11 +93,11 @@
     <DockPanel Margin="24" IsEnabled="{Binding !IsDialogOpen}">
       <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,16">
         <StackPanel Spacing="4">
-          <TextBlock Text="{x:Static res:Strings.Assets_Title}" FontSize="24" FontWeight="Bold" Foreground="#111827" />
-          <TextBlock Text="{Binding TodayText}" FontSize="13" Foreground="#4B5563" />
+          <TextBlock Text="{x:Static res:Strings.Assets_Title}" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+          <TextBlock Text="{Binding TodayText}" FontSize="13" Foreground="{DynamicResource TextMutedBrush}" />
         </StackPanel>
         <Button Grid.Column="1" Content="{x:Static res:Strings.Assets_Add}" Command="{Binding AddAssetCommand}" VerticalAlignment="Bottom"
-                Height="36" Padding="14,0" FontWeight="SemiBold" Foreground="White" Background="#1E3A5F" CornerRadius="6"
+                Height="36" Padding="14,0" FontWeight="SemiBold" Foreground="{DynamicResource OnFillBrush}" Background="{DynamicResource AccentFillBrush}" CornerRadius="6"
                 VerticalContentAlignment="Center" />
       </Grid>
 
@@ -108,20 +108,20 @@
             <ComboBox ItemsSource="{Binding OwnerFilters}" SelectedItem="{Binding OwnerFilter}" MinWidth="140"
                       AutomationProperties.Name="{x:Static res:Strings.Assets_OwnerFilter}" />
           </StackPanel>
-          <Border Background="#FEF3C7" BorderBrush="#FCD34D" BorderThickness="1" CornerRadius="8" Padding="12,6"
+          <Border Background="{DynamicResource NoticeBackgroundBrush}" BorderBrush="{DynamicResource NoticeBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,6"
                   IsVisible="{Binding FilterBannerText, Converter={x:Static ObjectConverters.IsNotNull}}">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-              <TextBlock Text="{Binding FilterBannerText}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#78350F" />
+              <TextBlock Text="{Binding FilterBannerText}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource NoticeTextBrush}" />
               <Button Grid.Column="1" Content="{x:Static res:Strings.Assets_ClearFilter}" Command="{Binding ClearFilterCommand}" />
             </Grid>
           </Border>
           <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Text="{x:Static res:Strings.Snapshots_Title}" FontSize="12" FontWeight="Bold" LetterSpacing="1" Foreground="#1E3A5F"
+            <TextBlock Text="{x:Static res:Strings.Snapshots_Title}" FontSize="12" FontWeight="Bold" LetterSpacing="1" Foreground="{DynamicResource AccentBrush}"
                        VerticalAlignment="Center" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
               <Button Content="{x:Static res:Strings.Snapshots_Units}" Command="{Binding EditUnitsCommand}" />
               <Button Content="{x:Static res:Strings.Snapshots_New}" Command="{Binding NewSnapshotCommand}"
-                      Background="#1E3A5F" Foreground="White" FontWeight="SemiBold" />
+                      Background="{DynamicResource AccentFillBrush}" Foreground="{DynamicResource OnFillBrush}" FontWeight="SemiBold" />
             </StackPanel>
           </Grid>
           <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding !HasNoSnapshots}">
@@ -132,10 +132,10 @@
             <TextBlock Text="{Binding ExportMessage}" VerticalAlignment="Center" Classes="caption" />
           </StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding HasNoSnapshots}">
-            <TextBlock Text="{x:Static res:Strings.Snapshots_None}" Foreground="#4B5563" VerticalAlignment="Center" />
+            <TextBlock Text="{x:Static res:Strings.Snapshots_None}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
             <Button Content="{x:Static res:Strings.Snapshots_First}" Command="{Binding NewSnapshotCommand}" />
           </StackPanel>
-          <Border Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="10" Padding="12" IsVisible="{Binding !HasNoSnapshots}">
+          <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12" IsVisible="{Binding !HasNoSnapshots}">
             <StackPanel Spacing="4">
               <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,6">
                 <TextBlock Text="{x:Static res:Strings.Snapshots_ShowTotalsIn}" VerticalAlignment="Center" Classes="fieldLabel" />
@@ -179,7 +179,7 @@
                           </ItemsControl>
                         </ScrollViewer>
                       </Grid>
-                      <Border IsVisible="{Binding IsOpen}" Background="#F9FAFB" CornerRadius="8" Padding="12" Margin="0,0,0,8">
+                      <Border IsVisible="{Binding IsOpen}" Background="{DynamicResource SurfaceSubtleBrush}" CornerRadius="8" Padding="12" Margin="0,0,0,8">
                         <StackPanel Spacing="6">
                           <ItemsControl ItemsSource="{Binding UnitTotalLines}" ItemTemplate="{StaticResource TextLine}" />
                           <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Snapshot_Rates}" />
@@ -193,10 +193,10 @@
                           <StackPanel Orientation="Horizontal" Spacing="8">
                             <Button Content="{x:Static res:Strings.Card_Edit}" Command="{Binding EditCommand}" />
                             <Button Content="{x:Static res:Strings.Snapshot_Delete}" Command="{Binding DeleteCommand}" IsVisible="{Binding !ConfirmingDelete}"
-                                    Foreground="#B91C1C" Background="Transparent" BorderBrush="#FCA5A5" BorderThickness="1" />
+                                    Foreground="{DynamicResource DangerBrush}" Background="Transparent" BorderBrush="{DynamicResource ErrorBorderBrush}" BorderThickness="1" />
                             <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding ConfirmingDelete}">
                               <TextBlock Text="{x:Static res:Strings.Snapshot_DeleteConfirm}" VerticalAlignment="Center" FontSize="13" />
-                              <Button Content="{x:Static res:Strings.Editor_DeleteConfirmButton}" Command="{Binding ConfirmDeleteCommand}" Background="#B91C1C" Foreground="White" />
+                              <Button Content="{x:Static res:Strings.Editor_DeleteConfirmButton}" Command="{Binding ConfirmDeleteCommand}" Background="{DynamicResource DangerFillBrush}" Foreground="{DynamicResource OnFillBrush}" />
                               <Button Content="{x:Static res:Strings.Editor_Keep}" Command="{Binding CancelDeleteCommand}" />
                             </StackPanel>
                           </StackPanel>
@@ -208,9 +208,9 @@
               </ItemsControl>
             </StackPanel>
           </Border>
-          <TextBlock Text="{Binding TotalText}" FontSize="16" FontWeight="SemiBold" Foreground="#111827"
+          <TextBlock Text="{Binding TotalText}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"
                      IsVisible="{Binding TotalText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-          <TextBlock Text="{x:Static res:Strings.Assets_None}" IsVisible="{Binding HasNoAssets}" Foreground="#4B5563" />
+          <TextBlock Text="{x:Static res:Strings.Assets_None}" IsVisible="{Binding HasNoAssets}" Foreground="{DynamicResource TextMutedBrush}" />
           <ItemsControl ItemsSource="{Binding Groups}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate><StackPanel Spacing="18" /></ItemsPanelTemplate>
@@ -218,7 +218,7 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:AssetGroupViewModel">
                 <StackPanel Spacing="10">
-                  <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="Bold" LetterSpacing="1" Foreground="#1E3A5F" />
+                  <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="Bold" LetterSpacing="1" Foreground="{DynamicResource AccentBrush}" />
                   <ItemsControl ItemsSource="{Binding Boxes}" ItemTemplate="{StaticResource AssetBox}">
                     <ItemsControl.ItemsPanel>
                       <ItemsPanelTemplate><StackPanel Spacing="10" /></ItemsPanelTemplate>
@@ -230,7 +230,7 @@
           </ItemsControl>
           <StackPanel Spacing="6" Margin="0,8,0,0" IsVisible="{Binding HasClosedAssets}">
             <Button Content="{Binding ClosedAssetsText}" Command="{Binding ToggleClosedAssetsCommand}" Background="Transparent"
-                    Foreground="#1E3A5F" FontWeight="SemiBold" Padding="0,4" />
+                    Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" Padding="0,4" />
             <ItemsControl ItemsSource="{Binding ClosedAssets}" IsVisible="{Binding ShowsClosedAssets}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:ClosedAssetRowViewModel">
@@ -254,12 +254,12 @@
     <ContentControl Content="{Binding Dialog}">
       <ContentControl.DataTemplates>
         <DataTemplate DataType="vm:SnapshotEditorViewModel">
-          <Border Background="#73111827">
-            <Border Background="White" CornerRadius="14" MaxWidth="820" Margin="16" Padding="20" VerticalAlignment="Center"
-                    BoxShadow="0 20 50 0 #40000000">
+          <Border Background="{DynamicResource OverlayBrush}">
+            <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="14" MaxWidth="820" Margin="16" Padding="20" VerticalAlignment="Center"
+                    BorderBrush="{DynamicResource DialogBorderBrush}" BorderThickness="1" BoxShadow="0 20 50 0 #40000000">
               <DockPanel MaxHeight="880">
                 <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
-                  <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold" Foreground="#111827" />
+                  <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                   <Button Grid.Column="1" Content="✕" Width="44" Height="44" Background="Transparent" Command="{Binding CancelCommand}"
                           AutomationProperties.Name="{x:Static res:Strings.Modal_Close}" HotKey="Escape" />
                 </Grid>
@@ -270,7 +270,7 @@
                   <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
                     <Button Content="{x:Static res:Strings.Editor_Cancel}" Command="{Binding CancelCommand}" />
                     <Button Content="{x:Static res:Strings.Editor_Save}" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}"
-                            Background="#1E3A5F" Foreground="White" FontWeight="SemiBold" IsDefault="True" />
+                            Background="{DynamicResource AccentFillBrush}" Foreground="{DynamicResource OnFillBrush}" FontWeight="SemiBold" IsDefault="True" />
                   </StackPanel>
                 </StackPanel>
                 <ScrollViewer>
@@ -300,7 +300,7 @@
                                     </Grid>
                                     <TextBlock Classes="fieldError" Text="{Binding AmountError}" IsVisible="{Binding AmountError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                     <TextBlock Classes="fieldError" Text="{Binding CurrencyError}" IsVisible="{Binding CurrencyError, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                    <TextBlock Classes="caption" Text="{Binding WarningText}" Foreground="#B45309"
+                                    <TextBlock Classes="caption" Text="{Binding WarningText}" Foreground="{DynamicResource AdverseBrush}"
                                                IsVisible="{Binding WarningText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                   </StackPanel>
                                 </DataTemplate>
@@ -347,11 +347,11 @@
           </Border>
         </DataTemplate>
         <DataTemplate DataType="vm:CloseAssetViewModel">
-          <Border Background="#73111827">
-            <Border Background="White" CornerRadius="14" MaxWidth="420" Margin="16" Padding="20" VerticalAlignment="Center" BoxShadow="0 20 50 0 #40000000">
+          <Border Background="{DynamicResource OverlayBrush}">
+            <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="14" MaxWidth="420" Margin="16" Padding="20" VerticalAlignment="Center" BorderBrush="{DynamicResource DialogBorderBrush}" BorderThickness="1" BoxShadow="0 20 50 0 #40000000">
               <StackPanel Spacing="14">
                 <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold" Foreground="#111827" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" />
                   <Button Grid.Column="1" Content="✕" Width="44" Height="44" Background="Transparent" Command="{Binding CancelCommand}"
                           AutomationProperties.Name="{x:Static res:Strings.Modal_Close}" HotKey="Escape" />
                 </Grid>
@@ -365,18 +365,18 @@
                 <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
                   <Button Content="{x:Static res:Strings.Editor_Cancel}" Command="{Binding CancelCommand}" />
                   <Button Content="{x:Static res:Strings.Asset_Close}" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}"
-                          Background="#1E3A5F" Foreground="White" FontWeight="SemiBold" IsDefault="True" />
+                          Background="{DynamicResource AccentFillBrush}" Foreground="{DynamicResource OnFillBrush}" FontWeight="SemiBold" IsDefault="True" />
                 </StackPanel>
               </StackPanel>
             </Border>
           </Border>
         </DataTemplate>
         <DataTemplate DataType="vm:TradeEditorViewModel">
-          <Border Background="#73111827">
-            <Border Background="White" CornerRadius="14" MaxWidth="480" Margin="16" Padding="20" VerticalAlignment="Center" BoxShadow="0 20 50 0 #40000000">
+          <Border Background="{DynamicResource OverlayBrush}">
+            <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="14" MaxWidth="480" Margin="16" Padding="20" VerticalAlignment="Center" BorderBrush="{DynamicResource DialogBorderBrush}" BorderThickness="1" BoxShadow="0 20 50 0 #40000000">
               <StackPanel Spacing="14">
                 <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold" Foreground="#111827" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" />
                   <Button Grid.Column="1" Content="✕" Width="44" Height="44" Background="Transparent" Command="{Binding CancelCommand}"
                           AutomationProperties.Name="{x:Static res:Strings.Modal_Close}" HotKey="Escape" />
                 </Grid>
@@ -401,18 +401,18 @@
                 <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
                   <Button Content="{x:Static res:Strings.Editor_Cancel}" Command="{Binding CancelCommand}" />
                   <Button Content="{x:Static res:Strings.Editor_Save}" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}"
-                          Background="#1E3A5F" Foreground="White" FontWeight="SemiBold" IsDefault="True" />
+                          Background="{DynamicResource AccentFillBrush}" Foreground="{DynamicResource OnFillBrush}" FontWeight="SemiBold" IsDefault="True" />
                 </StackPanel>
               </StackPanel>
             </Border>
           </Border>
         </DataTemplate>
         <DataTemplate DataType="vm:ValueEditorViewModel">
-          <Border Background="#73111827">
-            <Border Background="White" CornerRadius="14" MaxWidth="480" Margin="16" Padding="20" VerticalAlignment="Center" BoxShadow="0 20 50 0 #40000000">
+          <Border Background="{DynamicResource OverlayBrush}">
+            <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="14" MaxWidth="480" Margin="16" Padding="20" VerticalAlignment="Center" BorderBrush="{DynamicResource DialogBorderBrush}" BorderThickness="1" BoxShadow="0 20 50 0 #40000000">
               <StackPanel Spacing="14">
                 <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold" Foreground="#111827" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap" />
                   <Button Grid.Column="1" Content="✕" Width="44" Height="44" Background="Transparent" Command="{Binding CancelCommand}"
                           AutomationProperties.Name="{x:Static res:Strings.Modal_Close}" HotKey="Escape" />
                 </Grid>
@@ -436,20 +436,20 @@
                 <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
                   <Button Content="{x:Static res:Strings.Editor_Cancel}" Command="{Binding CancelCommand}" />
                   <Button Content="{x:Static res:Strings.Editor_Save}" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}"
-                          Background="#1E3A5F" Foreground="White" FontWeight="SemiBold" IsDefault="True" />
+                          Background="{DynamicResource AccentFillBrush}" Foreground="{DynamicResource OnFillBrush}" FontWeight="SemiBold" IsDefault="True" />
                 </StackPanel>
               </StackPanel>
             </Border>
           </Border>
         </DataTemplate>
         <DataTemplate DataType="vm:AssetEditorViewModel">
-          <Border Background="#73111827">
-            <Border Background="White" CornerRadius="14" MaxWidth="680" Margin="16" Padding="20" VerticalAlignment="Center"
-                    BoxShadow="0 20 50 0 #40000000">
+          <Border Background="{DynamicResource OverlayBrush}">
+            <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="14" MaxWidth="680" Margin="16" Padding="20" VerticalAlignment="Center"
+                    BorderBrush="{DynamicResource DialogBorderBrush}" BorderThickness="1" BoxShadow="0 20 50 0 #40000000">
               <ScrollViewer MaxHeight="840">
                 <StackPanel Spacing="14">
                   <Grid ColumnDefinitions="*,Auto">
-                    <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold" Foreground="#111827" />
+                    <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                     <Button Grid.Column="1" Content="✕" Width="44" Height="44" Background="Transparent" Command="{Binding CancelCommand}"
                             AutomationProperties.Name="{x:Static res:Strings.Modal_Close}" HotKey="Escape" />
                   </Grid>
@@ -501,7 +501,7 @@
                       <TextBlock Classes="fieldError" Text="{Binding FinenessError}" IsVisible="{Binding FinenessError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </StackPanel>
                   </Grid>
-                  <TextBlock Text="{Binding LockedText}" IsVisible="{Binding IsLocked}" FontSize="12" Foreground="#4B5563" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding LockedText}" IsVisible="{Binding IsLocked}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
                   <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                     <StackPanel Spacing="4" IsVisible="{Binding HasOwners}">
                       <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.AssetEditor_Owner}" />
@@ -546,21 +546,21 @@
                   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                     <StackPanel VerticalAlignment="Center" Spacing="6">
                       <Button Content="{x:Static res:Strings.AssetEditor_Delete}" Command="{Binding DeleteCommand}" IsVisible="{Binding ShowsDeleteButton}"
-                              Foreground="#B91C1C" Background="Transparent" BorderBrush="#FCA5A5" BorderThickness="1" />
+                              Foreground="{DynamicResource DangerBrush}" Background="Transparent" BorderBrush="{DynamicResource ErrorBorderBrush}" BorderThickness="1" />
                       <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding ConfirmingDelete}">
                         <TextBlock Text="{x:Static res:Strings.AssetEditor_DeleteConfirm}" VerticalAlignment="Center" FontSize="13" TextWrapping="Wrap" />
-                        <Button Content="{x:Static res:Strings.Editor_DeleteConfirmButton}" Command="{Binding ConfirmDeleteCommand}" Background="#B91C1C" Foreground="White" />
+                        <Button Content="{x:Static res:Strings.Editor_DeleteConfirmButton}" Command="{Binding ConfirmDeleteCommand}" Background="{DynamicResource DangerFillBrush}" Foreground="{DynamicResource OnFillBrush}" />
                         <Button Content="{x:Static res:Strings.Editor_Keep}" Command="{Binding CancelDeleteCommand}" />
                       </StackPanel>
                       <TextBlock Text="{Binding DeleteBlockedText}" IsVisible="{Binding ShowsDeleteBlocked}"
-                                 FontSize="12" Foreground="#4B5563" TextWrapping="Wrap" />
+                                 FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
                       <Button Content="{x:Static res:Strings.Asset_Close}" Command="{Binding CloseCommand}" IsVisible="{Binding ShowsClose}" />
                       <Button Content="{x:Static res:Strings.AssetEditor_Reopen}" Command="{Binding ReopenCommand}" IsVisible="{Binding ShowsReopen}" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
                       <Button Content="{x:Static res:Strings.Editor_Cancel}" Command="{Binding CancelCommand}" />
                       <Button Content="{x:Static res:Strings.Editor_Save}" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}"
-                              Background="#1E3A5F" Foreground="White" FontWeight="SemiBold" IsDefault="True" />
+                              Background="{DynamicResource AccentFillBrush}" Foreground="{DynamicResource OnFillBrush}" FontWeight="SemiBold" IsDefault="True" />
                     </StackPanel>
                   </Grid>
                 </StackPanel>
@@ -569,11 +569,11 @@
           </Border>
         </DataTemplate>
         <DataTemplate DataType="vm:UnitsEditorViewModel">
-          <Border Background="#73111827">
-            <Border Background="White" CornerRadius="14" MaxWidth="480" Margin="16" Padding="20" VerticalAlignment="Center" BoxShadow="0 20 50 0 #40000000">
+          <Border Background="{DynamicResource OverlayBrush}">
+            <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="14" MaxWidth="480" Margin="16" Padding="20" VerticalAlignment="Center" BorderBrush="{DynamicResource DialogBorderBrush}" BorderThickness="1" BoxShadow="0 20 50 0 #40000000">
               <StackPanel Spacing="14">
                 <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Text="{x:Static res:Strings.UnitsEditor_Title}" FontSize="18" FontWeight="Bold" Foreground="#111827" />
+                  <TextBlock Text="{x:Static res:Strings.UnitsEditor_Title}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                   <Button Grid.Column="1" Content="✕" Width="44" Height="44" Background="Transparent" Command="{Binding CancelCommand}"
                           AutomationProperties.Name="{x:Static res:Strings.Modal_Close}" HotKey="Escape" />
                 </Grid>
@@ -593,7 +593,7 @@
                           <TextBlock Text="{Binding Text}" VerticalAlignment="Center" />
                           <Button Grid.Column="1" Content="{x:Static res:Strings.UnitsEditor_Remove}" Command="{Binding RemoveCommand}"
                                   IsVisible="{Binding CanRemove}" AutomationProperties.Name="{Binding RemoveLabel}"
-                                  Foreground="#B91C1C" Background="Transparent" />
+                                  Foreground="{DynamicResource DangerBrush}" Background="Transparent" />
                         </Grid>
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -619,7 +619,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
                   <Button Content="{x:Static res:Strings.Editor_Cancel}" Command="{Binding CancelCommand}" />
                   <Button Content="{x:Static res:Strings.Editor_Save}" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}"
-                          Background="#1E3A5F" Foreground="White" FontWeight="SemiBold" IsDefault="True" />
+                          Background="{DynamicResource AccentFillBrush}" Foreground="{DynamicResource OnFillBrush}" FontWeight="SemiBold" IsDefault="True" />
                 </StackPanel>
               </StackPanel>
             </Border>

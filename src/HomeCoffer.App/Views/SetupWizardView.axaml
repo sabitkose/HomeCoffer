@@ -6,26 +6,26 @@
              xmlns:views="using:HomeCoffer.App.Views"
              x:Class="HomeCoffer.App.Views.SetupWizardView"
              x:DataType="vm:SetupWizardViewModel"
-             FontSize="14" Foreground="#1F2937">
+             FontSize="14" Foreground="{DynamicResource TextBodyBrush}">
   <UserControl.Styles>
     <Style Selector="TextBlock.fieldLabel">
       <Setter Property="FontSize" Value="13" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="#374151" />
+      <Setter Property="Foreground" Value="{DynamicResource TextLabelBrush}" />
     </Style>
     <Style Selector="TextBlock.fieldError">
       <Setter Property="FontSize" Value="12" />
-      <Setter Property="Foreground" Value="#B91C1C" />
+      <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style Selector="TextBlock.caption">
       <Setter Property="FontSize" Value="12" />
-      <Setter Property="Foreground" Value="#4B5563" />
+      <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style Selector="Border.panel">
-      <Setter Property="Background" Value="White" />
-      <Setter Property="BorderBrush" Value="#E5E7EB" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="10" />
       <Setter Property="Padding" Value="20" />
@@ -60,7 +60,7 @@
   <DockPanel Margin="24,16">
     <!-- Header -->
     <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,12">
-      <TextBlock Text="{x:Static res:Strings.Setup_Title}" FontSize="22" FontWeight="Bold" Foreground="#111827" />
+      <TextBlock Text="{x:Static res:Strings.Setup_Title}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
       <TextBlock Text="{Binding StepText}" Classes="caption" />
       <TextBlock Text="{Binding StepTitle}" FontSize="17" FontWeight="SemiBold" />
     </StackPanel>
@@ -74,9 +74,9 @@
           <Button Content="{x:Static res:Strings.Setup_Back}" Command="{Binding BackCommand}" IsVisible="{Binding CanGoBack}" />
           <Button Content="{x:Static res:Strings.Setup_Skip}" Command="{Binding SkipCommand}" IsVisible="{Binding CanSkip}" />
           <Button Content="{x:Static res:Strings.Setup_Next}" Command="{Binding NextCommand}" IsVisible="{Binding !IsLast}"
-                  Background="#1E3A5F" Foreground="White" IsDefault="True" />
+                  Background="{DynamicResource AccentFillBrush}" Foreground="{DynamicResource OnFillBrush}" IsDefault="True" />
           <Button Content="{x:Static res:Strings.Setup_Finish}" Command="{Binding FinishCommand}" IsVisible="{Binding IsLast}"
-                  Background="#1E3A5F" Foreground="White" />
+                  Background="{DynamicResource AccentFillBrush}" Foreground="{DynamicResource OnFillBrush}" />
         </StackPanel>
       </Grid>
     </Border>
@@ -106,7 +106,7 @@
               <TextBlock Classes="fieldError" Text="{Binding CurrencyError}" IsVisible="{Binding CurrencyError, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>
             <Button Content="{x:Static res:Strings.Setup_JoinLink}" Command="{Binding StartJoinCommand}" IsVisible="{Binding CanJoin}"
-                    HorizontalAlignment="Left" Background="Transparent" Foreground="#1E3A5F" Padding="0" />
+                    HorizontalAlignment="Left" Background="Transparent" Foreground="{DynamicResource AccentBrush}" Padding="0" />
           </StackPanel>
         </Border>
       </ScrollViewer>
@@ -285,7 +285,7 @@
         <Border Classes="panel" MaxWidth="640" HorizontalAlignment="Left" VerticalAlignment="Top">
           <StackPanel Spacing="12">
             <TextBlock Text="{x:Static res:Strings.Sync_KeyIntro}" TextWrapping="Wrap" />
-            <Border Background="#E5E9F0" CornerRadius="8" Padding="12">
+            <Border Background="{DynamicResource SurfaceStrongBrush}" CornerRadius="8" Padding="12">
               <SelectableTextBlock Text="{Binding RecoveryKey}" FontFamily="monospace" FontSize="16" TextWrapping="Wrap" />
             </Border>
             <Button Content="{x:Static res:Strings.Sync_CopyKey}" Click="CopyKey" HorizontalAlignment="Left" />

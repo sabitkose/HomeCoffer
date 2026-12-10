@@ -7,13 +7,13 @@
   <UserControl.Styles>
     <Style Selector="TextBlock.fieldError">
       <Setter Property="FontSize" Value="12" />
-      <Setter Property="Foreground" Value="#B91C1C" />
+      <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
   </UserControl.Styles>
   <StackPanel Spacing="10">
-      <TextBlock FontSize="12" Foreground="#4B5563" Text="{x:Static res:Strings.FamilyEditor_Hint}" TextWrapping="Wrap" />
-      <TextBlock Text="{x:Static res:Strings.FamilyEditor_None}" IsVisible="{Binding HasNoMembers}" Foreground="#4B5563" />
+      <TextBlock FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Text="{x:Static res:Strings.FamilyEditor_Hint}" TextWrapping="Wrap" />
+      <TextBlock Text="{x:Static res:Strings.FamilyEditor_None}" IsVisible="{Binding HasNoMembers}" Foreground="{DynamicResource TextMutedBrush}" />
       <ItemsControl ItemsSource="{Binding Members}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:FamilyRowViewModel">
@@ -22,11 +22,11 @@
                 <TextBox Text="{Binding Name}" AutomationProperties.Name="{x:Static res:Strings.FamilyEditor_NameLabel}" />
                 <Button Grid.Column="1" Content="{x:Static res:Strings.UnitsEditor_Remove}" Command="{Binding RemoveCommand}"
                         IsVisible="{Binding !ConfirmingRemove}" AutomationProperties.Name="{Binding RemoveLabel}"
-                        Foreground="#B91C1C" Background="Transparent" />
+                        Foreground="{DynamicResource DangerBrush}" Background="Transparent" />
               </Grid>
               <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding ConfirmingRemove}">
                 <TextBlock Text="{Binding OwnsAccountsText}" VerticalAlignment="Center" FontSize="13" TextWrapping="Wrap" MaxWidth="260" />
-                <Button Content="{x:Static res:Strings.UnitsEditor_Remove}" Command="{Binding ConfirmRemoveCommand}" Background="#B91C1C" Foreground="White" />
+                <Button Content="{x:Static res:Strings.UnitsEditor_Remove}" Command="{Binding ConfirmRemoveCommand}" Background="{DynamicResource DangerFillBrush}" Foreground="{DynamicResource OnFillBrush}" />
                 <Button Content="{x:Static res:Strings.Editor_Keep}" Command="{Binding CancelRemoveCommand}" />
               </StackPanel>
             </StackPanel>
@@ -47,7 +47,7 @@
       <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Left">
         <Button Content="{x:Static res:Strings.Editor_Cancel}" Command="{Binding CancelCommand}" />
         <Button Content="{x:Static res:Strings.Editor_Save}" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}"
-                Background="#1E3A5F" Foreground="White" FontWeight="SemiBold" />
+                Background="{DynamicResource AccentFillBrush}" Foreground="{DynamicResource OnFillBrush}" FontWeight="SemiBold" />
       </StackPanel>
   </StackPanel>
 </UserControl>

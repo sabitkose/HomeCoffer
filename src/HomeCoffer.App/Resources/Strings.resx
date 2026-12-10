@@ -761,4 +761,19 @@ Error: {1}</value></data>
   <data name="Settings_PeriodApply" xml:space="preserve">
     <value>Change periods</value>
   </data>
+  <data name="Settings_Theme" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="Settings_ThemeLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Settings_ThemeDark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Settings_ThemeHighContrast" xml:space="preserve">
+    <value>High contrast</value>
+  </data>
+  <data name="Settings_ColorBlind" xml:space="preserve">
+    <value>Colour-blind friendly colours</value>
+  </data>
 </root>

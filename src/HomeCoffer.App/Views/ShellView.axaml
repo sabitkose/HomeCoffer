@@ -8,20 +8,20 @@
   <UserControl.Styles>
     <Style Selector="Button.screen">
       <Setter Property="Background" Value="Transparent" />
-      <Setter Property="Foreground" Value="#374151" />
+      <Setter Property="Foreground" Value="{DynamicResource TextLabelBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="FontSize" Value="13" />
       <Setter Property="Padding" Value="14,6" />
       <Setter Property="CornerRadius" Value="8" />
     </Style>
     <Style Selector="Button.screen.selected">
-      <Setter Property="Background" Value="#1E3A5F" />
-      <Setter Property="Foreground" Value="White" />
+      <Setter Property="Background" Value="{DynamicResource AccentFillBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnFillBrush}" />
     </Style>
   </UserControl.Styles>
   <DockPanel>
     <WrapPanel DockPanel.Dock="Top" Margin="24,16,24,0">
-    <Border Padding="4" Background="#E5E9F0" CornerRadius="10">
+    <Border Padding="4" Background="{DynamicResource SurfaceStrongBrush}" CornerRadius="10">
       <StackPanel Orientation="Horizontal" Spacing="4" AutomationProperties.Name="{x:Static res:Strings.Nav_Screens}">
         <Button Classes="screen" Classes.selected="{Binding IsDashboardSelected}" Content="{x:Static res:Strings.Nav_Dashboard}"
                 Command="{Binding ShowDashboardCommand}" ToolTip.Tip="Ctrl+1" />
@@ -37,10 +37,10 @@
                 Command="{Binding ShowSettingsCommand}" ToolTip.Tip="Ctrl+6" IsVisible="{Binding HasSettings}" />
       </StackPanel>
     </Border>
-    <TextBlock Text="{Binding MemberText}" Margin="16,0,0,0" VerticalAlignment="Center" FontSize="13" Foreground="#4B5563"
+    <TextBlock Text="{Binding MemberText}" Margin="16,0,0,0" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource TextMutedBrush}"
                IsVisible="{Binding MemberText, Converter={x:Static ObjectConverters.IsNotNull}}" />
     <TextBlock Text="{Binding SyncNotice}" Margin="16,0,0,0" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold"
-               Foreground="#15803D" AutomationProperties.LiveSetting="Polite"
+               Foreground="{DynamicResource SuccessBrush}" AutomationProperties.LiveSetting="Polite"
                IsVisible="{Binding SyncNotice, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </WrapPanel>
     <ContentControl Content="{Binding Current}">

@@ -4,11 +4,11 @@
              xmlns:vm="using:HomeCoffer.App.ViewModels"
              x:Class="HomeCoffer.App.Views.SyncView"
              x:DataType="vm:SyncViewModel"
-             FontSize="14" Foreground="#1F2937">
+             FontSize="14" Foreground="{DynamicResource TextBodyBrush}">
   <ScrollViewer>
     <StackPanel Margin="24" Spacing="12" MaxWidth="640" HorizontalAlignment="Left">
       <TextBlock Text="{x:Static res:Strings.Sync_Title}" FontSize="20" FontWeight="SemiBold" />
-      <TextBlock Text="{x:Static res:Strings.Sync_Intro}" TextWrapping="Wrap" Foreground="#4B5563" />
+      <TextBlock Text="{x:Static res:Strings.Sync_Intro}" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
 
       <StackPanel Spacing="8" IsVisible="{Binding IsOff}">
         <Button Content="{x:Static res:Strings.Sync_SetUp}" Command="{Binding ChooseFolderCommand}" HorizontalAlignment="Left" />
@@ -16,9 +16,9 @@
       </StackPanel>
 
       <StackPanel Spacing="8" IsVisible="{Binding IsConfirmKey}">
-        <TextBlock Text="{Binding FolderPath}" Foreground="#4B5563" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding FolderPath}" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
         <TextBlock Text="{x:Static res:Strings.Sync_KeyIntro}" TextWrapping="Wrap" />
-        <Border Background="#E5E9F0" CornerRadius="8" Padding="12">
+        <Border Background="{DynamicResource SurfaceStrongBrush}" CornerRadius="8" Padding="12">
           <SelectableTextBlock Text="{Binding RecoveryKey}" FontFamily="monospace" FontSize="16" TextWrapping="Wrap" />
         </Border>
         <Button Content="{x:Static res:Strings.Sync_CopyKey}" Click="CopyKey" HorizontalAlignment="Left" />
@@ -31,7 +31,7 @@
       </StackPanel>
 
       <StackPanel Spacing="8" IsVisible="{Binding IsJoin}">
-        <TextBlock Text="{Binding FolderPath}" Foreground="#4B5563" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding FolderPath}" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
         <TextBlock Text="{x:Static res:Strings.Sync_EnterKey}" TextWrapping="Wrap" />
         <TextBox Text="{Binding KeyInput}" FontFamily="monospace" AutomationProperties.Name="{x:Static res:Strings.Sync_EnterKey}" />
         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -41,11 +41,11 @@
       </StackPanel>
 
       <StackPanel Spacing="8" IsVisible="{Binding IsOn}">
-        <TextBlock Text="{Binding FolderPath}" Foreground="#4B5563" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding FolderPath}" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
         <TextBlock Text="{Binding StatusText}" />
-        <TextBlock Text="{Binding ResultText}" Foreground="#15803D" TextWrapping="Wrap"
+        <TextBlock Text="{Binding ResultText}" Foreground="{DynamicResource SuccessBrush}" TextWrapping="Wrap"
                    IsVisible="{Binding ResultText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        <TextBlock Text="{Binding ProblemsText}" Foreground="#B91C1C" TextWrapping="Wrap"
+        <TextBlock Text="{Binding ProblemsText}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap"
                    IsVisible="{Binding ProblemsText, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <StackPanel Orientation="Horizontal" Spacing="8">
           <Button Content="{x:Static res:Strings.Sync_Now}" Command="{Binding SyncNowCommand}" />
@@ -53,8 +53,8 @@
         </StackPanel>
       </StackPanel>
 
-      <TextBlock Text="{x:Static res:Strings.Sync_FileFallback}" Foreground="#92400E" TextWrapping="Wrap" IsVisible="{Binding IsFileFallback}" />
-      <TextBlock Text="{Binding Message}" Foreground="#B91C1C" TextWrapping="Wrap"
+      <TextBlock Text="{x:Static res:Strings.Sync_FileFallback}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" IsVisible="{Binding IsFileFallback}" />
+      <TextBlock Text="{Binding Message}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap"
                  IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </StackPanel>
   </ScrollViewer>
