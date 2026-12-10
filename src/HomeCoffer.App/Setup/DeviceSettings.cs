@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using HomeCoffer.App.Resources;
 using HomeCoffer.Domain.Family;
+using HomeCoffer.Domain.Reminders;
 
 namespace HomeCoffer.App.Setup;
 
@@ -92,6 +93,29 @@ public static class DeviceSettings
     public static bool LoadColorBlind(string path) => Read(path, "colorBlind") == "true";
 
     public static void SaveColorBlind(string path, bool colorBlind) => Set(path, "colorBlind", colorBlind ? "true" : null);
+
+    /// <summary>The choices for how many days before its due date a payment is announced.</summary>
+    public static IReadOnlyList<int> ReminderDayChoices { get; } = [1, 3, 7, 14];
+
+    public const int DefaultReminderDays = 7;
+
+    /// <summary>How many days ahead payments are announced and listed as upcoming.</summary>
+    public static int LoadReminderDays(string path) =>
+        int.TryParse(Read(path, "reminderDays"), CultureInfo.InvariantCulture, out var days) && ReminderDayChoices.Contains(days)
+            ? days : DefaultReminderDays;
+
+    public static void SaveReminderDays(string path, int days) => Set(path, "reminderDays", days.ToString(CultureInfo.InvariantCulture));
+
+    public static SnapshotReminder LoadSnapshotReminder(string path) =>
+        Enum.TryParse<SnapshotReminder>(Read(path, "snapshotReminder"), out var value) && Enum.IsDefined(value)
+            ? value : SnapshotReminder.Monthly;
+
+    public static void SaveSnapshotReminder(string path, SnapshotReminder value) => Set(path, "snapshotReminder", value.ToString());
+
+    /// <summary>Whether the app starts with the computer; on unless switched off.</summary>
+    public static bool LoadStartAtLogin(string path) => Read(path, "startAtLogin") != "false";
+
+    public static void SaveStartAtLogin(string path, bool value) => Set(path, "startAtLogin", value ? null : "false");
 
     private static string? Read(string path, string key)
     {

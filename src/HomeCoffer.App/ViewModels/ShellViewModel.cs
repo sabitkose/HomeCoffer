@@ -5,8 +5,14 @@ using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
 using HomeCoffer.App.Setup;
 using HomeCoffer.Data;
+using HomeCoffer.Domain.Cards;
+using HomeCoffer.Domain.Debts;
 using HomeCoffer.Domain.Family;
+using HomeCoffer.Domain.Loans;
+using HomeCoffer.Domain.Overview;
+using HomeCoffer.Domain.Reminders;
 using HomeCoffer.Domain.Snapshots;
+using HomeCoffer.Domain.Tracking;
 
 namespace HomeCoffer.App.ViewModels;
 
@@ -22,7 +28,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private int _received; // changes from other devices that the screen does not show yet
 
     public ShellViewModel(BudgetStore store, TimeProvider time, IRateSource? rates = null, SyncViewModel? sync = null,
-        FamilyMemberId? member = null, SettingsViewModel? settings = null, StartScreen start = StartScreen.Dashboard)
+        FamilyMemberId? member = null, SettingsViewModel? settings = null, StartScreen start = StartScreen.Dashboard,
+        int reminderDays = DeviceSettings.DefaultReminderDays)
     {
         Settings = settings;
         _store = store;
@@ -32,7 +39,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         PaymentTracking = new PaymentTrackingViewModel(store, time, () => Show(Debts!), () => Show(Assets!));
         Debts = new DebtsViewModel(store, time);
         Assets = new AssetsViewModel(store, time, rates, member);
-        Dashboard = new DashboardViewModel(store, time, rates, FirstSnapshot, () => ShowPaymentTracking(), () => Show(Debts), () => Show(Assets), OpenSnapshot);
+        Dashboard = new DashboardViewModel(store, time, rates, FirstSnapshot, () => ShowPaymentTracking(), () => Show(Debts), () => Show(Assets), OpenSnapshot, reminderDays);
         Current = start switch
         {
             StartScreen.PaymentTracking => PaymentTracking,
@@ -213,6 +220,16 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         var changes = _received;
         _received = 0;
         _store.Reload();
+        RedrawCurrent();
+
+        RefreshMember();
+        SyncNotice = DisplayText.Format(Strings.Sync_Received, changes);
+        _noticeTimer?.Dispose();
+        _noticeTimer = _time.CreateTimer(_ => Sync?.Post(() => SyncNotice = null), null, NoticeDuration, Timeout.InfiniteTimeSpan);
+    }
+
+    private void RedrawCurrent()
+    {
         if (Current == Dashboard)
         {
             Dashboard.Refresh();
@@ -233,11 +250,62 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         {
             Settings.Refresh();
         }
+    }
 
-        RefreshMember();
-        SyncNotice = DisplayText.Format(Strings.Sync_Received, changes);
-        _noticeTimer?.Dispose();
-        _noticeTimer = _time.CreateTimer(_ => Sync?.Post(() => SyncNotice = null), null, NoticeDuration, Timeout.InfiniteTimeSpan);
+    /// <summary>The window came back from the tray: the day may have changed meanwhile.</summary>
+    internal void Resume()
+    {
+        if (!IsDialogOpen)
+        {
+            RedrawCurrent();
+        }
+    }
+
+    /// <summary>
+    /// A clicked notification: the payment's cell, the assets screen for a snapshot, else the dashboard. An open dialog
+    /// is left as it is.
+    /// </summary>
+    internal void Open(Reminder? reminder)
+    {
+        if (IsDialogOpen)
+        {
+            return;
+        }
+
+        if (reminder is { Kind: ReminderKind.Snapshot })
+        {
+            ShowAssets();
+        }
+        else if (reminder?.Payable is { } payable)
+        {
+            ShowPaymentTracking();
+            var year = _store.Calendar.YearOf(payable.Month);
+            if (!PaymentTracking.Years.Contains(year))
+            {
+                return;
+            }
+
+            PaymentTracking.SelectedYear = year;
+            switch (payable.Source)
+            {
+                case PayableSource.Item:
+                    PaymentTracking.OpenDetails(new ItemId(payable.SourceId), payable.Month);
+                    break;
+                case PayableSource.Card:
+                    PaymentTracking.OpenCardDetails(new CardId(payable.SourceId), payable.Month);
+                    break;
+                case PayableSource.Loan:
+                    PaymentTracking.OpenLoanDetails(new LoanId(payable.SourceId), payable.Month);
+                    break;
+                default:
+                    PaymentTracking.OpenDebtDetails(new PersonalDebtId(payable.SourceId), payable.Month);
+                    break;
+            }
+        }
+        else
+        {
+            ShowDashboard();
+        }
     }
 
     private void RefreshMember() =>

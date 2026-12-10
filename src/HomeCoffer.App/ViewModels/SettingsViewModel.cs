@@ -7,6 +7,8 @@ using HomeCoffer.App.Setup;
 using HomeCoffer.App.Theming;
 using HomeCoffer.Data;
 using HomeCoffer.Domain.Periods;
+using HomeCoffer.Domain.Reminders;
+using HomeCoffer.Platform.Startup;
 
 namespace HomeCoffer.App.ViewModels;
 
@@ -19,11 +21,13 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly BudgetStore _store;
     private readonly string _devicePath;
     private readonly Action _reopen;
+    private readonly IAutostart? _autostart;
     private readonly bool _loaded;
     private PeriodSettings _period = PeriodSettings.Default;
 
-    public SettingsViewModel(BudgetStore store, string devicePath, Action reopen)
+    public SettingsViewModel(BudgetStore store, string devicePath, Action reopen, IAutostart? autostart = null)
     {
+        _autostart = autostart;
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _devicePath = devicePath ?? throw new ArgumentNullException(nameof(devicePath));
         _reopen = reopen ?? throw new ArgumentNullException(nameof(reopen));
@@ -56,6 +60,21 @@ public sealed partial class SettingsViewModel : ObservableObject
         var theme = DeviceSettings.LoadTheme(devicePath);
         Theme = Themes.First(t => t.Value == theme);
         ColorBlind = DeviceSettings.LoadColorBlind(devicePath);
+
+        ReminderDayChoices = DeviceSettings.ReminderDayChoices
+            .Select(d => new SetupChoice<int>(d, d.ToString(CultureInfo.CurrentCulture)))
+            .ToArray();
+        var days = DeviceSettings.LoadReminderDays(devicePath);
+        ReminderDays = ReminderDayChoices.First(c => c.Value == days);
+        SnapshotReminders =
+        [
+            new(SnapshotReminder.Monthly, Strings.Settings_SnapshotMonthly),
+            new(SnapshotReminder.Quarterly, Strings.Settings_SnapshotQuarterly),
+            new(SnapshotReminder.Off, Strings.Settings_Off),
+        ];
+        var reminder = DeviceSettings.LoadSnapshotReminder(devicePath);
+        SnapshotReminderChoice = SnapshotReminders.First(c => c.Value == reminder);
+        StartAtLogin = DeviceSettings.LoadStartAtLogin(devicePath);
 
         MonthStartDays = Enumerable.Range(1, 31).Select(d => new SetupChoice<int>(d, d.ToString(CultureInfo.CurrentCulture))).ToArray();
         Months = Enumerable.Range(1, 12)
@@ -94,6 +113,22 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool ColorBlind { get; set; }
+
+    public IReadOnlyList<SetupChoice<int>> ReminderDayChoices { get; }
+
+    [ObservableProperty]
+    public partial SetupChoice<int> ReminderDays { get; set; }
+
+    public IReadOnlyList<SetupChoice<SnapshotReminder>> SnapshotReminders { get; }
+
+    [ObservableProperty]
+    public partial SetupChoice<SnapshotReminder> SnapshotReminderChoice { get; set; }
+
+    /// <summary>False where the app cannot register itself to start with the computer.</summary>
+    public bool HasAutostart => _autostart is not null;
+
+    [ObservableProperty]
+    public partial bool StartAtLogin { get; set; }
 
     public IReadOnlyList<SetupChoice<int>> MonthStartDays { get; }
 
@@ -170,6 +205,32 @@ public sealed partial class SettingsViewModel : ObservableObject
         {
             DeviceSettings.SaveColorBlind(_devicePath, value);
             AppTheme.Apply(Theme.Value, value);
+        }
+    }
+
+    partial void OnReminderDaysChanged(SetupChoice<int> value)
+    {
+        if (_loaded && value is not null)
+        {
+            DeviceSettings.SaveReminderDays(_devicePath, value.Value);
+            _reopen(); // the dashboard's upcoming box uses the same number of days
+        }
+    }
+
+    partial void OnSnapshotReminderChoiceChanged(SetupChoice<SnapshotReminder> value)
+    {
+        if (_loaded && value is not null)
+        {
+            DeviceSettings.SaveSnapshotReminder(_devicePath, value.Value);
+        }
+    }
+
+    partial void OnStartAtLoginChanged(bool value)
+    {
+        if (_loaded)
+        {
+            DeviceSettings.SaveStartAtLogin(_devicePath, value);
+            Autostart.Apply(_autostart, value);
         }
     }
 

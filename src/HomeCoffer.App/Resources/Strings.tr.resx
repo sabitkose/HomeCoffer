@@ -776,4 +776,52 @@ Hata: {1}</value></data>
   <data name="Settings_ColorBlind" xml:space="preserve">
     <value>Renk körü dostu palet</value>
   </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>HomeCoffer'ı aç</value>
+  </data>
+  <data name="Tray_Quit" xml:space="preserve">
+    <value>Çıkış</value>
+  </data>
+  <data name="Settings_StartAtLogin" xml:space="preserve">
+    <value>Bilgisayar açılınca başlat</value>
+  </data>
+  <data name="Settings_TrayHint" xml:space="preserve">
+    <value>Pencere kapatılınca HomeCoffer sistem tepsisinde çalışmaya devam eder; kapatmak için oradaki Çıkış'ı kullanın.</value>
+  </data>
+  <data name="Settings_Notifications" xml:space="preserve">
+    <value>Bildirimler</value>
+  </data>
+  <data name="Settings_ReminderDays" xml:space="preserve">
+    <value>Ödemeleri vadeden kaç gün önce hatırlat</value>
+  </data>
+  <data name="Settings_SnapshotReminder" xml:space="preserve">
+    <value>Varlık sayımı hatırlatması</value>
+  </data>
+  <data name="Settings_SnapshotMonthly" xml:space="preserve">
+    <value>Aylık</value>
+  </data>
+  <data name="Settings_SnapshotQuarterly" xml:space="preserve">
+    <value>3 ayda bir</value>
+  </data>
+  <data name="Settings_Off" xml:space="preserve">
+    <value>Kapalı</value>
+  </data>
+  <data name="Reminder_Upcoming" xml:space="preserve">
+    <value>Ödemenin vadesi yaklaşıyor</value>
+  </data>
+  <data name="Reminder_Overdue" xml:space="preserve">
+    <value>Ödeme gecikti</value>
+  </data>
+  <data name="Reminder_Several" xml:space="preserve">
+    <value>{0} ödeme: {1}…</value>
+  </data>
+  <data name="Reminder_Snapshot" xml:space="preserve">
+    <value>Varlık sayımı zamanı</value>
+  </data>
+  <data name="Reminder_SnapshotBody" xml:space="preserve">
+    <value>Bugünkü varlıklarınızı kaydedin.</value>
+  </data>
+  <data name="Reminder_Goal" xml:space="preserve">
+    <value>Hedefe ulaşıldı</value>
+  </data>
 </root>

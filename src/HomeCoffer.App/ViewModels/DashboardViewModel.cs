@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
+using HomeCoffer.App.Setup;
 using HomeCoffer.Data;
 using HomeCoffer.Domain.Assets;
 using HomeCoffer.Domain.Goals;
@@ -30,15 +31,16 @@ public sealed partial class DashboardViewModel : ObservableObject
     private IReadOnlyDictionary<ValuationUnit, RateQuote>? _fetched;
     private DateOnly? _fetchedFor;
 
-    /// <summary>How many days ahead the upcoming payments box looks, until the reminder setting exists.</summary>
-    public const int UpcomingDays = 7;
+    private readonly int _upcomingDays;
 
     /// <summary>How many upcoming payments the box lists; the rest are counted.</summary>
     public const int UpcomingShown = 5;
 
     public DashboardViewModel(BudgetStore store, TimeProvider time, IRateSource? rates, Action firstSnapshot,
-        Action? showPaymentTracking = null, Action? showDebts = null, Action? showAssets = null, Action<SnapshotId>? openSnapshot = null)
+        Action? showPaymentTracking = null, Action? showDebts = null, Action? showAssets = null, Action<SnapshotId>? openSnapshot = null,
+        int upcomingDays = DeviceSettings.DefaultReminderDays)
     {
+        _upcomingDays = upcomingDays;
         Chart = new NetWorthChartViewModel(openSnapshot);
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _time = time ?? throw new ArgumentNullException(nameof(time));
@@ -141,9 +143,9 @@ public sealed partial class DashboardViewModel : ObservableObject
 
     public ObservableCollection<MonthTotalsRowViewModel> ThisMonth { get; } = [];
 
-    public string UpcomingTitle { get; } = DisplayText.Format(Strings.Dashboard_Upcoming, UpcomingDays);
+    public string UpcomingTitle => DisplayText.Format(Strings.Dashboard_Upcoming, _upcomingDays);
 
-    public string NoUpcomingText { get; } = DisplayText.Format(Strings.Dashboard_NoUpcoming, UpcomingDays);
+    public string NoUpcomingText => DisplayText.Format(Strings.Dashboard_NoUpcoming, _upcomingDays);
 
     public ObservableCollection<UpcomingRowViewModel> Upcoming { get; } = [];
 
@@ -218,7 +220,7 @@ public sealed partial class DashboardViewModel : ObservableObject
         }
 
         var sources = SnapshotData.Sources(_store);
-        var horizon = today.AddDays(UpcomingDays);
+        var horizon = today.AddDays(_upcomingDays);
         var payables = Payables.Through(calendar.MonthOf(horizon), sources, today, calendar);
         var upcoming = payables
             .Where(p => p.Status == CellStatus.Planned && p.DueDate is { } due && due >= today && due <= horizon)
