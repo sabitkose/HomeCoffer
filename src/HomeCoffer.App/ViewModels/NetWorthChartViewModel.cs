@@ -4,12 +4,16 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
 using HomeCoffer.Domain.Assets;
+using HomeCoffer.Domain.Goals;
 using HomeCoffer.Domain.Family;
 using HomeCoffer.Domain.Snapshots;
 
 namespace HomeCoffer.App.ViewModels;
 
 /// <summary>A unit the chart can be drawn in.</summary>
+/// <summary>A goal's target line on the chart.</summary>
+public sealed record GoalLine(decimal Target, string Label);
+
 public sealed record ChartUnitChoice(ValuationUnit Unit, string Title)
 {
     public override string ToString() => Title;
@@ -176,6 +180,18 @@ public sealed partial class NetWorthChartViewModel : ObservableObject
 
     internal WeightUnit Weight => _weight;
 
+    private IReadOnlyList<Goal> _goals = [];
+
+    /// <summary>Goals measured in the shown unit, drawn as dashed horizontal lines in the single view (not while an owner filter is on).</summary>
+    internal IReadOnlyList<GoalLine> GoalLines { get; private set; } = [];
+
+    /// <summary>Sets the goals the chart can draw and redraws.</summary>
+    internal void SetGoals(IReadOnlyList<Goal> goals)
+    {
+        _goals = goals;
+        Rebuild();
+    }
+
     /// <summary>Loads the snapshots and units; keeps the chosen unit and range when they still exist.</summary>
     internal void Load(IReadOnlyList<Snapshot> snapshots, IReadOnlyList<ValuationUnit> units, ValuationUnit main,
         IReadOnlyDictionary<AssetId, Asset> assets, WeightUnit weight, IReadOnlyList<FamilyMember>? members = null)
@@ -255,6 +271,7 @@ public sealed partial class NetWorthChartViewModel : ObservableObject
             ? _allSnapshots
             : [.. _allSnapshots.Select(s => SnapshotTable.AccountsOnly(s, _assets, filter.Keeps)).OfType<Snapshot>()];
         _compareLines = [];
+        GoalLines = [];
         Lines = [];
         Points = [];
         Marks = [];
@@ -275,6 +292,10 @@ public sealed partial class NetWorthChartViewModel : ObservableObject
 
         var points = NetWorthSeries.Of(_snapshots, choice.Unit, SelectedRange.Range, _assets);
         Points = points;
+        GoalLines = IsSingle && !IsFiltered
+            ? [.. _goals.Where(g => g.Unit == choice.Unit).Select(g => new GoalLine(g.Target,
+                DisplayText.Format(Strings.Goals_ChartLine, GoalMetricOption.NameOf(g.Metric), Money(g.Target))))]
+            : [];
         Marks = [.. points.Select(p => new ChartMark(p.Snapshot, p.Date))];
         HasChart = points.Count >= 2;
         SuggestLog = IsSingle && !IsLog && !IsFiltered && NetWorthSeries.SuggestsLogScale(points);

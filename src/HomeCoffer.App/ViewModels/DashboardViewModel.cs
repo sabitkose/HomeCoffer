@@ -6,6 +6,7 @@ using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
 using HomeCoffer.Data;
 using HomeCoffer.Domain.Assets;
+using HomeCoffer.Domain.Goals;
 using HomeCoffer.Domain.Loans;
 using HomeCoffer.Domain.Overview;
 using HomeCoffer.Domain.Snapshots;
@@ -52,6 +53,62 @@ public sealed partial class DashboardViewModel : ObservableObject
     private DateOnly Today => DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
 
     public ObservableCollection<NetWorthCardViewModel> Cards { get; } = [];
+
+    /// <summary>One card per goal, below the net worth cards.</summary>
+    public ObservableCollection<GoalCardViewModel> Goals { get; } = [];
+
+    public bool HasNoGoals => Goals.Count == 0;
+
+    /// <summary>The open add/change form, or null.</summary>
+    [ObservableProperty]
+    public partial GoalEditorViewModel? GoalEditor { get; private set; }
+
+    [RelayCommand]
+    private void AddGoal() => OpenGoalEditor(null);
+
+    private void OpenGoalEditor(Goal? goal)
+    {
+        var main = ValuationUnit.Of(UnitSettings.Main(_store));
+        var units = UnitSettings.Units(_store, main.AsCurrency);
+        GoalEditor = new GoalEditorViewModel(goal, units, UnitSettings.Weight(_store, main.AsCurrency), main, Today,
+            (saved, isNew) =>
+            {
+                if (isNew)
+                {
+                    _store.AddGoal(saved);
+                }
+                else
+                {
+                    _store.UpdateGoal(saved);
+                }
+
+                GoalEditor = null;
+                BuildGoals(_store.LoadSnapshots());
+            },
+            id =>
+            {
+                _store.DeleteGoal(id);
+                GoalEditor = null;
+                BuildGoals(_store.LoadSnapshots());
+            },
+            () => GoalEditor = null);
+    }
+
+    private void BuildGoals(IReadOnlyList<Snapshot> snapshots)
+    {
+        var main = UnitSettings.Main(_store);
+        var weight = UnitSettings.Weight(_store, main);
+        var assets = _store.LoadAssetStates().ToDictionary(s => s.Asset.Id, s => s.Asset);
+        var stored = _store.LoadGoals();
+        Chart.SetGoals(stored);
+        Goals.Clear();
+        foreach (var goal in stored)
+        {
+            Goals.Add(new GoalCardViewModel(GoalProgressCalculator.Of(goal, snapshots, assets), weight, OpenGoalEditor));
+        }
+
+        OnPropertyChanged(nameof(HasNoGoals));
+    }
 
     /// <summary>The net worth history chart below the cards.</summary>
     public NetWorthChartViewModel Chart { get; }
@@ -119,6 +176,7 @@ public sealed partial class DashboardViewModel : ObservableObject
             ? ""
             : DisplayText.Format(Strings.Dashboard_LastSnapshot, DisplayText.LongDate(snapshots.Max(s => s.Date)));
         Build(snapshots);
+        BuildGoals(snapshots);
         BuildBoxes();
         if (!HasNoSnapshots && _fetchedFor != Today)
         {

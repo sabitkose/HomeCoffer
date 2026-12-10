@@ -294,5 +294,14 @@ internal static class Migrations
             device_id TEXT PRIMARY KEY NOT NULL,
             applied_seq INTEGER NOT NULL);
         """,
+        """
+        CREATE TABLE goals (
+            id TEXT PRIMARY KEY NOT NULL,
+            metric TEXT NOT NULL,
+            target TEXT NOT NULL,
+            unit TEXT NOT NULL,
+            date TEXT NOT NULL,
+            sort_order INTEGER NOT NULL);
+        """,
     ];
 }

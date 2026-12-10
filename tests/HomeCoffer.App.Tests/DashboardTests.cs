@@ -35,6 +35,55 @@ public sealed class DashboardTests : EditorFixture
     }
 
     [Fact]
+    public void Goals_are_added_shown_with_progress_changed_and_deleted()
+    {
+        var wallet = AddWallet(Store);
+        Count(Store, D(2026, 1, 1), new SnapshotAccountLine(wallet.Id, 8000));
+        Count(Store, D(2026, 6, 1), new SnapshotAccountLine(wallet.Id, 16000)); // 400 USD
+        var dashboard = Open();
+        Assert.True(dashboard.HasNoGoals);
+
+        dashboard.AddGoalCommand.Execute(null);
+        var form = dashboard.GoalEditor!;
+        form.SelectedUnit = form.Units.First(u => u.Unit == ValuationUnit.Usd);
+        form.TargetText = "1000";
+        form.Date = new DateTime(2030, 12, 31);
+        form.SaveCommand.Execute(null);
+
+        Assert.Null(dashboard.GoalEditor);
+        var card = Assert.Single(dashboard.Goals);
+        Assert.Equal(40, card.Bar);
+        Assert.Equal(GoalForecastText(card), card.ForecastText);
+
+        card.EditCommand.Execute(null);
+        dashboard.GoalEditor!.TargetText = "-5";
+        dashboard.GoalEditor.SaveCommand.Execute(null);
+        Assert.NotNull(dashboard.GoalEditor.Error);
+
+        dashboard.GoalEditor.DeleteCommand.Execute(null);
+        Assert.Empty(dashboard.Goals);
+        Assert.Empty(Store.LoadGoals());
+    }
+
+    [Fact]
+    public void A_goal_in_the_shown_unit_becomes_a_target_line_on_the_chart()
+    {
+        var wallet = AddWallet(Store);
+        Count(Store, D(2026, 1, 1), new SnapshotAccountLine(wallet.Id, 8000));
+        Count(Store, D(2026, 6, 1), new SnapshotAccountLine(wallet.Id, 16000));
+        Store.AddGoal(new HomeCoffer.Domain.Goals.Goal(HomeCoffer.Domain.Goals.GoalId.New(), HomeCoffer.Domain.Goals.GoalMetric.NetWorth, 1000m,
+            ValuationUnit.Usd, D(2030, 1, 1)));
+
+        var dashboard = Open();
+        Assert.Empty(dashboard.Chart.GoalLines); // the chart opens in the main unit (TRY)
+
+        dashboard.Chart.SelectedUnit = dashboard.Chart.Units.First(u => u.Unit == ValuationUnit.Usd);
+        Assert.Equal([1000m], dashboard.Chart.GoalLines.Select(l => l.Target));
+    }
+
+    private static string GoalForecastText(GoalCardViewModel card) => card.ForecastText;
+
+    [Fact]
     public void A_card_per_unit_shows_the_newest_snapshot_and_its_changes()
     {
         var wallet = AddWallet(Store);

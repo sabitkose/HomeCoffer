@@ -685,4 +685,26 @@ Hata: {1}</value></data>
   <data name="Sync_NoFamily" xml:space="preserve"><value>Klasörde henüz aile yok.</value></data>
   <data name="Sync_PickFolder" xml:space="preserve"><value>Senkron klasörünü seçin</value></data>
   <data name="Sync_CopyKey" xml:space="preserve"><value>Anahtarı kopyala</value></data>
+  <data name="Goals_Title" xml:space="preserve"><value>Hedefler</value></data>
+  <data name="Goals_Add" xml:space="preserve"><value>Hedef ekle</value></data>
+  <data name="Goals_None" xml:space="preserve"><value>Henüz hedef yok. Bir hedef koy, ör. 2030'a kadar net 250.000 USD.</value></data>
+  <data name="Goals_MetricNet" xml:space="preserve"><value>Net değer</value></data>
+  <data name="Goals_MetricGross" xml:space="preserve"><value>Brüt varlık</value></data>
+  <data name="Goals_MetricLiquid" xml:space="preserve"><value>Likit net değer</value></data>
+  <data name="Goals_CardTitle" xml:space="preserve"><value>{0}: {2} tarihine kadar {1}</value></data>
+  <data name="Goals_Percent" xml:space="preserve"><value>%{0}</value></data>
+  <data name="Goals_NoSnapshot" xml:space="preserve"><value>Henüz sayım yok</value></data>
+  <data name="Goals_Reached" xml:space="preserve"><value>Hedefe ulaşıldı</value></data>
+  <data name="Goals_OnPace" xml:space="preserve"><value>Bu hızla: {0}</value></data>
+  <data name="Goals_Unreachable" xml:space="preserve"><value>Bu hızla ulaşılamıyor</value></data>
+  <data name="Goals_NoPace" xml:space="preserve"><value>İki sayım olana kadar hız bilinmiyor</value></data>
+  <data name="Goals_Edit" xml:space="preserve"><value>Düzenle</value></data>
+  <data name="Goals_FormMetric" xml:space="preserve"><value>Ölçü</value></data>
+  <data name="Goals_FormTarget" xml:space="preserve"><value>Hedef tutar</value></data>
+  <data name="Goals_FormUnit" xml:space="preserve"><value>Birim</value></data>
+  <data name="Goals_FormDate" xml:space="preserve"><value>Hedef tarih</value></data>
+  <data name="Goals_Delete" xml:space="preserve"><value>Sil</value></data>
+  <data name="Goals_TargetInvalid" xml:space="preserve"><value>Sıfırdan büyük bir hedef tutar gir.</value></data>
+  <data name="Goals_DateRequired" xml:space="preserve"><value>Bir hedef tarih seç.</value></data>
+  <data name="Goals_ChartLine" xml:space="preserve"><value>Hedef — {0}: {1}</value></data>
 </root>

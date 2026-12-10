@@ -162,6 +162,15 @@ public partial class NetWorthChartView : UserControl
             {
                 AddLine(Points, p => p.LiquidNet, "#15803D", 2f, LinePattern.Dotted, Strings.Chart_LiquidNet, log);
             }
+
+            foreach (var goal in model.GoalLines.Where(g => !log || g.Target > 0))
+            {
+                var line = plot.Add.HorizontalLine(log ? Math.Log10((double)goal.Target) : (double)goal.Target);
+                line.LegendText = goal.Label;
+                line.LineWidth = 1.5f;
+                line.LinePattern = LinePattern.Dashed;
+                line.Color = Color.FromHex("#B45309");
+            }
         }
 
         plot.Axes.DateTimeTicksBottom();

@@ -126,6 +126,14 @@ internal static class ChangeApplier
             case "FamilyMembersChanged":
                 ApplyFamily(run, root);
                 break;
+            case "GoalAdded":
+            case "GoalChanged":
+                run.Upsert("goals", ["id"], [C("id", "id"), C("metric", "metric"), C("target", "target"), C("unit", "unit"), C("date", "date")], root,
+                    order: ("sort_order", "(SELECT COALESCE(MAX(sort_order), 0) + 1 FROM goals)"));
+                break;
+            case "GoalDeleted":
+                run.Exec("DELETE FROM goals WHERE id = $id;", ("$id", At(root, "id")));
+                break;
             case "GroupAdded":
                 run.Upsert("item_groups", ["id"],
                     [C("id", "id"), C("name", "name"), C("kind", "kind"), C("currency", "currency"), C("parent_id", "parentId")], root,
