@@ -1,22 +1,55 @@
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using HomeCoffer.App.Formatting;
+using HomeCoffer.App.Resources;
 using HomeCoffer.Data;
+using HomeCoffer.Domain.Family;
 using HomeCoffer.Domain.Snapshots;
 
 namespace HomeCoffer.App.ViewModels;
 
 /// <summary>The main window: a top screen switcher (Dashboard · Payment tracking · Debts · Assets) and the current screen.</summary>
-public sealed partial class ShellViewModel : ObservableObject
+public sealed partial class ShellViewModel : ObservableObject, IDisposable
 {
-    public ShellViewModel(BudgetStore store, TimeProvider time, IRateSource? rates = null, SyncViewModel? sync = null)
+    private static readonly TimeSpan NoticeDuration = TimeSpan.FromSeconds(8);
+
+    private readonly BudgetStore _store;
+    private readonly TimeProvider _time;
+    private readonly FamilyMemberId? _member;
+    private ITimer? _noticeTimer;
+    private int _received; // changes from other devices that the screen does not show yet
+
+    public ShellViewModel(BudgetStore store, TimeProvider time, IRateSource? rates = null, SyncViewModel? sync = null,
+        FamilyMemberId? member = null)
     {
+        _store = store;
+        _time = time;
+        _member = member;
         Sync = sync;
         PaymentTracking = new PaymentTrackingViewModel(store, time, () => Show(Debts!), () => Show(Assets!));
         Debts = new DebtsViewModel(store, time);
         Assets = new AssetsViewModel(store, time, rates);
         Dashboard = new DashboardViewModel(store, time, rates, FirstSnapshot, () => ShowPaymentTracking(), () => Show(Debts), () => Show(Assets), OpenSnapshot);
         Current = Dashboard;
+        PaymentTracking.PropertyChanged += OnScreenChanged;
+        Debts.PropertyChanged += OnScreenChanged;
+        Assets.PropertyChanged += OnScreenChanged;
+        if (sync is not null)
+        {
+            sync.Received += OnReceived;
+        }
+
+        RefreshMember();
     }
+
+    /// <summary>"This device: Mom"; null when no family member was picked for this device.</summary>
+    [ObservableProperty]
+    public partial string? MemberText { get; private set; }
+
+    /// <summary>"2 changes arrived from another device", shown for a short while; null otherwise.</summary>
+    [ObservableProperty]
+    public partial string? SyncNotice { get; private set; }
 
     public DashboardViewModel Dashboard { get; }
 
@@ -104,6 +137,64 @@ public sealed partial class ShellViewModel : ObservableObject
 
         Current = Sync;
     }
+
+    public void Dispose() => _noticeTimer?.Dispose();
+
+    partial void OnCurrentChanged(ObservableObject value) => RefreshMember();
+
+    internal void OnReceived(int changes)
+    {
+        _received += changes;
+        ShowReceived();
+    }
+
+    private void OnScreenChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(PaymentTrackingViewModel.IsDialogOpen) && !IsDialogOpen)
+        {
+            RefreshMember(); // members are edited in a dialog
+            ShowReceived();
+        }
+    }
+
+    /// <summary>Redraws the current screen with the received changes; waits while a dialog is open.</summary>
+    private void ShowReceived()
+    {
+        if (_received == 0 || IsDialogOpen)
+        {
+            return;
+        }
+
+        var changes = _received;
+        _received = 0;
+        _store.Reload();
+        if (Current == Dashboard)
+        {
+            Dashboard.Refresh();
+        }
+        else if (Current == PaymentTracking)
+        {
+            PaymentTracking.Rebuild();
+        }
+        else if (Current == Debts)
+        {
+            Debts.Refresh();
+        }
+        else if (Current == Assets)
+        {
+            Assets.Refresh();
+        }
+
+        RefreshMember();
+        SyncNotice = DisplayText.Format(Strings.Sync_Received, changes);
+        _noticeTimer?.Dispose();
+        _noticeTimer = _time.CreateTimer(_ => Sync?.Post(() => SyncNotice = null), null, NoticeDuration, Timeout.InfiniteTimeSpan);
+    }
+
+    private void RefreshMember() =>
+        MemberText = _store.LoadFamilyMembers().FirstOrDefault(m => m.Id == _member) is { } member
+            ? DisplayText.Format(Strings.Shell_ThisDevice, member.Name)
+            : null;
 
     /// <summary>The dashboard's "Make the first snapshot": the assets screen with a new snapshot open.</summary>
     private void FirstSnapshot()

@@ -95,7 +95,10 @@ public partial class MainWindow : Window
         var sync = new SyncViewModel(_database, _time, Path.Combine(directory, "sync.json"), new FileSecretStore(directory),
             PickSyncFolderAsync, run => Dispatcher.UIThread.Invoke(run), action => Dispatcher.UIThread.Post(action));
         Closed += (_, _) => sync.Dispose();
-        DataContext = new ShellViewModel(store, _time, OnlineRates.Create(RatesHttp), sync);
+        var shell = new ShellViewModel(store, _time, OnlineRates.Create(RatesHttp), sync,
+            DeviceSettings.LoadMember(DeviceSettings.DefaultPath));
+        Closed += (_, _) => shell.Dispose();
+        DataContext = shell;
     }
 
     private async Task<string?> PickSyncFolderAsync()
