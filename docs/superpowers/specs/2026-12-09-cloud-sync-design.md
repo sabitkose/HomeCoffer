@@ -109,7 +109,8 @@ available; the user is told when the fallback is used. Nothing here is synced, a
 ## Out of scope (later PRs)
 
 Pairing code/QR, removing a device and key rotation, the conflict resolution screen, attachments, device-to-member
-assignment (the existing family list is synced as `FamilyMembersChanged`), CSV import, encrypted backup, pruning old
+assignment (the family list is synced per member: `FamilyMemberAdded`/`Changed`/`Deleted`; the older whole-list
+`FamilyMembersChanged` rows are still applied), CSV import, encrypted backup, pruning old
 chunks, Android/iOS.
 
 ## Plan (one branch, one PR)

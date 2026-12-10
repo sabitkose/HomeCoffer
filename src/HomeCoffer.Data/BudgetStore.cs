@@ -424,6 +424,12 @@ public sealed partial class BudgetStore
     private void Write(string kind, string payload, Action<SqliteTransaction> apply)
     {
         using var transaction = _database.Connection.BeginTransaction();
+        Write(transaction, kind, payload, apply);
+        transaction.Commit();
+    }
+
+    private void Write(SqliteTransaction transaction, string kind, string payload, Action<SqliteTransaction> apply)
+    {
         var id = Codec.Id(Guid.NewGuid());
         using (var log = _database.Command(
             """
@@ -450,7 +456,6 @@ public sealed partial class BudgetStore
         }
 
         apply(transaction);
-        transaction.Commit();
     }
 
     private static void Add(SqliteCommand command, string name, object? value) =>

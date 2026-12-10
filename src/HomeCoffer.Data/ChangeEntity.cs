@@ -10,6 +10,9 @@ internal static class ChangeEntity
 {
     private static readonly Dictionary<string, (string Table, string Field)> Keys = new()
     {
+        ["FamilyMemberAdded"] = ("family_members", "id"),
+        ["FamilyMemberChanged"] = ("family_members", "id"),
+        ["FamilyMemberDeleted"] = ("family_members", "id"),
         ["GroupAdded"] = ("groups", "id"),
         ["ItemAdded"] = ("items", "id"),
         ["ItemChanged"] = ("items", "id"),

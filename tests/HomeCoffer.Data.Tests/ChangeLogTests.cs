@@ -1,3 +1,5 @@
+using HomeCoffer.Domain.Assets;
+using HomeCoffer.Domain.Family;
 using HomeCoffer.Domain.Tracking;
 using static HomeCoffer.Data.Tests.StoreFixture;
 
@@ -174,6 +176,65 @@ public sealed class ChangeLogTests : IDisposable
 
         Assert.Equal("House rent", _storeA.LoadItem(rent.Id).Name);
         Assert.Equal("House rent", _storeB.LoadItem(rent.Id).Name);
+    }
+
+    private static FamilyMember Member(string name) => new(FamilyMemberId.New(), name);
+
+    private static Asset Wallet(FamilyMemberId owner) => new(AssetId.New(), "Wallet", AssetKind.Cash, Try, Try) { Owner = owner };
+
+    [Fact]
+    public void Members_added_on_two_devices_both_stay_in_the_same_order()
+    {
+        var mum = Member("Mum");
+        _storeA.SaveFamilyMembers([mum]);
+        Pump(_a, _b);
+
+        _storeA.SaveFamilyMembers([mum, Member("Ali")]);
+        _storeB.SaveFamilyMembers([mum, Member("Ece")]);
+        Pump(_a, _b);
+        Pump(_b, _a);
+
+        Assert.Equal(3, _storeA.LoadFamilyMembers().Count);
+        Assert.Equal(_storeA.LoadFamilyMembers(), _storeB.LoadFamilyMembers());
+        Assert.Equal(0, new ChangeLog(_a).UnresolvedConflicts + new ChangeLog(_b).UnresolvedConflicts);
+    }
+
+    [Fact]
+    public void A_rename_beats_a_delete_of_the_member_and_the_accounts_keep_their_owner()
+    {
+        var ali = Member("Ali");
+        _storeA.SaveFamilyMembers([ali]);
+        var wallet = Wallet(ali.Id);
+        _storeA.AddAsset(wallet);
+        Pump(_a, _b);
+
+        _storeA.SaveFamilyMembers([]);
+        _storeB.SaveFamilyMembers([new FamilyMember(ali.Id, "Alican")]);
+        Pump(_a, _b);
+        Pump(_b, _a);
+
+        foreach (var store in new[] { _storeA, _storeB })
+        {
+            Assert.Equal("Alican", Assert.Single(store.LoadFamilyMembers()).Name);
+            Assert.Equal(ali.Id, store.LoadAssetState(wallet.Id).Asset.Owner);
+        }
+    }
+
+    [Fact]
+    public void An_account_given_to_a_member_deleted_elsewhere_becomes_shared()
+    {
+        var ali = Member("Ali");
+        _storeA.SaveFamilyMembers([ali]);
+        Pump(_a, _b);
+
+        _storeA.SaveFamilyMembers([]);
+        var wallet = Wallet(ali.Id);
+        _storeB.AddAsset(wallet);
+        Pump(_a, _b);
+        Pump(_b, _a);
+
+        Assert.Null(_storeA.LoadAssetState(wallet.Id).Asset.Owner);
+        Assert.Null(_storeB.LoadAssetState(wallet.Id).Asset.Owner);
     }
 
     [Fact]

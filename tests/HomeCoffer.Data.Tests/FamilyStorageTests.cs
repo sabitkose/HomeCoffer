@@ -28,8 +28,8 @@ public sealed class FamilyStorageTests : IDisposable
         _store.SaveFamilyMembers([dad, mum]);
 
         Assert.Equal([dad, mum], _store.LoadFamilyMembers());
-        Assert.Equal("FamilyMembersChanged", Log(_database)[^1].Kind);
-        Assert.Contains("\"name\":\"Dad\"", Log(_database)[^1].Payload, StringComparison.Ordinal);
+        Assert.Equal(["FamilyMemberAdded", "FamilyMemberAdded"], Log(_database).Select(r => r.Kind));
+        Assert.Contains("\"name\":\"Dad\"", Log(_database)[0].Payload, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -62,6 +62,34 @@ public sealed class FamilyStorageTests : IDisposable
         Assert.Equal([mum], _store.LoadFamilyMembers());
         Assert.Null(_store.LoadAssetState(gold.Id).Asset.Owner);
         Assert.Equal(mum.Id, _store.LoadAssetState(wallet.Id).Asset.Owner);
+    }
+
+    [Fact]
+    public void Only_what_changed_is_logged()
+    {
+        var mum = Member("Mum");
+        var dad = Member("Dad");
+        var ali = Member("Ali");
+        _store.SaveFamilyMembers([mum, dad, ali]);
+
+        _store.SaveFamilyMembers([mum, new FamilyMember(ali.Id, "Alí")]);
+
+        Assert.Equal(["FamilyMemberDeleted", "FamilyMemberChanged"], Log(_database).Skip(3).Select(r => r.Kind));
+    }
+
+    [Fact]
+    public void An_edit_of_an_older_list_leaves_what_arrived_meanwhile()
+    {
+        var mum = Member("Mum");
+        var dad = Member("Dad");
+        _store.SaveFamilyMembers([mum, dad]);
+        var opened = _store.LoadFamilyMembers();
+        var ali = Member("Ali");
+        _store.SaveFamilyMembers([new FamilyMember(mum.Id, "Mother"), ali]); // another device renamed, deleted and added
+
+        _store.SaveFamilyMembers([mum, dad, Member("Ece")], opened);
+
+        Assert.Equal(["Ali", "Ece", "Mother"], _store.LoadFamilyMembers().Select(m => m.Name).Order(StringComparer.Ordinal));
     }
 
     [Fact]

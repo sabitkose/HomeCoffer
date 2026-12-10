@@ -25,6 +25,7 @@ public sealed class ChangeEntityTests : IDisposable
     [InlineData("RealizationUndone", """{"debtId":"d1","month":"2026-12"}""", "cells:d1:2026-12")]
     [InlineData("SettingsChanged", """{"country":"TR"}""", "settings")]
     [InlineData("FamilyMembersChanged", """{"members":[]}""", "family")]
+    [InlineData("FamilyMemberChanged", """{"id":"m1","name":"Ali","order":1}""", "family_members:m1")]
     [InlineData("SubEntryAdded", """{"entryId":"e1","itemId":"i1","month":"2026-12"}""", null)]
     public void A_row_names_the_record_it_modifies(string kind, string payload, string? expected) =>
         Assert.Equal(expected, ChangeEntity.Of(kind, payload));
@@ -53,8 +54,8 @@ public sealed class ChangeEntityTests : IDisposable
         _store.SaveFamilyMembers([new FamilyMember(mum.Id, "Mother")]);
 
         var device = _database.DeviceId.ToString("D");
-        Assert.Equal(2L, _database.Scalar("SELECT seq FROM entity_versions WHERE entity = 'family';"));
-        Assert.Equal(device, _database.Scalar("SELECT device_id FROM entity_versions WHERE entity = 'family';"));
+        Assert.Equal(2L, _database.Scalar("SELECT seq FROM entity_versions WHERE entity LIKE 'family_members:%';"));
+        Assert.Equal(device, _database.Scalar("SELECT device_id FROM entity_versions WHERE entity LIKE 'family_members:%';"));
         Assert.Equal($$"""{"{{device}}":1}""", _database.Scalar("SELECT seen FROM change_log WHERE seq = 2;"));
         Assert.Equal($$"""{"{{device}}":0}""", _database.Scalar("SELECT seen FROM change_log WHERE seq = 1;"));
     }
@@ -85,7 +86,7 @@ public sealed class ChangeEntityTests : IDisposable
             }
 
             using var reopened = BudgetDatabase.OpenFile(path);
-            Assert.Equal(1L, reopened.Scalar("SELECT COUNT(*) FROM entity_versions WHERE entity = 'family';"));
+            Assert.Equal(1L, reopened.Scalar("SELECT COUNT(*) FROM entity_versions WHERE entity LIKE 'family_members:%';"));
         }
         finally
         {
