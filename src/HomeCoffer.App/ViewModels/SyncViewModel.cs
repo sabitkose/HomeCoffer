@@ -142,7 +142,7 @@ public sealed partial class SyncViewModel : ObservableObject, IDisposable
         }
 
         FolderPath = path;
-        _pendingKey = FamilyKey.Generate();
+        _pendingKey = StoredKey() ?? FamilyKey.Generate(); // one key for sync and backups
         RecoveryKey = _pendingKey.ToRecoveryKey();
         ConfirmText = string.Empty;
         Mode = SyncMode.ConfirmKey;
@@ -180,7 +180,10 @@ public sealed partial class SyncViewModel : ObservableObject, IDisposable
 
         try
         {
-            FolderSync.CreateFamily(new DirectorySyncFolder(FolderPath), _pendingKey, _time);
+            var folder = new DirectorySyncFolder(FolderPath);
+            FolderSync.CreateFamily(folder, _pendingKey, _time);
+            // History restored from a backup is under other device ids: only a snapshot carries it to a joining device.
+            new FolderSync(_database, folder, _pendingKey, _time).WriteSnapshot();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -275,7 +278,6 @@ public sealed partial class SyncViewModel : ObservableObject, IDisposable
     {
         _service?.Dispose();
         _service = null;
-        _secrets.Delete(KeyName);
         new SyncSettings(false, null, null, null).Save(_settingsPath);
         FolderPath = null;
         Message = null;
@@ -345,7 +347,9 @@ public sealed partial class SyncViewModel : ObservableObject, IDisposable
         string.Format(CultureInfo.CurrentCulture, template, args);
 #pragma warning restore CA1863
 
-    private static FamilyKey? TryKey(byte[] bytes)
+    private FamilyKey? StoredKey() => _secrets.Load(KeyName) is { } bytes ? TryKey(bytes) : null;
+
+    internal static FamilyKey? TryKey(byte[] bytes)
     {
         try
         {

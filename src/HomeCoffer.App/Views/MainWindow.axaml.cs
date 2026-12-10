@@ -112,13 +112,21 @@ public partial class MainWindow : Window
         var directory = Path.GetDirectoryName(BudgetDatabase.DefaultPath)!;
         var sync = new SyncViewModel(_database, _time, Path.Combine(directory, "sync.json"), new FileSecretStore(directory),
             PickSyncFolderAsync, run => Dispatcher.UIThread.Invoke(run), action => Dispatcher.UIThread.Post(action));
+        var backup = new BackupViewModel(_database, _time, new FileSecretStore(directory), new WindowFileSaver(this),
+            PickBackupAsync, () => sync.TurnOffCommand.Execute(null), () => sync.IsOn,
+            Path.GetDirectoryName(BudgetDatabase.DefaultPath)!);
         _release.Insert(0, () => // before the database goes
         {
             _reminderTimer?.Stop();
             sync.Dispose();
             _shell?.Dispose();
         });
-        OpenShell(store, sync, onSettings: false);
+        backup.Restored += () => Dispatcher.UIThread.Post(() =>
+        {
+            store.Reload();
+            OpenShell(store, sync, backup, onSettings: true);
+        });
+        OpenShell(store, sync, backup, onSettings: false);
         if (!Environment.GetCommandLineArgs().Contains("--demo", StringComparer.Ordinal))
         {
             // Rewritten at every start, so the entry follows a moved or updated app.
@@ -206,7 +214,7 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Builds the screens; called again after a setting changed what they show (language, formats, periods).</summary>
-    private void OpenShell(BudgetStore store, SyncViewModel sync, bool onSettings)
+    private void OpenShell(BudgetStore store, SyncViewModel sync, BackupViewModel backup, bool onSettings)
     {
         _shell?.Dispose();
         var path = DeviceSettings.DefaultPath;
@@ -218,8 +226,8 @@ public partial class MainWindow : Window
             Title = Strings.AppTitle;
             sync.Localize();
             _localized?.Invoke();
-            OpenShell(store, sync, onSettings: true);
-        }), _platform.Autostart);
+            OpenShell(store, sync, backup, onSettings: true);
+        }), _platform.Autostart, backup);
         _shell = new ShellViewModel(store, _time, OnlineRates.Create(RatesHttp), sync, DeviceSettings.LoadMember(path),
             settings, DeviceSettings.LoadStartScreen(path),
             DeviceSettings.LoadReminderDays(path));
@@ -240,6 +248,24 @@ public partial class MainWindow : Window
             AllowMultiple = false,
         });
         return folders.Count == 1 ? folders[0].TryGetLocalPath() : null;
+    }
+
+    private async Task<byte[]?> PickBackupAsync()
+    {
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = Strings.Backup_ChooseFile,
+            AllowMultiple = false,
+        });
+        if (files.Count != 1)
+        {
+            return null;
+        }
+
+        await using var stream = await files[0].OpenReadAsync();
+        using var copy = new MemoryStream();
+        await stream.CopyToAsync(copy);
+        return copy.ToArray();
     }
 
     /// <summary>
@@ -275,7 +301,7 @@ public partial class MainWindow : Window
                 Title = Strings.AppTitle;
                 ShowShell(new BudgetStore(_database, _time));
             },
-            new SetupSyncHost(staging, PickSyncFolderAsync));
+            new SetupSyncHost(staging, PickSyncFolderAsync, PickBackupAsync));
         DataContext = null;
         Content = new SetupWizardView { DataContext = wizard };
     }

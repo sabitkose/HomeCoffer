@@ -16,13 +16,14 @@ public sealed class SetupSyncTests : IDisposable
     private readonly SetupClock _clock = new();
     private readonly SetupWizardViewModel _wizard;
     private string? _picked;
+    private byte[]? _backup;
     private int _finished;
 
     public SetupSyncTests()
     {
         Directory.CreateDirectory(_dir);
         _wizard = new SetupWizardViewModel(new BudgetStore(_staging, _clock), _clock, null, "en", _ => { }, () => _finished++,
-            new SetupSyncHost(_staging, () => Task.FromResult(_picked)));
+            new SetupSyncHost(_staging, () => Task.FromResult(_picked), () => Task.FromResult(_backup)));
     }
 
     public void Dispose()
@@ -41,6 +42,33 @@ public sealed class SetupSyncTests : IDisposable
             _wizard.NextCommand.Execute(null);
             Assert.NotEqual(before, _wizard.Step);
         }
+    }
+
+    [Fact]
+    public async Task A_backup_file_and_its_key_set_up_a_new_device_without_sync()
+    {
+        var key = FamilyKey.Generate();
+        using (var source = BudgetDatabase.OpenInMemory())
+        {
+            new BudgetStore(source, _clock).SaveFamilyMembers([new FamilyMember(FamilyMemberId.New(), "Anne")]);
+            _backup = BackupFile.Create(source, key);
+        }
+
+        _wizard.StartRestoreCommand.Execute(null);
+        await _wizard.ChooseBackupCommand.ExecuteAsync(null);
+        _wizard.JoinKeyInput = FamilyKey.Generate().ToRecoveryKey();
+        _wizard.NextCommand.Execute(null);
+        Assert.Equal(SetupStep.JoinKey, _wizard.Step);
+        Assert.NotNull(_wizard.Error);
+
+        _wizard.JoinKeyInput = key.ToRecoveryKey();
+        _wizard.NextCommand.Execute(null);
+        _wizard.JoinMember = Assert.Single(_wizard.JoinMembers);
+        _wizard.FinishCommand.Execute(null);
+
+        Assert.Equal(1, _finished);
+        Assert.Null(_wizard.Outcome!.Sync);
+        Assert.Equal(key.ToRecoveryKey(), _wizard.Outcome.BackupKey!.ToRecoveryKey());
     }
 
     [Fact]

@@ -194,6 +194,11 @@ public static class SetupWriter
             new SyncSettings(true, sync.FolderPath, null, null).Save(syncSettingsPath);
         }
 
+        if (outcome.BackupKey is { } backupKey) // restored: later backups use the same key
+        {
+            secrets.Save(SyncViewModel.KeyName, backupKey.ToBytes());
+        }
+
         DeviceSettings.SaveMember(deviceSettingsPath, outcome.DeviceMember);
     }
 }

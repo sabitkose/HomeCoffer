@@ -69,6 +69,81 @@ public sealed partial class SetupWizardViewModel
         }
     }
 
+    // ---- Restore from a backup: the join steps with a file in place of the folder ----
+
+    private byte[]? _backup;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StepTitle), nameof(IsFolderJoin))]
+    public partial bool Restoring { get; private set; }
+
+    public bool IsFolderJoin => !Restoring;
+
+    [ObservableProperty]
+    public partial bool HasBackupFile { get; private set; }
+
+    [RelayCommand]
+    private void StartRestore()
+    {
+        if (CanJoin)
+        {
+            Restoring = true;
+            StartJoin();
+        }
+    }
+
+    [RelayCommand]
+    private async Task ChooseBackupAsync()
+    {
+        if (_sync.PickBackup is null)
+        {
+            return;
+        }
+
+        Error = null;
+        try
+        {
+            if (await _sync.PickBackup() is { } file)
+            {
+                _backup = file;
+                HasBackupFile = true;
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Error = DisplayText.Format(Strings.Backup_FileUnreadable, e.Message);
+        }
+    }
+
+    private bool TryRestore()
+    {
+        if (_backup is null)
+        {
+            return Fail(Strings.Backup_PickFirst);
+        }
+
+        switch (FamilyKey.TryParse(JoinKeyInput, out var key))
+        {
+            case RecoveryKeyResult.Ok:
+                break;
+            case RecoveryKeyResult.CheckFailed:
+                return Fail(Strings.Sync_KeyCheckFailed);
+            default:
+                return Fail(Strings.Sync_KeyMalformed);
+        }
+
+        var result = BackupFile.Load(_sync.Staging, _backup, key!);
+        if (result != OpenResult.Ok)
+        {
+            return Fail(result == OpenResult.NewerFormat ? Strings.Sync_NewerFormat : Strings.Backup_CannotOpen);
+        }
+
+        _joinKey = key;
+        JoinMembers = _staging.LoadFamilyMembers();
+        JoinMember = null;
+        return true;
+    }
+
     [ObservableProperty]
     public partial string? JoinFolderPath { get; private set; }
 

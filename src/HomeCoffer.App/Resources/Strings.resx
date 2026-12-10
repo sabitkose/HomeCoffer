@@ -824,4 +824,70 @@ Error: {1}</value></data>
   <data name="Reminder_Goal" xml:space="preserve">
     <value>Goal reached</value>
   </data>
+  <data name="Backup_Title" xml:space="preserve">
+    <value>Encrypted backup</value>
+  </data>
+  <data name="Backup_Intro" xml:space="preserve">
+    <value>A backup is one file with all your data. It can only be opened with your recovery key.</value>
+  </data>
+  <data name="Backup_Create" xml:space="preserve">
+    <value>Back up…</value>
+  </data>
+  <data name="Backup_Restore" xml:space="preserve">
+    <value>Restore from backup</value>
+  </data>
+  <data name="Backup_KeyIntro" xml:space="preserve">
+    <value>This is your recovery key. Write it down and keep it somewhere safe: without it a backup cannot be opened.</value>
+  </data>
+  <data name="Backup_Continue" xml:space="preserve">
+    <value>Save backup…</value>
+  </data>
+  <data name="Backup_Saved" xml:space="preserve">
+    <value>Backup saved: {0}</value>
+  </data>
+  <data name="Backup_SaveFailed" xml:space="preserve">
+    <value>The backup could not be saved: {0}</value>
+  </data>
+  <data name="Backup_FileUnreadable" xml:space="preserve">
+    <value>The file could not be read: {0}</value>
+  </data>
+  <data name="Backup_EnterKey" xml:space="preserve">
+    <value>Enter the recovery key this backup was made with.</value>
+  </data>
+  <data name="Backup_Open" xml:space="preserve">
+    <value>Open backup</value>
+  </data>
+  <data name="Backup_CannotOpen" xml:space="preserve">
+    <value>The backup cannot be opened: the key is wrong or the file is damaged.</value>
+  </data>
+  <data name="Backup_Warning" xml:space="preserve">
+    <value>All data on this device will be replaced with the backup. Anything entered after the backup will be gone. The current data is first copied to a file next to the database.</value>
+  </data>
+  <data name="Backup_SyncWarning" xml:space="preserve">
+    <value>Sync will be turned off on this device. To sync again, choose a new empty folder.</value>
+  </data>
+  <data name="Backup_Replace" xml:space="preserve">
+    <value>Replace my data</value>
+  </data>
+  <data name="Backup_Restored" xml:space="preserve">
+    <value>Backup restored. Your previous data is in {0}</value>
+  </data>
+  <data name="Backup_RestoreFailed" xml:space="preserve">
+    <value>The backup could not be restored: {0}</value>
+  </data>
+  <data name="Backup_ChooseFile" xml:space="preserve">
+    <value>Choose backup file…</value>
+  </data>
+  <data name="Backup_FileChosen" xml:space="preserve">
+    <value>Backup file chosen.</value>
+  </data>
+  <data name="Backup_PickFirst" xml:space="preserve">
+    <value>Choose the backup file first.</value>
+  </data>
+  <data name="Setup_RestoreLink" xml:space="preserve">
+    <value>I have a backup file…</value>
+  </data>
+  <data name="Setup_RestoreHint" xml:space="preserve">
+    <value>Choose the backup file and enter your recovery key.</value>
+  </data>
 </root>

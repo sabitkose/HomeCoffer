@@ -34,6 +34,7 @@ public sealed class SyncViewModelTests : IDisposable
         Assert.Equal(SyncMode.ConfirmKey, sync.Mode);
         Assert.NotNull(sync.Message);
 
+        var shown = sync.RecoveryKey;
         sync.ConfirmText = sync.RecoveryKey![(sync.RecoveryKey!.LastIndexOf('-') + 1)..].ToLowerInvariant();
         sync.ConfirmCommand.Execute(null);
         Assert.Equal(SyncMode.On, sync.Mode);
@@ -44,8 +45,14 @@ public sealed class SyncViewModelTests : IDisposable
 
         again.TurnOffCommand.Execute(null);
         Assert.Equal(SyncMode.Off, again.Mode);
-        using var off = New(null);
+        using var off = New(folder);
         Assert.Equal(SyncMode.Off, off.Mode);
+
+        // The key outlives sync: a new folder is set up with the same one.
+        Directory.Delete(folder, recursive: true);
+        Directory.CreateDirectory(folder);
+        await off.ChooseFolderCommand.ExecuteAsync(null);
+        Assert.Equal(shown, off.RecoveryKey);
     }
 
     [Fact]

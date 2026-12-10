@@ -107,6 +107,8 @@
             </StackPanel>
             <Button Content="{x:Static res:Strings.Setup_JoinLink}" Command="{Binding StartJoinCommand}" IsVisible="{Binding CanJoin}"
                     HorizontalAlignment="Left" Background="Transparent" Foreground="{DynamicResource AccentBrush}" Padding="0" />
+            <Button Content="{x:Static res:Strings.Setup_RestoreLink}" Command="{Binding StartRestoreCommand}" IsVisible="{Binding CanJoin}"
+                    HorizontalAlignment="Left" Background="Transparent" Foreground="{DynamicResource AccentBrush}" Padding="0" />
           </StackPanel>
         </Border>
       </ScrollViewer>
@@ -301,10 +303,17 @@
       <ScrollViewer IsVisible="{Binding IsJoinKey}">
         <Border Classes="panel" MaxWidth="640" HorizontalAlignment="Left" VerticalAlignment="Top">
           <StackPanel Spacing="12">
-            <TextBlock Classes="caption" Text="{x:Static res:Strings.Setup_JoinHint}" />
-            <Button Content="{x:Static res:Strings.Setup_ChooseFolder}" Command="{Binding ChooseJoinFolderCommand}" HorizontalAlignment="Left" />
-            <TextBlock Text="{Binding JoinFolderPath}" TextWrapping="Wrap"
-                       IsVisible="{Binding JoinFolderPath, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <StackPanel Spacing="12" IsVisible="{Binding IsFolderJoin}">
+              <TextBlock Classes="caption" Text="{x:Static res:Strings.Setup_JoinHint}" />
+              <Button Content="{x:Static res:Strings.Setup_ChooseFolder}" Command="{Binding ChooseJoinFolderCommand}" HorizontalAlignment="Left" />
+              <TextBlock Text="{Binding JoinFolderPath}" TextWrapping="Wrap"
+                         IsVisible="{Binding JoinFolderPath, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+            <StackPanel Spacing="12" IsVisible="{Binding Restoring}">
+              <TextBlock Classes="caption" Text="{x:Static res:Strings.Setup_RestoreHint}" />
+              <Button Content="{x:Static res:Strings.Backup_ChooseFile}" Command="{Binding ChooseBackupCommand}" HorizontalAlignment="Left" />
+              <TextBlock Text="{x:Static res:Strings.Backup_FileChosen}" IsVisible="{Binding HasBackupFile}" />
+            </StackPanel>
             <TextBlock Text="{x:Static res:Strings.Sync_EnterKey}" TextWrapping="Wrap" />
             <TextBox Text="{Binding JoinKeyInput}" FontFamily="monospace" AutomationProperties.Name="{x:Static res:Strings.Sync_EnterKey}" />
           </StackPanel>
