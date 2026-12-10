@@ -126,6 +126,14 @@ internal static class ChangeApplier
             case "FamilyMembersChanged":
                 ApplyFamily(run, root);
                 break;
+            case "FamilyMemberAdded":
+            case "FamilyMemberChanged":
+                ApplyFamilyMember(run, root);
+                break;
+            case "FamilyMemberDeleted":
+                run.Exec("UPDATE asset_accounts SET owner_id = NULL WHERE owner_id = $id;", ("$id", At(root, "id")));
+                run.Exec("DELETE FROM family_members WHERE id = $id;", ("$id", At(root, "id")));
+                break;
             case "GoalAdded":
             case "GoalChanged":
                 run.Upsert("goals", ["id"], [C("id", "id"), C("metric", "metric"), C("target", "target"), C("unit", "unit"), C("date", "date")], root,
@@ -170,7 +178,9 @@ internal static class ChangeApplier
                 break;
             case "AssetAdded":
             case "AssetChanged":
-                run.Upsert("asset_accounts", ["id"], AssetCols, root,
+                // The owner may have been deleted here by a change the writer had not seen; the account is then shared.
+                var owner = run.Strings("SELECT id FROM family_members WHERE id = $id;", ("$id", At(root, "ownerId"))).FirstOrDefault();
+                run.Upsert("asset_accounts", ["id"], [.. AssetCols.Where(c => c.Column != "owner_id")], root, extra: [("owner_id", owner)],
                     order: ("sort_order", "(SELECT COALESCE(MAX(sort_order), 0) + 1 FROM asset_accounts)"));
                 break;
             case "AssetClosed":
@@ -259,6 +269,24 @@ internal static class ChangeApplier
                 ON CONFLICT (id) DO UPDATE SET name = excluded.name, sort_order = excluded.sort_order;
                 """,
                 ("$id", At(member, "id")), ("$name", At(member, "name")), ("$order", (long)order));
+        }
+    }
+
+    private static void ApplyFamilyMember(Runner run, JsonElement root)
+    {
+        var id = At(root, "id");
+        var restored = root.TryGetProperty("owns", out var owns)
+            && run.Strings("SELECT id FROM family_members WHERE id = $id;", ("$id", id)).Count == 0;
+        run.Upsert("family_members", ["id"], [C("id", "id"), C("name", "name"), C("sort_order", "order")], root);
+        if (!restored)
+        {
+            return;
+        }
+
+        foreach (var account in owns.EnumerateArray())
+        {
+            run.Exec("UPDATE asset_accounts SET owner_id = $id WHERE id = $account AND owner_id IS NULL;",
+                ("$id", id), ("$account", account.GetString()));
         }
     }
 

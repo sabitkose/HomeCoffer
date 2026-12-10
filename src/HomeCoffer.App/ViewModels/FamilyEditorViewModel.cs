@@ -67,6 +67,7 @@ public sealed partial class FamilyEditorViewModel : ObservableObject
 {
     private readonly BudgetStore _store;
     private readonly AssetsViewModel _screen;
+    private readonly IReadOnlyList<FamilyMember> _loaded;
 
     public FamilyEditorViewModel(BudgetStore store, AssetsViewModel screen)
     {
@@ -74,7 +75,8 @@ public sealed partial class FamilyEditorViewModel : ObservableObject
         _screen = screen ?? throw new ArgumentNullException(nameof(screen));
         var owned = store.LoadAssetStates().Where(s => s.Asset.Owner is not null).GroupBy(s => s.Asset.Owner!.Value)
             .ToDictionary(g => g.Key, g => g.Count());
-        foreach (var member in store.LoadFamilyMembers())
+        _loaded = store.LoadFamilyMembers();
+        foreach (var member in _loaded)
         {
             Members.Add(new FamilyRowViewModel(this, member.Id, member.Name, owned.GetValueOrDefault(member.Id)));
         }
@@ -128,7 +130,7 @@ public sealed partial class FamilyEditorViewModel : ObservableObject
 
         try
         {
-            _store.SaveFamilyMembers(Members.Select(m => new FamilyMember(m.Id, m.Name)).ToArray());
+            _store.SaveFamilyMembers(Members.Select(m => new FamilyMember(m.Id, m.Name)).ToArray(), _loaded);
             _screen.CloseDialog(changed: true);
         }
         catch (Exception error) when (error is ArgumentException or InvalidOperationException)
