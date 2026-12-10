@@ -761,4 +761,19 @@ Hata: {1}</value></data>
   <data name="Settings_PeriodApply" xml:space="preserve">
     <value>Dönemleri değiştir</value>
   </data>
+  <data name="Settings_Theme" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="Settings_ThemeLight" xml:space="preserve">
+    <value>Açık</value>
+  </data>
+  <data name="Settings_ThemeDark" xml:space="preserve">
+    <value>Koyu</value>
+  </data>
+  <data name="Settings_ThemeHighContrast" xml:space="preserve">
+    <value>Yüksek kontrast</value>
+  </data>
+  <data name="Settings_ColorBlind" xml:space="preserve">
+    <value>Renk körü dostu palet</value>
+  </data>
 </root>

@@ -14,9 +14,18 @@ public enum StartScreen
     Assets,
 }
 
+/// <summary>How the app looks; <see cref="System"/> follows the operating system's light or dark preference.</summary>
+public enum ThemeChoice
+{
+    System,
+    Light,
+    Dark,
+    HighContrast,
+}
+
 /// <summary>
-/// Settings that belong to this device only and never sync: UI language, format region, opening screen and the
-/// device's family member. Kept in a small JSON file next to the database file.
+/// Settings that belong to this device only and never sync: UI language, format region, opening screen, theme and
+/// the device's family member. Kept in a small JSON file next to the database file.
 /// </summary>
 public static class DeviceSettings
 {
@@ -72,6 +81,17 @@ public static class DeviceSettings
         Enum.TryParse<StartScreen>(Read(path, "start"), out var screen) && Enum.IsDefined(screen) ? screen : StartScreen.Dashboard;
 
     public static void SaveStartScreen(string path, StartScreen screen) => Set(path, "start", screen.ToString());
+
+    /// <summary>The saved theme; the operating system's when none is saved.</summary>
+    public static ThemeChoice LoadTheme(string path) =>
+        Enum.TryParse<ThemeChoice>(Read(path, "theme"), out var theme) && Enum.IsDefined(theme) ? theme : ThemeChoice.System;
+
+    public static void SaveTheme(string path, ThemeChoice theme) => Set(path, "theme", theme.ToString());
+
+    /// <summary>Whether the colour-blind friendly palette is on.</summary>
+    public static bool LoadColorBlind(string path) => Read(path, "colorBlind") == "true";
+
+    public static void SaveColorBlind(string path, bool colorBlind) => Set(path, "colorBlind", colorBlind ? "true" : null);
 
     private static string? Read(string path, string key)
     {

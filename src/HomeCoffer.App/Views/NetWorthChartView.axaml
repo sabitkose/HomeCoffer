@@ -4,27 +4,27 @@
              xmlns:vm="using:HomeCoffer.App.ViewModels"
              x:Class="HomeCoffer.App.Views.NetWorthChartView"
              x:DataType="vm:NetWorthChartViewModel">
-  <Border IsVisible="{Binding HasSnapshots}" Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="10" Padding="16">
+  <Border IsVisible="{Binding HasSnapshots}" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
     <StackPanel Spacing="10">
-      <TextBlock Text="{x:Static res:Strings.Chart_Title}" FontSize="16" FontWeight="Bold" Foreground="#111827" />
+      <TextBlock Text="{x:Static res:Strings.Chart_Title}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
       <WrapPanel>
         <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,16,6">
-          <TextBlock Text="{x:Static res:Strings.Chart_View}" VerticalAlignment="Center" Foreground="#4B5563" />
+          <TextBlock Text="{x:Static res:Strings.Chart_View}" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
           <ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode}" MinWidth="130"
                     AutomationProperties.Name="{x:Static res:Strings.Chart_View}" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,16,6" IsVisible="{Binding PicksUnit}">
-          <TextBlock Text="{x:Static res:Strings.Chart_Unit}" VerticalAlignment="Center" Foreground="#4B5563" />
+          <TextBlock Text="{x:Static res:Strings.Chart_Unit}" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
           <ComboBox ItemsSource="{Binding Units}" SelectedItem="{Binding SelectedUnit}" MinWidth="110"
                     AutomationProperties.Name="{x:Static res:Strings.Chart_Unit}" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,16,6">
-          <TextBlock Text="{x:Static res:Strings.Chart_Range}" VerticalAlignment="Center" Foreground="#4B5563" />
+          <TextBlock Text="{x:Static res:Strings.Chart_Range}" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
           <ComboBox ItemsSource="{Binding Ranges}" SelectedItem="{Binding SelectedRange}" MinWidth="110"
                     AutomationProperties.Name="{x:Static res:Strings.Chart_Range}" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,16,6" IsVisible="{Binding HasOwnerFilter}">
-          <TextBlock Text="{x:Static res:Strings.Chart_Owner}" VerticalAlignment="Center" Foreground="#4B5563" />
+          <TextBlock Text="{x:Static res:Strings.Chart_Owner}" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
           <ComboBox ItemsSource="{Binding OwnerFilters}" SelectedItem="{Binding OwnerFilter}" MinWidth="130"
                     AutomationProperties.Name="{x:Static res:Strings.Chart_Owner}" />
         </StackPanel>
@@ -33,15 +33,15 @@
         <CheckBox Content="{x:Static res:Strings.Chart_LogScale}" IsChecked="{Binding IsLog}" IsVisible="{Binding CanScale}" Margin="0,0,16,6" />
         <Button Content="{Binding ToggleTableText}" Click="OnToggleTable" Margin="0,0,0,6" />
       </WrapPanel>
-      <Border IsVisible="{Binding IsFiltered}" Background="#FEF3C7" CornerRadius="6" Padding="10,6">
+      <Border IsVisible="{Binding IsFiltered}" Background="{DynamicResource NoticeBackgroundBrush}" CornerRadius="6" Padding="10,6">
         <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="{Binding FilterBannerText}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#78350F" />
+          <TextBlock Text="{Binding FilterBannerText}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource NoticeTextBrush}" />
           <Button Grid.Column="1" Content="{x:Static res:Strings.Chart_ClearFilter}" Command="{Binding ClearFilterCommand}" />
         </Grid>
       </Border>
-      <TextBlock Text="{x:Static res:Strings.Chart_LogHint}" Foreground="#92400E" FontSize="13" IsVisible="{Binding SuggestLog}" />
-      <TextBlock Text="{x:Static res:Strings.Chart_NeedTwo}" Foreground="#4B5563" IsVisible="{Binding !HasChart}" />
-      <TextBlock Text="{Binding SummaryText}" Foreground="#4B5563" FontSize="13" TextWrapping="Wrap" IsVisible="{Binding HasChart}" />
+      <TextBlock Text="{x:Static res:Strings.Chart_LogHint}" Foreground="{DynamicResource WarningBrush}" FontSize="13" IsVisible="{Binding SuggestLog}" />
+      <TextBlock Text="{x:Static res:Strings.Chart_NeedTwo}" Foreground="{DynamicResource TextMutedBrush}" IsVisible="{Binding !HasChart}" />
+      <TextBlock Text="{Binding SummaryText}" Foreground="{DynamicResource TextMutedBrush}" FontSize="13" TextWrapping="Wrap" IsVisible="{Binding HasChart}" />
       <Grid IsVisible="{Binding HasChart}">
         <ContentControl x:Name="PlotHost" Height="300" IsVisible="{Binding !ShowTable}" />
         <ScrollViewer MaxHeight="300" IsVisible="{Binding ShowTable}">
@@ -73,7 +73,7 @@
           </StackPanel>
         </ScrollViewer>
       </Grid>
-      <TextBlock x:Name="Hover" Foreground="#111827" FontSize="13" TextWrapping="Wrap" MinHeight="18" />
+      <TextBlock x:Name="Hover" Foreground="{DynamicResource TextBrush}" FontSize="13" TextWrapping="Wrap" MinHeight="18" />
     </StackPanel>
   </Border>
 </UserControl>
