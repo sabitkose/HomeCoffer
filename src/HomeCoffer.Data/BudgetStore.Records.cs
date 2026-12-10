@@ -21,6 +21,9 @@ public sealed partial class BudgetStore
             Add(command, "$last", Codec.Month(last));
         });
 
+    /// <summary>The realized cells of every year (for the search).</summary>
+    public IReadOnlyList<CellRecord> LoadAllRecords() => ReadRecords("1 = 1", _ => { });
+
     public CellRecord? RecordOf(LineId line, BudgetMonth month) =>
         ReadRecords("c.line_id = $line AND c.month = $month", command =>
         {
