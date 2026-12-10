@@ -112,11 +112,12 @@ public sealed partial class AssetEditorViewModel : ObservableObject
         Update();
     }
 
-    public static AssetEditorViewModel ForNew(BudgetStore store, AssetsViewModel screen)
+    public static AssetEditorViewModel ForNew(BudgetStore store, AssetsViewModel screen, FamilyMemberId? owner = null)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(screen);
-        return new AssetEditorViewModel(store, screen, null, AssetDraft.New(CurrencyCatalog.DefaultFor(store.LoadItems().Select(i => i.Currency), store.MainCurrency)));
+        var draft = AssetDraft.New(CurrencyCatalog.DefaultFor(store.LoadItems().Select(i => i.Currency), store.MainCurrency));
+        return new AssetEditorViewModel(store, screen, null, draft with { Owner = owner });
     }
 
     public static AssetEditorViewModel ForExisting(BudgetStore store, AssetsViewModel screen, AssetId id)

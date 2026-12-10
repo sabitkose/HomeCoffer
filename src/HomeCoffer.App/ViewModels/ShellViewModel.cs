@@ -29,7 +29,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Sync = sync;
         PaymentTracking = new PaymentTrackingViewModel(store, time, () => Show(Debts!), () => Show(Assets!));
         Debts = new DebtsViewModel(store, time);
-        Assets = new AssetsViewModel(store, time, rates);
+        Assets = new AssetsViewModel(store, time, rates, member);
         Dashboard = new DashboardViewModel(store, time, rates, FirstSnapshot, () => ShowPaymentTracking(), () => Show(Debts), () => Show(Assets), OpenSnapshot);
         Current = Dashboard;
         PaymentTracking.PropertyChanged += OnScreenChanged;

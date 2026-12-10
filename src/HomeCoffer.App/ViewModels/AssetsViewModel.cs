@@ -32,13 +32,15 @@ public sealed partial class AssetsViewModel : ObservableObject
     private readonly BudgetStore _store;
     private readonly TimeProvider _time;
     private readonly IRateSource _rates;
+    private readonly FamilyMemberId? _member; // this device's member, the default owner of a new asset
     private bool _refreshing;
 
-    public AssetsViewModel(BudgetStore store, TimeProvider time, IRateSource? rates = null)
+    public AssetsViewModel(BudgetStore store, TimeProvider time, IRateSource? rates = null, FamilyMemberId? member = null)
     {
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _time = time ?? throw new ArgumentNullException(nameof(time));
         _rates = rates ?? NoRateSource.Instance;
+        _member = member;
         Refresh();
     }
 
@@ -218,7 +220,7 @@ public sealed partial class AssetsViewModel : ObservableObject
     private void ToggleClosedAssets() => ShowsClosedAssets = !ShowsClosedAssets;
 
     [RelayCommand]
-    private void AddAsset() => Dialog = AssetEditorViewModel.ForNew(_store, this);
+    private void AddAsset() => Dialog = AssetEditorViewModel.ForNew(_store, this, _member);
 
     [RelayCommand]
     private void EditUnits() => Dialog = new UnitsEditorViewModel(_store, this);
