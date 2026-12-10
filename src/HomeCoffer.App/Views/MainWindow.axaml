@@ -14,6 +14,7 @@
     <KeyBinding Gesture="Ctrl+D2" Command="{Binding ShowPaymentTrackingCommand}" />
     <KeyBinding Gesture="Ctrl+D3" Command="{Binding ShowDebtsCommand}" />
     <KeyBinding Gesture="Ctrl+D4" Command="{Binding ShowAssetsCommand}" />
+    <KeyBinding Gesture="Ctrl+F" Command="{Binding SearchCommand}" />
   </Window.KeyBindings>
   <Window.Styles>
     <Style Selector="Button.screen">

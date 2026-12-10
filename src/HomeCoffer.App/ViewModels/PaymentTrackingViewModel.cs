@@ -56,6 +56,10 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
     [ObservableProperty]
     public partial ItemEditorViewModel? Editor { get; set; }
 
+    /// <summary>The open search (Ctrl+F), if any.</summary>
+    [ObservableProperty]
+    public partial SearchViewModel? Search { get; set; }
+
     /// <summary>A one-line message above the grid (for example: the saved item is hidden this year).</summary>
     [ObservableProperty]
     public partial string? Notice { get; set; }
@@ -67,8 +71,10 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
 
     public ObservableCollection<TotalRowViewModel> Totals { get; } = [];
 
-    /// <summary>A dialog (cell details or item) is open; the grid behind it is out of reach.</summary>
-    public bool IsDialogOpen => Editor is not null || Details is not null;
+    /// <summary>A dialog (cell details, item or search) is open; the grid behind it is out of reach.</summary>
+    public bool IsDialogOpen => Editor is not null || Details is not null || Search is not null;
+
+    partial void OnSearchChanged(SearchViewModel? value) => OnPropertyChanged(nameof(IsDialogOpen));
 
     partial void OnEditorChanged(ItemEditorViewModel? value) => OnPropertyChanged(nameof(IsDialogOpen));
 
@@ -286,6 +292,7 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
     internal void ShowDebts()
     {
         Details = null;
+        Search = null;
         _showDebts?.Invoke();
     }
 
@@ -293,6 +300,7 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
     internal void ShowAssets()
     {
         Details = null;
+        Search = null;
         _showAssets?.Invoke();
     }
 
@@ -300,7 +308,20 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
     {
         Details = null;
         Rebuild();
+        Search?.Refresh();
     }
+
+    [RelayCommand]
+    internal void OpenSearch()
+    {
+        if (!IsDialogOpen)
+        {
+            Search = new SearchViewModel(_store, this);
+        }
+    }
+
+    [RelayCommand]
+    private void CloseSearch() => Search = null;
 
     internal void AddItem(ItemKind kind)
     {

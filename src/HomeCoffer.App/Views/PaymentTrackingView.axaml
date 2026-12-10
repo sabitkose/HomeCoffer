@@ -15,6 +15,7 @@
     <StreamGeometry x:Key="IconAdverse">M12,3 L2,21 L22,21 Z M12,10 L12,15 M12,18 L12,18.01</StreamGeometry>
     <StreamGeometry x:Key="IconChevron">M6,9 L12,15 L18,9</StreamGeometry>
     <StreamGeometry x:Key="IconChevronRight">M9,6 L15,12 L9,18</StreamGeometry>
+    <TranslateTransform x:Key="StickyShift" />
     <x:Double x:Key="LabelWidth">260</x:Double>
     <x:Double x:Key="CellWidth">96</x:Double>
     <x:Double x:Key="AnnualWidth">120</x:Double>
@@ -118,6 +119,7 @@
             </ComboBox.ItemTemplate>
           </ComboBox>
           <CheckBox IsChecked="{Binding ShowAll}" Content="{x:Static res:Strings.ShowAll}" />
+          <Button Content="{x:Static res:Strings.Search_Title}" Command="{Binding OpenSearchCommand}" ToolTip.Tip="Ctrl+F" />
         </StackPanel>
       </Grid>
 
@@ -182,12 +184,13 @@
 
       <!-- The grid -->
       <Border Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" ClipToBounds="True">
-        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+        <ScrollViewer x:Name="GridScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
           <StackPanel>
             <!-- Column headers -->
             <StackPanel Orientation="Horizontal" Background="#1E3A5F">
-              <TextBlock Text="{x:Static res:Strings.Column_Item}" Width="{StaticResource LabelWidth}" Padding="16,12"
-                         Foreground="White" FontWeight="SemiBold" FontSize="13" />
+              <Border Width="{StaticResource LabelWidth}" Background="#1E3A5F" ZIndex="1" RenderTransform="{StaticResource StickyShift}">
+                <TextBlock Text="{x:Static res:Strings.Column_Item}" Padding="16,12" Foreground="White" FontWeight="SemiBold" FontSize="13" />
+              </Border>
               <ItemsControl ItemsSource="{Binding MonthHeaders}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
@@ -208,7 +211,7 @@
               <ItemsControl.DataTemplates>
                 <DataTemplate DataType="vm:SectionRowViewModel">
                   <Border Background="#EEF2F7" BorderBrush="#D8DEE7" BorderThickness="0,1" Padding="16,6">
-                    <StackPanel Orientation="Horizontal" Spacing="16">
+                    <StackPanel Orientation="Horizontal" Spacing="16" HorizontalAlignment="Left" RenderTransform="{StaticResource StickyShift}">
                       <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="Bold" LetterSpacing="1" Foreground="#1E3A5F"
                                  VerticalAlignment="Center" />
                       <Button Content="{x:Static res:Strings.Section_AddItem}" Command="{Binding AddCommand}"
@@ -221,7 +224,7 @@
                 </DataTemplate>
                 <DataTemplate DataType="vm:NoteSectionRowViewModel">
                   <Border Background="#F3F4F6" BorderBrush="#D8DEE7" BorderThickness="0,1" Padding="16,10">
-                    <StackPanel Orientation="Horizontal" Spacing="16">
+                    <StackPanel Orientation="Horizontal" Spacing="16" HorizontalAlignment="Left" RenderTransform="{StaticResource StickyShift}">
                       <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="Bold" LetterSpacing="1" Foreground="#1E3A5F"
                                  VerticalAlignment="Center" />
                       <TextBlock Text="{Binding Note}" FontSize="12" Foreground="#4B5563" VerticalAlignment="Center" />
@@ -231,7 +234,8 @@
 
                 <DataTemplate DataType="vm:SubheadingRowViewModel">
                   <Border Background="#F9FAFB" BorderBrush="#EEF0F2" BorderThickness="0,0,0,1" Padding="24,6">
-                    <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" Foreground="#374151" />
+                    <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" Foreground="#374151"
+                               HorizontalAlignment="Left" RenderTransform="{StaticResource StickyShift}" />
                   </Border>
                 </DataTemplate>
 
@@ -239,7 +243,8 @@
                   <Border BorderBrush="#EEF0F2" BorderThickness="0,0,0,1">
                     <StackPanel Orientation="Horizontal">
                       <!-- Row label -->
-                      <Border Width="{StaticResource LabelWidth}" Padding="{Binding LabelPadding}" BorderBrush="#EEF0F2" BorderThickness="0,0,1,0">
+                      <Border Width="{StaticResource LabelWidth}" Padding="{Binding LabelPadding}" BorderBrush="#EEF0F2" BorderThickness="0,0,1,0"
+                              Background="White" ZIndex="1" RenderTransform="{StaticResource StickyShift}">
                         <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                           <Button IsVisible="{Binding HasToggle}" Command="{Binding ToggleCommand}" Width="28" Height="28" Padding="0"
                                   Background="#F3F4F6" CornerRadius="6"
@@ -317,8 +322,9 @@
                 <DataTemplate x:DataType="vm:TotalRowViewModel">
                   <Border BorderBrush="#D8DEE7" BorderThickness="0,1,0,0" Background="#F9FAFB" Classes.difference="{Binding IsDifference}">
                     <StackPanel Orientation="Horizontal">
-                      <TextBlock Text="{Binding Label}" Width="{StaticResource LabelWidth}" Padding="16,12" FontWeight="Bold" Foreground="#111827"
-                                 VerticalAlignment="Center" />
+                      <Border Width="{StaticResource LabelWidth}" Background="#F9FAFB" ZIndex="1" RenderTransform="{StaticResource StickyShift}">
+                        <TextBlock Text="{Binding Label}" Padding="16,12" FontWeight="Bold" Foreground="#111827" VerticalAlignment="Center" />
+                      </Border>
                       <ItemsControl ItemsSource="{Binding Cells}">
                         <ItemsControl.ItemsPanel>
                           <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
@@ -356,6 +362,53 @@
         </ScrollViewer>
       </Border>
     </DockPanel>
+
+    <!-- Search (Ctrl+F): under the cell details, which a result opens -->
+    <ContentControl Content="{Binding Search}" IsEnabled="{Binding Details, Converter={x:Static ObjectConverters.IsNull}}">
+      <ContentControl.ContentTemplate>
+        <DataTemplate DataType="vm:SearchViewModel">
+          <Border Background="#73111827" KeyDown="OnSearchKeyDown">
+            <Border Background="White" CornerRadius="14" Width="560" Margin="16" Padding="20" VerticalAlignment="Top"
+                    BoxShadow="0 20 50 0 #40000000">
+              <DockPanel MaxHeight="640">
+                <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+                  <TextBlock Text="{x:Static res:Strings.Search_Title}" FontSize="18" FontWeight="Bold" Foreground="#111827"
+                             VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Content="✕" Width="44" Height="44" Background="Transparent"
+                          Command="{Binding $parent[UserControl].((vm:PaymentTrackingViewModel)DataContext).CloseSearchCommand}"
+                          AutomationProperties.Name="{x:Static res:Strings.Modal_Close}" />
+                </Grid>
+                <TextBox DockPanel.Dock="Top" Text="{Binding Query}" PlaceholderText="{x:Static res:Strings.Search_Hint}"
+                         AutomationProperties.Name="{x:Static res:Strings.Search_Title}" AttachedToVisualTree="OnSearchBoxAttached" />
+                <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.Search_NoResults}" IsVisible="{Binding HasNoResults}"
+                           Foreground="#4B5563" Margin="0,12,0,0" />
+                <ScrollViewer Margin="0,8,0,0">
+                  <ItemsControl ItemsSource="{Binding Results}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:SearchResultViewModel">
+                        <Button Command="{Binding OpenCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                Background="Transparent" Padding="8,6">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="2">
+                              <TextBlock Text="{Binding Name}" FontWeight="Medium" Foreground="#111827" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Text="{Binding When}" FontSize="12" Foreground="#4B5563" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="{Binding AmountText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                          </Grid>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </DockPanel>
+            </Border>
+          </Border>
+        </DataTemplate>
+      </ContentControl.ContentTemplate>
+    </ContentControl>
 
     <!-- Cell details panel (modal) -->
     <ContentControl Content="{Binding Details}">
@@ -779,7 +832,7 @@
                     <StackPanel Grid.ColumnSpan="2" Spacing="4">
                       <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Editor_Name}" />
                       <TextBox Text="{Binding Name}" AutomationProperties.Name="{x:Static res:Strings.Editor_Name}"
-               AttachedToVisualTree="OnEditorNameAttached" />
+               AttachedToVisualTree="OnFirstFieldAttached" />
                       <TextBlock Classes="fieldError" Text="{Binding NameError}"
                                  IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </StackPanel>

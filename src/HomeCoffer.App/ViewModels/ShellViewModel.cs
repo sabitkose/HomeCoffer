@@ -105,6 +105,16 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Current = PaymentTracking;
     }
 
+    /// <summary>Ctrl+F: the search belongs to the payment tracking screen.</summary>
+    [RelayCommand]
+    private void Search()
+    {
+        if (Current == PaymentTracking && !IsDialogOpen)
+        {
+            PaymentTracking.OpenSearch();
+        }
+    }
+
     [RelayCommand]
     private void ShowDebts()
     {
