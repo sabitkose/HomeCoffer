@@ -30,7 +30,8 @@
     </Style>
   </Window.Styles>
   <DockPanel>
-    <Border DockPanel.Dock="Top" Margin="24,16,24,0" Padding="4" Background="#E5E9F0" CornerRadius="10" HorizontalAlignment="Left">
+    <WrapPanel DockPanel.Dock="Top" Margin="24,16,24,0">
+    <Border Padding="4" Background="#E5E9F0" CornerRadius="10">
       <StackPanel Orientation="Horizontal" Spacing="4" AutomationProperties.Name="{x:Static res:Strings.Nav_Screens}">
         <Button Classes="screen" Classes.selected="{Binding IsDashboardSelected}" Content="{x:Static res:Strings.Nav_Dashboard}"
                 Command="{Binding ShowDashboardCommand}" ToolTip.Tip="Ctrl+1" />
@@ -44,6 +45,12 @@
                 Command="{Binding ShowSyncCommand}" ToolTip.Tip="Ctrl+5" IsVisible="{Binding HasSync}" />
       </StackPanel>
     </Border>
+    <TextBlock Text="{Binding MemberText}" Margin="16,0,0,0" VerticalAlignment="Center" FontSize="13" Foreground="#4B5563"
+               IsVisible="{Binding MemberText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <TextBlock Text="{Binding SyncNotice}" Margin="16,0,0,0" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold"
+               Foreground="#15803D" AutomationProperties.LiveSetting="Polite"
+               IsVisible="{Binding SyncNotice, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    </WrapPanel>
     <ContentControl Content="{Binding Current}">
       <ContentControl.DataTemplates>
         <DataTemplate DataType="vm:DashboardViewModel">

@@ -725,4 +725,8 @@ Hata: {1}</value></data>
   <data name="Setup_JoinMemberTitle" xml:space="preserve"><value>Bu bilgisayarı kim kullanıyor?</value></data>
   <data name="Setup_JoinMemberHint" xml:space="preserve"><value>Bu bilgisayarın hangi aile üyesine ait olduğunu seçin; yalnızca bu cihazda saklanır.</value></data>
   <data name="Setup_JoinNoMembers" xml:space="preserve"><value>Ailede henüz üye yok; sonra Varlıklar ekranından ekleyebilirsiniz.</value></data>
+  <data name="Sync_UpToDate" xml:space="preserve"><value>Her şey güncel.</value></data>
+  <data name="Sync_Done" xml:space="preserve"><value>Senkron tamamlandı: {0} değişiklik alındı, {1} gönderildi.</value></data>
+  <data name="Sync_Received" xml:space="preserve"><value>Diğer cihazdan {0} değişiklik geldi</value></data>
+  <data name="Shell_ThisDevice" xml:space="preserve"><value>Bu cihaz: {0}</value></data>
 </root>

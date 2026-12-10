@@ -35,6 +35,9 @@ public sealed partial class BudgetStore
         _database.Scalar("SELECT (SELECT COUNT(*) FROM item_groups) + (SELECT COUNT(*) FROM items) + (SELECT COUNT(*) FROM cards) + (SELECT COUNT(*) FROM personal_debts) + (SELECT COUNT(*) FROM loans) + (SELECT COUNT(*) FROM asset_accounts) + (SELECT COUNT(*) FROM snapshots);"),
         CultureInfo.InvariantCulture) == 0;
 
+    /// <summary>Reads again what the store keeps in memory; call after another writer (sync) changed the database.</summary>
+    public void Reload() => Calendar = new PeriodCalendar(LoadPeriodSettings());
+
     public PeriodSettings LoadPeriodSettings()
     {
         using var command = _database.Command("SELECT key, value FROM settings WHERE key IN ('month_start_day', 'year_start_month');");

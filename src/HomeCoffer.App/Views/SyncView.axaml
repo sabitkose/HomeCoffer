@@ -43,6 +43,8 @@
       <StackPanel Spacing="8" IsVisible="{Binding IsOn}">
         <TextBlock Text="{Binding FolderPath}" Foreground="#4B5563" TextWrapping="Wrap" />
         <TextBlock Text="{Binding StatusText}" />
+        <TextBlock Text="{Binding ResultText}" Foreground="#15803D" TextWrapping="Wrap"
+                   IsVisible="{Binding ResultText, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <TextBlock Text="{Binding ProblemsText}" Foreground="#B91C1C" TextWrapping="Wrap"
                    IsVisible="{Binding ProblemsText, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <StackPanel Orientation="Horizontal" Spacing="8">

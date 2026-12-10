@@ -725,4 +725,8 @@ Error: {1}</value></data>
   <data name="Setup_JoinMemberTitle" xml:space="preserve"><value>Who uses this computer?</value></data>
   <data name="Setup_JoinMemberHint" xml:space="preserve"><value>Pick the family member this computer belongs to; it is remembered on this device only.</value></data>
   <data name="Setup_JoinNoMembers" xml:space="preserve"><value>The family has no members yet; you can add them later in Assets.</value></data>
+  <data name="Sync_UpToDate" xml:space="preserve"><value>Up to date.</value></data>
+  <data name="Sync_Done" xml:space="preserve"><value>Sync done: {0} received, {1} sent.</value></data>
+  <data name="Sync_Received" xml:space="preserve"><value>Changes from another device: {0}</value></data>
+  <data name="Shell_ThisDevice" xml:space="preserve"><value>This device: {0}</value></data>
 </root>

@@ -91,6 +91,16 @@ public sealed partial class SyncViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial string? ProblemsText { get; private set; }
 
+    /// <summary>What the last "Sync now" did, with the time; null before one and after a failed one.</summary>
+    [ObservableProperty]
+    public partial string? ResultText { get; private set; }
+
+    /// <summary>Raised on the UI thread after a pass applied changes from other devices, with their number.</summary>
+    public event Action<int>? Received;
+
+    /// <summary>Runs an action on the UI thread without waiting.</summary>
+    internal void Post(Action action) => _post(action);
+
     public bool IsOff => Mode == SyncMode.Off;
 
     public bool IsConfirmKey => Mode == SyncMode.ConfirmKey;
@@ -239,7 +249,16 @@ public sealed partial class SyncViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void SyncNow()
     {
-        _service?.SyncNow();
+        ResultText = null;
+        if (_service?.SyncNow() is not { } report)
+        {
+            return; // failed (the problem line says why), or a running pass will repeat
+        }
+
+        var result = report is { Sent: 0, Applied: 0 }
+            ? Strings.Sync_UpToDate
+            : Format(Strings.Sync_Done, report.Applied, report.Sent);
+        ResultText = _time.GetLocalNow().ToString("T", CultureInfo.CurrentCulture) + " · " + result;
     }
 
     [RelayCommand]
@@ -260,6 +279,7 @@ public sealed partial class SyncViewModel : ObservableObject, IDisposable
         new SyncSettings(false, null, null, null).Save(_settingsPath);
         FolderPath = null;
         Message = null;
+        ResultText = null;
         Mode = SyncMode.Off;
         RefreshStatus();
     }
@@ -281,7 +301,14 @@ public sealed partial class SyncViewModel : ObservableObject, IDisposable
     private void StartService(FamilyKey key)
     {
         _service = new SyncService(_database, new DirectorySyncFolder(FolderPath!), key, _time, _invoke);
-        _service.Completed += (_, _) => _post(RefreshStatus);
+        _service.Completed += (_, report) => _post(() =>
+        {
+            RefreshStatus();
+            if (report is { Applied: > 0 })
+            {
+                Received?.Invoke(report.Applied);
+            }
+        });
         _service.Start(FolderPath);
     }
 
