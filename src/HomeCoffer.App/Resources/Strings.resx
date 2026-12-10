@@ -572,7 +572,6 @@
   <data name="SnapshotEditor_MetalPriceHelp" xml:space="preserve"><value>For the real value, type the buying price: what you would get if you sold.</value></data>
   <data name="Snapshot_ByHand" xml:space="preserve"><value>✎ typed by hand</value></data>
   <data name="UnitsEditor_WeightUnit" xml:space="preserve"><value>Weight unit for metals</value></data>
-  <data name="Snapshots_Family" xml:space="preserve"><value>Family</value></data>
   <data name="FamilyEditor_Title" xml:space="preserve"><value>Family members</value></data>
   <data name="FamilyEditor_Hint" xml:space="preserve"><value>An account can belong to one of them or be shared.</value></data>
   <data name="FamilyEditor_None" xml:space="preserve"><value>No family members yet.</value></data>
@@ -732,4 +731,34 @@ Error: {1}</value></data>
   <data name="Search_Title" xml:space="preserve"><value>Search</value></data>
   <data name="Search_Hint" xml:space="preserve"><value>Item name or amount</value></data>
   <data name="Search_NoResults" xml:space="preserve"><value>No entries found.</value></data>
+  <data name="Nav_Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Settings_ThisDevice" xml:space="preserve">
+    <value>This device</value>
+  </data>
+  <data name="Settings_Region" xml:space="preserve">
+    <value>Region (date, number and week formats)</value>
+  </data>
+  <data name="Settings_RegionSystem" xml:space="preserve">
+    <value>System setting</value>
+  </data>
+  <data name="Settings_FormatExample" xml:space="preserve">
+    <value>Example: {0} · {1} · week starts on {2}</value>
+  </data>
+  <data name="Settings_StartScreen" xml:space="preserve">
+    <value>Opening screen</value>
+  </data>
+  <data name="Settings_Period" xml:space="preserve">
+    <value>Budget periods</value>
+  </data>
+  <data name="Settings_PeriodHint" xml:space="preserve">
+    <value>Shared by the whole family.</value>
+  </data>
+  <data name="Settings_PeriodWarning" xml:space="preserve">
+    <value>Changing this moves past records to other columns.</value>
+  </data>
+  <data name="Settings_PeriodApply" xml:space="preserve">
+    <value>Change periods</value>
+  </data>
 </root>

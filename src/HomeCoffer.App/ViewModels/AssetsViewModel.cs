@@ -164,9 +164,6 @@ public sealed partial class AssetsViewModel : ObservableObject
     [RelayCommand]
     private void ClearFilter() => OwnerFilter = OwnerFilters.FirstOrDefault();
 
-    [RelayCommand]
-    private void EditFamily() => Dialog = new FamilyEditorViewModel(_store, this);
-
     internal IReadOnlyList<SnapshotRevision> HistoryOf(SnapshotId id) => _store.LoadSnapshotHistory(id);
 
     internal void DeleteSnapshot(SnapshotId id)

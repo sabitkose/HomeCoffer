@@ -2,7 +2,6 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:res="using:HomeCoffer.App.Resources"
         xmlns:vm="using:HomeCoffer.App.ViewModels"
-        xmlns:views="using:HomeCoffer.App.Views"
         x:Class="HomeCoffer.App.Views.MainWindow"
         x:DataType="vm:ShellViewModel"
         Title="{x:Static res:Strings.AppTitle}"
@@ -14,62 +13,7 @@
     <KeyBinding Gesture="Ctrl+D2" Command="{Binding ShowPaymentTrackingCommand}" />
     <KeyBinding Gesture="Ctrl+D3" Command="{Binding ShowDebtsCommand}" />
     <KeyBinding Gesture="Ctrl+D4" Command="{Binding ShowAssetsCommand}" />
+    <KeyBinding Gesture="Ctrl+D6" Command="{Binding ShowSettingsCommand}" />
     <KeyBinding Gesture="Ctrl+F" Command="{Binding SearchCommand}" />
   </Window.KeyBindings>
-  <Window.Styles>
-    <Style Selector="Button.screen">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="Foreground" Value="#374151" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="FontSize" Value="13" />
-      <Setter Property="Padding" Value="14,6" />
-      <Setter Property="CornerRadius" Value="8" />
-    </Style>
-    <Style Selector="Button.screen.selected">
-      <Setter Property="Background" Value="#1E3A5F" />
-      <Setter Property="Foreground" Value="White" />
-    </Style>
-  </Window.Styles>
-  <DockPanel>
-    <WrapPanel DockPanel.Dock="Top" Margin="24,16,24,0">
-    <Border Padding="4" Background="#E5E9F0" CornerRadius="10">
-      <StackPanel Orientation="Horizontal" Spacing="4" AutomationProperties.Name="{x:Static res:Strings.Nav_Screens}">
-        <Button Classes="screen" Classes.selected="{Binding IsDashboardSelected}" Content="{x:Static res:Strings.Nav_Dashboard}"
-                Command="{Binding ShowDashboardCommand}" ToolTip.Tip="Ctrl+1" />
-        <Button Classes="screen" Classes.selected="{Binding IsPaymentTrackingSelected}" Content="{x:Static res:Strings.Nav_PaymentTracking}"
-                Command="{Binding ShowPaymentTrackingCommand}" ToolTip.Tip="Ctrl+2" />
-        <Button Classes="screen" Classes.selected="{Binding IsDebtsSelected}" Content="{x:Static res:Strings.Nav_Debts}"
-                Command="{Binding ShowDebtsCommand}" ToolTip.Tip="Ctrl+3" />
-        <Button Classes="screen" Classes.selected="{Binding IsAssetsSelected}" Content="{x:Static res:Strings.Nav_Assets}"
-                Command="{Binding ShowAssetsCommand}" ToolTip.Tip="Ctrl+4" />
-        <Button Classes="screen" Classes.selected="{Binding IsSyncSelected}" Content="{x:Static res:Strings.Nav_Sync}"
-                Command="{Binding ShowSyncCommand}" ToolTip.Tip="Ctrl+5" IsVisible="{Binding HasSync}" />
-      </StackPanel>
-    </Border>
-    <TextBlock Text="{Binding MemberText}" Margin="16,0,0,0" VerticalAlignment="Center" FontSize="13" Foreground="#4B5563"
-               IsVisible="{Binding MemberText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-    <TextBlock Text="{Binding SyncNotice}" Margin="16,0,0,0" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold"
-               Foreground="#15803D" AutomationProperties.LiveSetting="Polite"
-               IsVisible="{Binding SyncNotice, Converter={x:Static ObjectConverters.IsNotNull}}" />
-    </WrapPanel>
-    <ContentControl Content="{Binding Current}">
-      <ContentControl.DataTemplates>
-        <DataTemplate DataType="vm:DashboardViewModel">
-          <views:DashboardView />
-        </DataTemplate>
-        <DataTemplate DataType="vm:PaymentTrackingViewModel">
-          <views:PaymentTrackingView />
-        </DataTemplate>
-        <DataTemplate DataType="vm:DebtsViewModel">
-          <views:DebtsView />
-        </DataTemplate>
-        <DataTemplate DataType="vm:SyncViewModel">
-          <views:SyncView />
-        </DataTemplate>
-        <DataTemplate DataType="vm:AssetsViewModel">
-          <views:AssetsView />
-        </DataTemplate>
-      </ContentControl.DataTemplates>
-    </ContentControl>
-  </DockPanel>
 </Window>

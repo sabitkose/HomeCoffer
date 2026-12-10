@@ -22,6 +22,7 @@ Available now:
 
 In development:
 
+- Settings screen (Ctrl+6): UI language, region formats, opening screen, budget periods and family members.
 - Multi-device sync through a user-owned cloud folder (Sync screen, Ctrl+5), end-to-end encrypted with a
   family key and a printable recovery key; conflicting edits are detected, never silently overwritten.
 

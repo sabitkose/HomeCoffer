@@ -5,9 +5,18 @@ using HomeCoffer.Domain.Family;
 
 namespace HomeCoffer.App.Setup;
 
+/// <summary>The screens the app can open on.</summary>
+public enum StartScreen
+{
+    Dashboard,
+    PaymentTracking,
+    Debts,
+    Assets,
+}
+
 /// <summary>
-/// Settings that belong to this device only and never sync: the UI language. Kept in a small JSON file next to the
-/// database file.
+/// Settings that belong to this device only and never sync: UI language, format region, opening screen and the
+/// device's family member. Kept in a small JSON file next to the database file.
 /// </summary>
 public static class DeviceSettings
 {
@@ -51,6 +60,44 @@ public static class DeviceSettings
 
         Update(path, values => values["language"] = language);
     }
+
+    /// <summary>The region whose formats are used (ISO 3166 code); null follows the operating system.</summary>
+    public static string? LoadRegion(string path) => Read(path, "region");
+
+    /// <summary>Saves the format region; null goes back to the operating system's.</summary>
+    public static void SaveRegion(string path, string? region) => Set(path, "region", region);
+
+    /// <summary>The screen shown when the app opens; the dashboard when none is saved.</summary>
+    public static StartScreen LoadStartScreen(string path) =>
+        Enum.TryParse<StartScreen>(Read(path, "start"), out var screen) && Enum.IsDefined(screen) ? screen : StartScreen.Dashboard;
+
+    public static void SaveStartScreen(string path, StartScreen screen) => Set(path, "start", screen.ToString());
+
+    private static string? Read(string path, string key)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(File.ReadAllText(path));
+            return document.RootElement.TryGetProperty(key, out var value) ? value.GetString() : null;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
+    private static void Set(string path, string key, string? value) =>
+        Update(path, values =>
+        {
+            if (value is null)
+            {
+                values.Remove(key);
+            }
+            else
+            {
+                values[key] = value;
+            }
+        });
 
     /// <summary>The family member this device belongs to, or null when none is saved or the file is unreadable.</summary>
     public static FamilyMemberId? LoadMember(string path)
@@ -101,7 +148,18 @@ public static class DeviceSettings
         File.WriteAllText(path, JsonSerializer.Serialize(values));
     }
 
-    /// <summary>Shows the UI in <paramref name="language"/> from now on (formats stay on the OS region).</summary>
+    /// <summary>The operating system's formatting culture, read before the app changes it.</summary>
+    private static readonly CultureInfo SystemCulture = CultureInfo.CurrentCulture;
+
+    /// <summary>Formats dates and numbers for <paramref name="region"/> (null: the operating system) from now on.</summary>
+    public static void ApplyFormats(string? region, string language)
+    {
+        var culture = RegionFormats.Culture(region, language, SystemCulture);
+        CultureInfo.CurrentCulture = culture;
+        CultureInfo.DefaultThreadCurrentCulture = culture;
+    }
+
+    /// <summary>Shows the UI in <paramref name="language"/> from now on (formats are set by <see cref="ApplyFormats"/>).</summary>
     public static void Apply(string language)
     {
         var culture = CultureInfo.GetCultureInfo(language);
