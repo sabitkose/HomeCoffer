@@ -706,7 +706,7 @@ Error: {1}</value></data>
   <data name="Goals_Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="Goals_TargetInvalid" xml:space="preserve"><value>Enter a target amount greater than zero.</value></data>
   <data name="Goals_DateRequired" xml:space="preserve"><value>Pick a target date.</value></data>
-  <data name="Goals_ChartLine" xml:space="preserve"><value>Hedef — {0}: {1}</value></data>
+  <data name="Goals_ChartLine" xml:space="preserve"><value>Goal — {0}: {1}</value></data>
   <data name="Setup_MembersTitle" xml:space="preserve"><value>Family members</value></data>
   <data name="Setup_MembersHint" xml:space="preserve"><value>Add the people who share this budget (optional). Pick which one uses this computer; it is remembered on this device only.</value></data>
   <data name="Setup_MemberName" xml:space="preserve"><value>Name to add</value></data>
