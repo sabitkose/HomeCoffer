@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="using:HomeCoffer.App.Resources"
+             xmlns:vm="using:HomeCoffer.App.ViewModels"
+             x:Class="HomeCoffer.App.Views.BackupView"
+             x:DataType="vm:BackupViewModel">
+  <StackPanel Spacing="8">
+    <TextBlock Text="{x:Static res:Strings.Backup_Title}" FontSize="16" FontWeight="SemiBold" />
+    <TextBlock Text="{x:Static res:Strings.Backup_Intro}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+
+    <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsIdle}">
+      <Button Content="{x:Static res:Strings.Backup_Create}" Command="{Binding CreateCommand}" />
+      <Button Content="{x:Static res:Strings.Backup_Restore}" Command="{Binding ChooseBackupCommand}" />
+    </StackPanel>
+
+    <StackPanel Spacing="8" IsVisible="{Binding IsConfirmKey}">
+      <TextBlock Text="{x:Static res:Strings.Backup_KeyIntro}" TextWrapping="Wrap" />
+      <Border Background="{DynamicResource SurfaceStrongBrush}" CornerRadius="8" Padding="12">
+        <SelectableTextBlock Text="{Binding RecoveryKey}" FontFamily="monospace" FontSize="16" TextWrapping="Wrap" />
+      </Border>
+      <Button Content="{x:Static res:Strings.Sync_CopyKey}" Click="CopyKey" />
+      <TextBlock Text="{x:Static res:Strings.Sync_ConfirmPrompt}" TextWrapping="Wrap" />
+      <TextBox Text="{Binding ConfirmText}" Width="200" HorizontalAlignment="Left" AutomationProperties.Name="{x:Static res:Strings.Sync_ConfirmPrompt}" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Content="{x:Static res:Strings.Backup_Continue}" Command="{Binding ConfirmKeyCommand}" />
+        <Button Content="{x:Static res:Strings.Sync_Cancel}" Command="{Binding CancelCommand}" />
+      </StackPanel>
+    </StackPanel>
+
+    <StackPanel Spacing="8" IsVisible="{Binding IsEnterKey}">
+      <TextBlock Text="{x:Static res:Strings.Backup_EnterKey}" TextWrapping="Wrap" />
+      <TextBox Text="{Binding KeyInput}" FontFamily="monospace" AutomationProperties.Name="{x:Static res:Strings.Backup_EnterKey}" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Content="{x:Static res:Strings.Backup_Open}" Command="{Binding OpenWithKeyCommand}" />
+        <Button Content="{x:Static res:Strings.Sync_Cancel}" Command="{Binding CancelCommand}" />
+      </StackPanel>
+    </StackPanel>
+
+    <StackPanel Spacing="8" IsVisible="{Binding IsConfirmRestore}">
+      <TextBlock Text="{x:Static res:Strings.Backup_Warning}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" />
+      <TextBlock Text="{x:Static res:Strings.Backup_SyncWarning}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" IsVisible="{Binding SyncWillTurnOff}" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Content="{x:Static res:Strings.Backup_Replace}" Command="{Binding ReplaceCommand}" />
+        <Button Content="{x:Static res:Strings.Sync_Cancel}" Command="{Binding CancelCommand}" />
+      </StackPanel>
+    </StackPanel>
+
+    <TextBlock Text="{Binding Result}" Foreground="{DynamicResource SuccessBrush}" TextWrapping="Wrap"
+               IsVisible="{Binding Result, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <TextBlock Text="{Binding Error}" Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap"
+               IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+  </StackPanel>
+</UserControl>

@@ -58,6 +58,14 @@
         </StackPanel>
       </StackPanel>
 
+      <ContentControl Content="{Binding Backup}" IsVisible="{Binding HasBackup}">
+        <ContentControl.ContentTemplate>
+          <DataTemplate x:DataType="vm:BackupViewModel">
+            <views:BackupView />
+          </DataTemplate>
+        </ContentControl.ContentTemplate>
+      </ContentControl>
+
       <StackPanel Spacing="8">
         <TextBlock Text="{x:Static res:Strings.FamilyEditor_Title}" FontSize="16" FontWeight="SemiBold" />
         <ContentControl Content="{Binding Family}">

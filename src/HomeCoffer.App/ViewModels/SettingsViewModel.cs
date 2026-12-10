@@ -25,8 +25,10 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly bool _loaded;
     private PeriodSettings _period = PeriodSettings.Default;
 
-    public SettingsViewModel(BudgetStore store, string devicePath, Action reopen, IAutostart? autostart = null)
+    public SettingsViewModel(BudgetStore store, string devicePath, Action reopen, IAutostart? autostart = null,
+        BackupViewModel? backup = null)
     {
+        Backup = backup;
         _autostart = autostart;
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _devicePath = devicePath ?? throw new ArgumentNullException(nameof(devicePath));
@@ -84,6 +86,11 @@ public sealed partial class SettingsViewModel : ObservableObject
         Family = NewFamily();
         _loaded = true;
     }
+
+    /// <summary>The encrypted backup section; null where it is not offered (tests).</summary>
+    public BackupViewModel? Backup { get; }
+
+    public bool HasBackup => Backup is not null;
 
     public IReadOnlyList<SetupChoice<string>> Languages { get; }
 

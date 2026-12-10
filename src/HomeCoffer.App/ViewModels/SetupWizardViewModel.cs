@@ -305,7 +305,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         SetupStep.Members => Strings.Setup_MembersTitle,
         SetupStep.SyncFolder => Strings.Setup_SyncTitle,
         SetupStep.RecoveryKey => Strings.Setup_KeyTitle,
-        SetupStep.JoinKey => Strings.Setup_JoinTitle,
+        SetupStep.JoinKey => Restoring ? Strings.Backup_Restore : Strings.Setup_JoinTitle,
         _ => Strings.Setup_JoinMemberTitle,
     };
 
@@ -330,6 +330,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
             if (Step == SetupStep.JoinKey)
             {
                 Joining = false;
+                Restoring = false;
             }
 
             Go(PreviousOf(Step));
@@ -455,7 +456,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         SetupStep.Assets => ValidateAssets(),
         SetupStep.Debts => ValidateRates(),
         SetupStep.Members => ValidateMembers(),
-        SetupStep.JoinKey => TryJoin(),
+        SetupStep.JoinKey => Restoring ? TryRestore() : TryJoin(),
         _ => true,
     };
 
@@ -833,7 +834,9 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         Error = null;
         if (Joining)
         {
-            Outcome = new SetupOutcome(new SetupSync(_joinFolder!, _joinKey!), JoinMember?.Id);
+            Outcome = Restoring
+                ? new SetupOutcome(null, JoinMember?.Id, _joinKey)
+                : new SetupOutcome(new SetupSync(_joinFolder!, _joinKey!), JoinMember?.Id);
             _finished();
             return;
         }

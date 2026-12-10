@@ -38,7 +38,7 @@ public sealed class BudgetDatabase : IDisposable
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HomeCoffer", "homecoffer.db");
 
     /// <summary>This device's id, made once when the database was created.</summary>
-    public Guid DeviceId { get; }
+    public Guid DeviceId { get; private set; }
 
     internal SqliteConnection Connection { get; }
 
@@ -70,6 +70,17 @@ public sealed class BudgetDatabase : IDisposable
     {
         using var target = OpenFile(path);
         Connection.BackupDatabase(target.Connection);
+    }
+
+    /// <summary>
+    /// Replaces everything in this open database with a copy of <paramref name="source"/>, device id included, in one
+    /// step. Stop syncing first.
+    /// </summary>
+    public void ReplaceWith(BudgetDatabase source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        source.Connection.BackupDatabase(Connection);
+        DeviceId = LoadOrCreateDeviceId();
     }
 
     public void Dispose() => Connection.Dispose();

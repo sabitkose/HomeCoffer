@@ -824,4 +824,70 @@ Hata: {1}</value></data>
   <data name="Reminder_Goal" xml:space="preserve">
     <value>Hedefe ulaşıldı</value>
   </data>
+  <data name="Backup_Title" xml:space="preserve">
+    <value>Şifreli yedek</value>
+  </data>
+  <data name="Backup_Intro" xml:space="preserve">
+    <value>Yedek, tüm verilerinizin bulunduğu tek bir dosyadır. Yalnızca kurtarma anahtarınızla açılır.</value>
+  </data>
+  <data name="Backup_Create" xml:space="preserve">
+    <value>Yedek al…</value>
+  </data>
+  <data name="Backup_Restore" xml:space="preserve">
+    <value>Yedekten geri yükle</value>
+  </data>
+  <data name="Backup_KeyIntro" xml:space="preserve">
+    <value>Bu, kurtarma anahtarınızdır. Yazıp güvenli bir yerde saklayın: o olmadan yedek açılamaz.</value>
+  </data>
+  <data name="Backup_Continue" xml:space="preserve">
+    <value>Yedeği kaydet…</value>
+  </data>
+  <data name="Backup_Saved" xml:space="preserve">
+    <value>Yedek kaydedildi: {0}</value>
+  </data>
+  <data name="Backup_SaveFailed" xml:space="preserve">
+    <value>Yedek kaydedilemedi: {0}</value>
+  </data>
+  <data name="Backup_FileUnreadable" xml:space="preserve">
+    <value>Dosya okunamadı: {0}</value>
+  </data>
+  <data name="Backup_EnterKey" xml:space="preserve">
+    <value>Bu yedeğin alındığı kurtarma anahtarını girin.</value>
+  </data>
+  <data name="Backup_Open" xml:space="preserve">
+    <value>Yedeği aç</value>
+  </data>
+  <data name="Backup_CannotOpen" xml:space="preserve">
+    <value>Yedek açılamadı: anahtar yanlış ya da dosya bozuk.</value>
+  </data>
+  <data name="Backup_Warning" xml:space="preserve">
+    <value>Bu cihazdaki tüm veriler yedektekilerle değiştirilecek. Yedekten sonra girilenler olmayacak. Mevcut veriler önce veritabanının yanına bir dosya olarak kopyalanır.</value>
+  </data>
+  <data name="Backup_SyncWarning" xml:space="preserve">
+    <value>Bu cihazda senkron kapatılacak. Yeniden senkron için yeni, boş bir klasör seçin.</value>
+  </data>
+  <data name="Backup_Replace" xml:space="preserve">
+    <value>Verilerimi değiştir</value>
+  </data>
+  <data name="Backup_Restored" xml:space="preserve">
+    <value>Yedek geri yüklendi. Önceki verileriniz: {0}</value>
+  </data>
+  <data name="Backup_RestoreFailed" xml:space="preserve">
+    <value>Yedek geri yüklenemedi: {0}</value>
+  </data>
+  <data name="Backup_ChooseFile" xml:space="preserve">
+    <value>Yedek dosyasını seç…</value>
+  </data>
+  <data name="Backup_FileChosen" xml:space="preserve">
+    <value>Yedek dosyası seçildi.</value>
+  </data>
+  <data name="Backup_PickFirst" xml:space="preserve">
+    <value>Önce yedek dosyasını seçin.</value>
+  </data>
+  <data name="Setup_RestoreLink" xml:space="preserve">
+    <value>Bir yedek dosyam var…</value>
+  </data>
+  <data name="Setup_RestoreHint" xml:space="preserve">
+    <value>Yedek dosyasını seçin ve kurtarma anahtarınızı girin.</value>
+  </data>
 </root>
