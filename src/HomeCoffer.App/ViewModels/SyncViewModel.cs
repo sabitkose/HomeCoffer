@@ -23,7 +23,8 @@ public enum SyncMode
 /// <summary>The Sync screen: set up, join, status, "Sync now" and "Turn off" for this device.</summary>
 public sealed partial class SyncViewModel : ObservableObject, IDisposable
 {
-    private const string KeyName = "family-key";
+    /// <summary>The name the family key is stored under in the secret store.</summary>
+    internal const string KeyName = "family-key";
 
     private readonly BudgetDatabase _database;
     private readonly TimeProvider _time;

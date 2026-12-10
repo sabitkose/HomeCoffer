@@ -23,6 +23,7 @@ public sealed class SyncService : IDisposable
     private readonly Func<Func<SyncReport>, SyncReport> _invoke;
     private readonly TimeSpan _debounce;
     private readonly object _gate = new();
+    private readonly object _passGate = new(); // held while a pass touches the database
     private readonly List<FileSystemWatcher> _watchers = [];
     private ITimer? _poll;
     private ITimer? _later;
@@ -114,9 +115,29 @@ public sealed class SyncService : IDisposable
             {
                 try
                 {
-                    report = _invoke(() => new FolderSync(_database, _folder, _key, _time).Sync());
-                    var conflicts = new ChangeLog(_database).UnresolvedConflicts;
+                    var conflicts = 0;
+                    report = _invoke(() =>
+                    {
+                        lock (_passGate)
+                        {
+                            lock (_gate)
+                            {
+                                if (_disposed)
+                                {
+                                    throw new OperationCanceledException(); // the database may be closed by now
+                                }
+                            }
+
+                            var result = new FolderSync(_database, _folder, _key, _time).Sync();
+                            conflicts = new ChangeLog(_database).UnresolvedConflicts;
+                            return result;
+                        }
+                    });
                     Status = new SyncStatus(_time.GetUtcNow().UtcDateTime, conflicts, report.Problems, null);
+                }
+                catch (OperationCanceledException)
+                {
+                    return null;
                 }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException)
                 {
@@ -148,6 +169,7 @@ public sealed class SyncService : IDisposable
         }
     }
 
+    /// <summary>Stops syncing. Waits for a pass that is using the database, so the database can be closed afterwards.</summary>
     public void Dispose()
     {
         lock (_gate)
@@ -161,6 +183,11 @@ public sealed class SyncService : IDisposable
             }
 
             _watchers.Clear();
+        }
+
+        // Outside _gate: a running pass takes _gate while holding _passGate.
+        lock (_passGate)
+        {
         }
     }
 }

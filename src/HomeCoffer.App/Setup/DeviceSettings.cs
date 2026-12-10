@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using HomeCoffer.App.Resources;
+using HomeCoffer.Domain.Family;
 
 namespace HomeCoffer.App.Setup;
 
@@ -48,8 +49,56 @@ public static class DeviceSettings
             throw new ArgumentException("Unknown UI language.", nameof(language));
         }
 
+        Update(path, values => values["language"] = language);
+    }
+
+    /// <summary>The family member this device belongs to, or null when none is saved or the file is unreadable.</summary>
+    public static FamilyMemberId? LoadMember(string path)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(File.ReadAllText(path));
+            return document.RootElement.TryGetProperty("member", out var value) && Guid.TryParse(value.GetString(), out var id)
+                ? new FamilyMemberId(id) : null;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Saves which family member this device belongs to (null forgets it); the language is kept.</summary>
+    public static void SaveMember(string path, FamilyMemberId? member) =>
+        Update(path, values =>
+        {
+            if (member is { } id)
+            {
+                values["member"] = id.Value.ToString();
+            }
+            else
+            {
+                values.Remove("member");
+            }
+        });
+
+    private static void Update(string path, Action<Dictionary<string, string>> change)
+    {
+        var values = new Dictionary<string, string>();
+        try
+        {
+            if (JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(path)) is { } saved)
+            {
+                values = saved;
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
+        {
+            // no readable file yet: start from nothing
+        }
+
+        change(values);
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
-        File.WriteAllText(path, JsonSerializer.Serialize(new Dictionary<string, string> { ["language"] = language }));
+        File.WriteAllText(path, JsonSerializer.Serialize(values));
     }
 
     /// <summary>Shows the UI in <paramref name="language"/> from now on (formats stay on the OS region).</summary>

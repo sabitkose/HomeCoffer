@@ -707,4 +707,22 @@ Hata: {1}</value></data>
   <data name="Goals_TargetInvalid" xml:space="preserve"><value>Sıfırdan büyük bir hedef tutar gir.</value></data>
   <data name="Goals_DateRequired" xml:space="preserve"><value>Bir hedef tarih seç.</value></data>
   <data name="Goals_ChartLine" xml:space="preserve"><value>Hedef — {0}: {1}</value></data>
+  <data name="Setup_MembersTitle" xml:space="preserve"><value>Aile üyeleri</value></data>
+  <data name="Setup_MembersHint" xml:space="preserve"><value>Bu bütçeyi paylaşan kişileri ekleyin (isteğe bağlı). Bu bilgisayarı hangisinin kullandığını seçin; yalnızca bu cihazda saklanır.</value></data>
+  <data name="Setup_MemberName" xml:space="preserve"><value>Eklenecek ad</value></data>
+  <data name="Setup_ThisDevice" xml:space="preserve"><value>Bu bilgisayar şunun</value></data>
+  <data name="Setup_SyncTitle" xml:space="preserve"><value>Diğer cihazlarla senkron</value></data>
+  <data name="Setup_SyncHint" xml:space="preserve"><value>Bütçeyi birden çok cihazda kullanmak için bulut istemcinizin eşitlediği ortak bir klasör seçin (Syncthing, Dropbox, ağ sürücüsü…). Oraya yazılan her şey şifrelidir. Bunu atlayıp sonra da kurabilirsiniz.</value></data>
+  <data name="Setup_ChooseFolder" xml:space="preserve"><value>Klasör seç…</value></data>
+  <data name="Setup_NoFolderChosen" xml:space="preserve"><value>Klasör seçilmedi.</value></data>
+  <data name="Setup_FolderHasFamily" xml:space="preserve"><value>Bu klasörde zaten bir aile var. Ona katılmak için ilk adıma dönüp "Mevcut aileye katıl"ı seçin.</value></data>
+  <data name="Setup_KeyTitle" xml:space="preserve"><value>Kurtarma anahtarı</value></data>
+  <data name="Setup_KeyWarning" xml:space="preserve"><value>Tüm cihazlar kaybolur ve bu anahtar da kaybolursa veriler kurtarılamaz.</value></data>
+  <data name="Setup_JoinLink" xml:space="preserve"><value>HomeCoffer kullanan bir aileye katılıyorum…</value></data>
+  <data name="Setup_JoinTitle" xml:space="preserve"><value>Aileye katıl</value></data>
+  <data name="Setup_JoinHint" xml:space="preserve"><value>Ailenin ortak klasörünü seçin ve kurtarma anahtarını girin. Bu cihaz yeni olmalı (henüz verisi olmamalı).</value></data>
+  <data name="Setup_PickJoinFolder" xml:space="preserve"><value>Önce ailenin klasörünü seçin.</value></data>
+  <data name="Setup_JoinMemberTitle" xml:space="preserve"><value>Bu bilgisayarı kim kullanıyor?</value></data>
+  <data name="Setup_JoinMemberHint" xml:space="preserve"><value>Bu bilgisayarın hangi aile üyesine ait olduğunu seçin; yalnızca bu cihazda saklanır.</value></data>
+  <data name="Setup_JoinNoMembers" xml:space="preserve"><value>Ailede henüz üye yok; sonra Varlıklar ekranından ekleyebilirsiniz.</value></data>
 </root>

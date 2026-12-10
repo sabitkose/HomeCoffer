@@ -43,6 +43,34 @@ public sealed class SyncServiceTests : IDisposable
     }
 
     [Fact]
+    public void A_pass_still_waiting_when_the_service_is_disposed_leaves_the_database_alone()
+    {
+        var db = BudgetDatabase.OpenInMemory();
+        using var waiting = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var service = new SyncService(db, new MemorySyncFolder(), FamilyKey.Generate(), TimeProvider.System,
+            invoke: run =>
+            {
+                waiting.Set();
+                release.Wait(TestContext.Current.CancellationToken);
+                return run();
+            });
+        SyncReport? report = null;
+        Exception? error = null;
+        var thread = new Thread(() => error = Record.Exception(() => report = service.SyncNow()));
+        thread.Start();
+        Assert.True(waiting.Wait(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
+
+        service.Dispose();
+        db.Dispose();
+        release.Set();
+
+        Assert.True(thread.Join(TimeSpan.FromSeconds(10)));
+        Assert.Null(error);
+        Assert.Null(report);
+    }
+
+    [Fact]
     public void Poke_debounces_into_one_pass_and_a_pass_that_fails_sets_the_error()
     {
         var key = FamilyKey.Generate();

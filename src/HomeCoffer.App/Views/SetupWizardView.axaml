@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:res="using:HomeCoffer.App.Resources"
              xmlns:vm="using:HomeCoffer.App.ViewModels"
+             xmlns:fam="using:HomeCoffer.Domain.Family"
              xmlns:views="using:HomeCoffer.App.Views"
              x:Class="HomeCoffer.App.Views.SetupWizardView"
              x:DataType="vm:SetupWizardViewModel"
@@ -104,6 +105,8 @@
                                HorizontalAlignment="Left" AutomationProperties.Name="{x:Static res:Strings.Setup_MainCurrency}" />
               <TextBlock Classes="fieldError" Text="{Binding CurrencyError}" IsVisible="{Binding CurrencyError, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>
+            <Button Content="{x:Static res:Strings.Setup_JoinLink}" Command="{Binding StartJoinCommand}" IsVisible="{Binding CanJoin}"
+                    HorizontalAlignment="Left" Background="Transparent" Foreground="#1E3A5F" Padding="0" />
           </StackPanel>
         </Border>
       </ScrollViewer>
@@ -235,6 +238,96 @@
           </ContentControl.DataTemplates>
         </ContentControl>
       </DockPanel>
+
+      <!-- Step 6 -->
+      <ScrollViewer IsVisible="{Binding IsMembers}">
+        <Border Classes="panel" MaxWidth="640" HorizontalAlignment="Left" VerticalAlignment="Top">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="caption" Text="{x:Static res:Strings.Setup_MembersHint}" />
+            <ItemsControl ItemsSource="{Binding Members}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:SetupMemberRowViewModel">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,2">
+                    <TextBox Text="{Binding Name}" AutomationProperties.Name="{x:Static res:Strings.FamilyEditor_NameLabel}" />
+                    <Button Grid.Column="1" Content="✕" Command="{Binding RemoveCommand}" AutomationProperties.Name="{Binding RemoveLabel}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBox Text="{Binding AddMemberText}" PlaceholderText="{x:Static res:Strings.Setup_MemberName}"
+                       AutomationProperties.Name="{x:Static res:Strings.Setup_MemberName}" />
+              <Button Grid.Column="1" Content="{x:Static res:Strings.Setup_AddRow}" Command="{Binding AddMemberCommand}" />
+            </Grid>
+            <StackPanel Spacing="4" IsVisible="{Binding HasMembers}">
+              <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Setup_ThisDevice}" />
+              <ComboBox ItemsSource="{Binding Members}" SelectedItem="{Binding ThisDevice}" MinWidth="240"
+                        AutomationProperties.Name="{x:Static res:Strings.Setup_ThisDevice}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </ScrollViewer>
+
+      <!-- Step 7 -->
+      <ScrollViewer IsVisible="{Binding IsSyncFolder}">
+        <Border Classes="panel" MaxWidth="640" HorizontalAlignment="Left" VerticalAlignment="Top">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="caption" Text="{x:Static res:Strings.Setup_SyncHint}" />
+            <Button Content="{x:Static res:Strings.Setup_ChooseFolder}" Command="{Binding ChooseFolderCommand}" HorizontalAlignment="Left" />
+            <TextBlock Text="{Binding Folder}" TextWrapping="Wrap" IsVisible="{Binding HasFolder}" />
+            <TextBlock Classes="caption" Text="{x:Static res:Strings.Setup_NoFolderChosen}" IsVisible="{Binding !HasFolder}" />
+          </StackPanel>
+        </Border>
+      </ScrollViewer>
+
+      <!-- Step 8 -->
+      <ScrollViewer IsVisible="{Binding IsRecoveryKey}">
+        <Border Classes="panel" MaxWidth="640" HorizontalAlignment="Left" VerticalAlignment="Top">
+          <StackPanel Spacing="12">
+            <TextBlock Text="{x:Static res:Strings.Sync_KeyIntro}" TextWrapping="Wrap" />
+            <Border Background="#E5E9F0" CornerRadius="8" Padding="12">
+              <SelectableTextBlock Text="{Binding RecoveryKey}" FontFamily="monospace" FontSize="16" TextWrapping="Wrap" />
+            </Border>
+            <Button Content="{x:Static res:Strings.Sync_CopyKey}" Click="CopyKey" HorizontalAlignment="Left" />
+            <TextBlock Classes="fieldError" Text="{x:Static res:Strings.Setup_KeyWarning}" />
+            <TextBlock Text="{x:Static res:Strings.Sync_ConfirmPrompt}" TextWrapping="Wrap" />
+            <TextBox Text="{Binding ConfirmText}" Width="200" HorizontalAlignment="Left"
+                     AutomationProperties.Name="{x:Static res:Strings.Sync_ConfirmPrompt}" />
+          </StackPanel>
+        </Border>
+      </ScrollViewer>
+
+      <!-- Join: folder and key -->
+      <ScrollViewer IsVisible="{Binding IsJoinKey}">
+        <Border Classes="panel" MaxWidth="640" HorizontalAlignment="Left" VerticalAlignment="Top">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="caption" Text="{x:Static res:Strings.Setup_JoinHint}" />
+            <Button Content="{x:Static res:Strings.Setup_ChooseFolder}" Command="{Binding ChooseJoinFolderCommand}" HorizontalAlignment="Left" />
+            <TextBlock Text="{Binding JoinFolderPath}" TextWrapping="Wrap"
+                       IsVisible="{Binding JoinFolderPath, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock Text="{x:Static res:Strings.Sync_EnterKey}" TextWrapping="Wrap" />
+            <TextBox Text="{Binding JoinKeyInput}" FontFamily="monospace" AutomationProperties.Name="{x:Static res:Strings.Sync_EnterKey}" />
+          </StackPanel>
+        </Border>
+      </ScrollViewer>
+
+      <!-- Join: this device's member -->
+      <ScrollViewer IsVisible="{Binding IsJoinMember}">
+        <Border Classes="panel" MaxWidth="640" HorizontalAlignment="Left" VerticalAlignment="Top">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="caption" Text="{x:Static res:Strings.Setup_JoinMemberHint}" />
+            <ComboBox ItemsSource="{Binding JoinMembers}" SelectedItem="{Binding JoinMember}" MinWidth="240"
+                      AutomationProperties.Name="{x:Static res:Strings.Setup_JoinMemberTitle}" IsVisible="{Binding HasJoinMembers}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="fam:FamilyMember">
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Classes="caption" Text="{x:Static res:Strings.Setup_JoinNoMembers}" IsVisible="{Binding !HasJoinMembers}" />
+          </StackPanel>
+        </Border>
+      </ScrollViewer>
     </Panel>
   </DockPanel>
 
