@@ -26,6 +26,18 @@
         <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" MinWidth="320"
                   AutomationProperties.Name="{x:Static res:Strings.Settings_Theme}" />
         <CheckBox Content="{x:Static res:Strings.Settings_ColorBlind}" IsChecked="{Binding ColorBlind}" />
+        <CheckBox Content="{x:Static res:Strings.Settings_StartAtLogin}" IsChecked="{Binding StartAtLogin}" IsVisible="{Binding HasAutostart}" />
+        <TextBlock Text="{x:Static res:Strings.Settings_TrayHint}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <StackPanel Spacing="8">
+        <TextBlock Text="{x:Static res:Strings.Settings_Notifications}" FontSize="16" FontWeight="SemiBold" />
+        <TextBlock Text="{x:Static res:Strings.Settings_ReminderDays}" />
+        <ComboBox ItemsSource="{Binding ReminderDayChoices}" SelectedItem="{Binding ReminderDays}" MinWidth="320"
+                  AutomationProperties.Name="{x:Static res:Strings.Settings_ReminderDays}" />
+        <TextBlock Text="{x:Static res:Strings.Settings_SnapshotReminder}" />
+        <ComboBox ItemsSource="{Binding SnapshotReminders}" SelectedItem="{Binding SnapshotReminderChoice}" MinWidth="320"
+                  AutomationProperties.Name="{x:Static res:Strings.Settings_SnapshotReminder}" />
       </StackPanel>
 
       <StackPanel Spacing="8">

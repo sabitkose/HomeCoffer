@@ -502,8 +502,8 @@
   <data name="Dashboard_Expense" xml:space="preserve"><value>Expense</value></data>
   <data name="Dashboard_Difference" xml:space="preserve"><value>Difference</value></data>
   <data name="Dashboard_NothingThisMonth" xml:space="preserve"><value>Nothing planned or entered this month.</value></data>
-  <data name="Dashboard_Upcoming" xml:space="preserve"><value>Upcoming payments ({0} days)</value></data>
-  <data name="Dashboard_NoUpcoming" xml:space="preserve"><value>No payment is due in the next {0} days.</value></data>
+  <data name="Dashboard_Upcoming" xml:space="preserve"><value>Upcoming payments (days ahead: {0})</value></data>
+  <data name="Dashboard_NoUpcoming" xml:space="preserve"><value>No upcoming payment (days ahead: {0}).</value></data>
   <data name="Dashboard_MoreUpcoming" xml:space="preserve"><value>+{0} more</value></data>
   <data name="Dashboard_Overdue" xml:space="preserve"><value>Overdue payments</value></data>
   <data name="Dashboard_NoOverdue" xml:space="preserve"><value>Nothing is overdue.</value></data>
@@ -775,5 +775,53 @@ Error: {1}</value></data>
   </data>
   <data name="Settings_ColorBlind" xml:space="preserve">
     <value>Colour-blind friendly colours</value>
+  </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Open HomeCoffer</value>
+  </data>
+  <data name="Tray_Quit" xml:space="preserve">
+    <value>Quit</value>
+  </data>
+  <data name="Settings_StartAtLogin" xml:space="preserve">
+    <value>Start with the computer</value>
+  </data>
+  <data name="Settings_TrayHint" xml:space="preserve">
+    <value>Closing the window keeps HomeCoffer in the system tray; use Quit there to end it.</value>
+  </data>
+  <data name="Settings_Notifications" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="Settings_ReminderDays" xml:space="preserve">
+    <value>Remind me of payments this many days before they are due</value>
+  </data>
+  <data name="Settings_SnapshotReminder" xml:space="preserve">
+    <value>Asset snapshot reminder</value>
+  </data>
+  <data name="Settings_SnapshotMonthly" xml:space="preserve">
+    <value>Monthly</value>
+  </data>
+  <data name="Settings_SnapshotQuarterly" xml:space="preserve">
+    <value>Every 3 months</value>
+  </data>
+  <data name="Settings_Off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Reminder_Upcoming" xml:space="preserve">
+    <value>Payment due soon</value>
+  </data>
+  <data name="Reminder_Overdue" xml:space="preserve">
+    <value>Payment overdue</value>
+  </data>
+  <data name="Reminder_Several" xml:space="preserve">
+    <value>{0} payments: {1}…</value>
+  </data>
+  <data name="Reminder_Snapshot" xml:space="preserve">
+    <value>Time for an asset snapshot</value>
+  </data>
+  <data name="Reminder_SnapshotBody" xml:space="preserve">
+    <value>Record what you own today.</value>
+  </data>
+  <data name="Reminder_Goal" xml:space="preserve">
+    <value>Goal reached</value>
   </data>
 </root>

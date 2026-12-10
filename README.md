@@ -22,13 +22,15 @@ Available now:
 
 In development:
 
+- Runs in the system tray after its window is closed and starts with the computer (can be switched off in Settings).
+- Native notifications for upcoming and overdue payments, asset snapshot reminders and reached goals.
 - Settings screen (Ctrl+6): UI language, region formats, opening screen, budget periods and family members.
 - Multi-device sync through a user-owned cloud folder (Sync screen, Ctrl+5), end-to-end encrypted with a
   family key and a printable recovery key; conflicting edits are detected, never silently overwritten.
 
 Planned (v1.1+):
 
-- Net worth history chart, goals and native reminders.
+- Net worth history chart and goals.
 
 ## Download
 
