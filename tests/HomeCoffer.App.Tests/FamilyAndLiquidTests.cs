@@ -33,6 +33,20 @@ public sealed class FamilyAndLiquidTests : EditorFixture
     }
 
     [Fact]
+    public void A_new_asset_is_owned_by_this_devices_member_until_that_member_is_removed()
+    {
+        var members = SaveFamily("Mom", "Dad");
+        var screen = new AssetsViewModel(Store, Time, member: members[1].Id);
+
+        screen.AddAssetCommand.Execute(null);
+        Assert.Equal(members[1].Id, Assert.IsType<AssetEditorViewModel>(screen.Dialog).SelectedOwner.Member);
+
+        Store.SaveFamilyMembers([members[0]]);
+        screen.AddAssetCommand.Execute(null);
+        Assert.Null(Assert.IsType<AssetEditorViewModel>(screen.Dialog).SelectedOwner.Member);
+    }
+
+    [Fact]
     public void The_family_dialog_adds_renames_and_saves()
     {
         Assert.False(_screen.HasOwnerFilter);
