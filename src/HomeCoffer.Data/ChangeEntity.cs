@@ -14,6 +14,8 @@ internal static class ChangeEntity
         ["FamilyMemberChanged"] = ("family_members", "id"),
         ["FamilyMemberDeleted"] = ("family_members", "id"),
         ["GroupAdded"] = ("groups", "id"),
+        ["ItemsReordered"] = ("item_order", "id"),
+        ["GroupsReordered"] = ("group_order", "id"),
         ["ItemAdded"] = ("items", "id"),
         ["ItemChanged"] = ("items", "id"),
         ["ItemDeleted"] = ("items", "id"),

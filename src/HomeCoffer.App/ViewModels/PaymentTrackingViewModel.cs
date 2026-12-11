@@ -244,6 +244,43 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
         Rebuild();
     }
 
+    /// <summary>A line dropped on another of its level: it goes below one it was above, and above one it was below.</summary>
+    internal void Drop(RowOrder row, RowOrder target)
+    {
+        if (!row.CanMoveNextTo(target))
+        {
+            return;
+        }
+
+        var level = Level(row);
+        var after = level.IndexOf(row) < level.IndexOf(target);
+        if (row.IsGroup)
+        {
+            _store.MoveGroup(new GroupId(row.Id), new GroupId(target.Id), after);
+        }
+        else
+        {
+            _store.MoveItem(new ItemId(row.Id), new ItemId(target.Id), after);
+        }
+
+        Rebuild();
+    }
+
+    /// <summary>Alt+Up / Alt+Down: one place among the shown lines of the same level.</summary>
+    internal void MoveBy(RowOrder row, int step)
+    {
+        var level = Level(row);
+        var to = level.IndexOf(row) + step;
+        if (to >= 0 && to < level.Count)
+        {
+            Drop(row, level[to]);
+        }
+    }
+
+    private List<RowOrder> Level(RowOrder row) =>
+        [.. Rows.OfType<LineRowViewModel>().Select(r => r.Order).OfType<RowOrder>()
+            .Where(o => o == row || row.CanMoveNextTo(o))];
+
     internal void OpenDetails(ItemId item, BudgetMonth month) =>
         Details = new CellDetailsViewModel(_store, item, month, this);
 

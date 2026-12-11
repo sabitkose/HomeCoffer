@@ -147,6 +147,12 @@ internal static class ChangeApplier
                     [C("id", "id"), C("name", "name"), C("kind", "kind"), C("currency", "currency"), C("parent_id", "parentId")], root,
                     order: ("sort_order", "(SELECT COALESCE(MAX(sort_order), 0) + 1 FROM item_groups)"));
                 break;
+            case "ItemsReordered":
+                SortSlots.Reorder(database, transaction, "items", root.GetProperty("ids").EnumerateArray().Select(e => e.GetString()!));
+                break;
+            case "GroupsReordered":
+                SortSlots.Reorder(database, transaction, "item_groups", root.GetProperty("ids").EnumerateArray().Select(e => e.GetString()!));
+                break;
             case "ItemAdded":
             case "ItemChanged":
                 var previousGroup = run.Strings("SELECT COALESCE(group_id, '') FROM items WHERE id = $id;", ("$id", At(root, "id")));

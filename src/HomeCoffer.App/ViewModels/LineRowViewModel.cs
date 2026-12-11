@@ -11,6 +11,13 @@ using HomeCoffer.Domain.Tracking;
 
 namespace HomeCoffer.App.ViewModels;
 
+/// <summary>Where a stored item or group line sits; lines of one level can be reordered among themselves.</summary>
+public sealed record RowOrder(Guid Id, bool IsGroup, ItemKind Kind, GroupId? Parent)
+{
+    public bool CanMoveNextTo(RowOrder other) =>
+        other is not null && Id != other.Id && IsGroup == other.IsGroup && Kind == other.Kind && Parent == other.Parent;
+}
+
 /// <summary>An item or group line of the grid.</summary>
 public sealed class LineRowViewModel
 {
@@ -49,6 +56,13 @@ public sealed class LineRowViewModel
     public IRelayCommand? EditCommand { get; private init; }
 
     public string EditLabel { get; private init; } = "";
+
+    /// <summary>Set on stored items and groups; the lines coming from other screens keep their order.</summary>
+    public RowOrder? Order { get; private init; }
+
+    public string? ReorderHint => Order is null ? null : Strings.Row_ReorderHint;
+
+    public string EditTip => Order is null ? EditLabel : EditLabel + Environment.NewLine + Strings.Row_ReorderHint;
 
     public bool IsCollapsed => IsGroup && !IsExpanded;
 
@@ -124,6 +138,7 @@ public sealed class LineRowViewModel
         var cells = row.Cells.Select((cell, i) => CellViewModel.ForItem(item, months[i], cell, screen)).ToArray();
         return new LineRowViewModel(item.Name, $"{schedule} · {item.Currency.Code}", row.Depth, cells, row.AnnualTotal)
         {
+            Order = new RowOrder(item.Id.Value, IsGroup: false, item.Kind, item.Group),
             EditCommand = new RelayCommand(() => screen.EditItem(item.Id)),
             EditLabel = DisplayText.Format(Strings.Row_Edit, item.Name),
         };
@@ -161,6 +176,7 @@ public sealed class LineRowViewModel
         {
             IsGroup = true,
             IsExpanded = expanded,
+            Order = new RowOrder(group.Id.Value, IsGroup: true, group.Kind, group.Parent),
             ToggleLabel = DisplayText.Format(expanded ? Strings.Group_Collapse : Strings.Group_Expand, group.Name),
             ToggleCommand = new RelayCommand(() => toggle(group.Id)),
         };

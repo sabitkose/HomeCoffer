@@ -20,12 +20,30 @@ public partial class PaymentTrackingView : UserControl
 
     private TextBox? _searchBox;
 
+    // A press on a reorderable row label; it becomes a drag once the pointer has moved far enough.
+    private (RowOrder Row, Point At)? _press;
+    private bool _dragging;
+    private (Border Line, RowOrder Row)? _drop;
+
     public PaymentTrackingView()
     {
         InitializeComponent();
         GridScroll.ScrollChanged += (_, _) => StickyShift.X = GridScroll.Offset.X;
         GridScroll.AddHandler(KeyDownEvent, OnGridKeyDown, RoutingStrategies.Tunnel);
         AddHandler(GotFocusEvent, OnAnyGotFocus);
+
+        // Buttons handle presses and releases themselves, so these listen on the way down.
+        GridScroll.AddHandler(PointerPressedEvent, OnGridPressed, RoutingStrategies.Tunnel);
+        GridScroll.AddHandler(PointerMovedEvent, OnGridPointerMoved, RoutingStrategies.Tunnel);
+        GridScroll.AddHandler(PointerReleasedEvent, OnGridReleased, RoutingStrategies.Tunnel);
+        GridScroll.PointerCaptureLost += (_, e) =>
+        {
+            if (ReferenceEquals(e.Source, GridScroll))
+            {
+                EndDrag();
+            }
+        };
+        AddHandler(KeyDownEvent, OnReorderKeyDown, RoutingStrategies.Tunnel);
     }
 
     // The label column is moved back by the horizontal scroll offset, so it stays in view.
@@ -74,6 +92,125 @@ public partial class PaymentTrackingView : UserControl
         {
             _current = null;
         }
+    }
+
+    private static RowOrder? LabelOrder(object? source) =>
+        (source as Visual)?.GetSelfAndVisualAncestors().OfType<Border>().FirstOrDefault(b => b.Classes.Contains("rowLabel"))
+            is { DataContext: LineRowViewModel { Order: { } order } } ? order : null;
+
+    private void OnGridPressed(object? sender, PointerPressedEventArgs e)
+    {
+        EndDrag();
+        if (e.GetCurrentPoint(GridScroll).Properties.IsLeftButtonPressed && LabelOrder(e.Source) is { } order)
+        {
+            _press = (order, e.GetPosition(GridScroll));
+        }
+    }
+
+    private void OnGridPointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (_press is not { } press)
+        {
+            return;
+        }
+
+        var at = e.GetPosition(GridScroll);
+        if (!_dragging)
+        {
+            if (Math.Abs(at.Y - press.At.Y) < 6)
+            {
+                return;
+            }
+
+            _dragging = true;
+            e.Pointer.Capture(GridScroll); // takes the press away from the button, so it does not click
+            GridScroll.Cursor = new Cursor(StandardCursorType.DragMove);
+        }
+
+        // Near the top or bottom edge the grid scrolls along.
+        const double edge = 28;
+        if (at.Y < edge || at.Y > GridScroll.Bounds.Height - edge)
+        {
+            var offset = GridScroll.Offset.Y + (at.Y < edge ? -16 : 16);
+            var most = Math.Max(0, GridScroll.Extent.Height - GridScroll.Viewport.Height);
+            GridScroll.Offset = GridScroll.Offset.WithY(Math.Clamp(offset, 0, most));
+        }
+
+        MarkDrop(press.Row, at);
+    }
+
+    private void MarkDrop(RowOrder dragged, Point at)
+    {
+        ClearDropMark();
+        var line = (GridScroll.InputHitTest(at) as Visual)?.GetSelfAndVisualAncestors().OfType<Border>()
+            .FirstOrDefault(b => b.Classes.Contains("line"));
+        if (line is { DataContext: LineRowViewModel { Order: { } target } } && dragged.CanMoveNextTo(target))
+        {
+            var orders = _screen!.Rows.OfType<LineRowViewModel>().Select(r => r.Order).ToList();
+            line.Classes.Add(orders.IndexOf(dragged) < orders.IndexOf(target) ? "dropBelow" : "dropAbove");
+            _drop = (line, target);
+        }
+    }
+
+    private void OnGridReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (!_dragging)
+        {
+            _press = null;
+            return;
+        }
+
+        var move = _press is { } press && _drop is { } drop ? (press.Row, Target: drop.Row) : ((RowOrder Row, RowOrder Target)?)null;
+        EndDrag();
+        e.Pointer.Capture(null);
+        e.Handled = true;
+        if (move is { } m)
+        {
+            _screen?.Drop(m.Row, m.Target);
+        }
+    }
+
+    private void EndDrag()
+    {
+        ClearDropMark();
+        _press = null;
+        _dragging = false;
+        GridScroll.Cursor = null;
+    }
+
+    private void ClearDropMark()
+    {
+        _drop?.Line.Classes.Remove("dropAbove");
+        _drop?.Line.Classes.Remove("dropBelow");
+        _drop = null;
+    }
+
+    private void OnReorderKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && _dragging)
+        {
+            EndDrag();
+            e.Handled = true;
+            return;
+        }
+
+        if (e.KeyModifiers != KeyModifiers.Alt || e.Key is not (Key.Up or Key.Down)
+            || _screen is not { IsDialogOpen: false } || LabelOrder(e.Source) is not { } order)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        _screen.MoveBy(order, e.Key == Key.Up ? -1 : 1);
+
+        // The grid is redrawn: put the focus back on the moved line.
+        Dispatcher.UIThread.Post(() =>
+        {
+            var button = GridScroll.GetVisualDescendants().OfType<Button>()
+                .FirstOrDefault(b => b.IsEffectivelyVisible && LabelOrder(b)?.Id == order.Id);
+            button?.Focus(NavigationMethod.Directional);
+            button?.BringIntoView();
+        }, DispatcherPriority.Background);
     }
 
     private void OnGridKeyDown(object? sender, KeyEventArgs e)
