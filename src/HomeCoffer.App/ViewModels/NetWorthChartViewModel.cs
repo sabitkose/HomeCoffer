@@ -296,8 +296,9 @@ public sealed partial class NetWorthChartViewModel : ObservableObject
             ? [.. _goals.Where(g => g.Unit == choice.Unit).Select(g => new GoalLine(g.Target,
                 DisplayText.Format(Strings.Goals_ChartLine, GoalMetricOption.NameOf(g.Metric), Money(g.Target))))]
             : [];
-        Marks = [.. points.Select(p => new ChartMark(p.Snapshot, p.Date))];
+        // The view redraws when Marks changes, so HasChart has to be current by then.
         HasChart = points.Count >= 2;
+        Marks = [.. points.Select(p => new ChartMark(p.Snapshot, p.Date))];
         SuggestLog = IsSingle && !IsLog && !IsFiltered && NetWorthSeries.SuggestsLogScale(points);
         if (IsBreakdown)
         {
@@ -333,8 +334,8 @@ public sealed partial class NetWorthChartViewModel : ObservableObject
         _compareLines = lines;
         Lines = lines;
         var marks = lines.SelectMany(l => l.Points).GroupBy(p => p.Date).OrderBy(g => g.Key).Select(g => new ChartMark(g.First().Snapshot, g.Key)).ToArray();
-        Marks = marks;
         HasChart = lines.Count > 0 && marks.Length >= 2;
+        Marks = marks;
         TableHeaders = [.. lines.Select(l => UnitTitle(l.Unit))];
         foreach (var mark in marks)
         {
