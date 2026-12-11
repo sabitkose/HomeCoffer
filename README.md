@@ -9,6 +9,18 @@ There is no server and no account.
 > Cloud-folder sync with end-to-end encryption is in development; the net worth chart and goals
 > are planned for v1.1.
 
+## Screenshots
+
+All figures are fictional sample data.
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+| Payment tracking | Debts |
+|---|---|
+| ![Payment tracking](docs/screenshots/payment-tracking.png) | ![Debts](docs/screenshots/debts.png) |
+
+![Net worth history](docs/screenshots/assets.png)
+
 ## Features
 
 Available now:
