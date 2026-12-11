@@ -120,6 +120,15 @@
           </ComboBox>
           <CheckBox IsChecked="{Binding ShowAll}" Content="{x:Static res:Strings.ShowAll}" />
           <Button Content="{x:Static res:Strings.Search_Title}" Command="{Binding OpenSearchCommand}" ToolTip.Tip="Ctrl+F" />
+          <Button Content="{x:Static res:Strings.Export_Button}">
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedRight">
+                <MenuItem Header="{x:Static res:Strings.Export_Excel}" Command="{Binding ExportExcelCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Export_Pdf}" Command="{Binding ExportPdfCommand}" />
+                <MenuItem Header="{x:Static res:Strings.Export_Records}" Command="{Binding ExportRecordsCommand}" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
         </StackPanel>
       </Grid>
 

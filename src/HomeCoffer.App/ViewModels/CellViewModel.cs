@@ -5,6 +5,7 @@ using HomeCoffer.Domain.Assets;
 using HomeCoffer.Domain.Cards;
 using HomeCoffer.Domain.Debts;
 using HomeCoffer.Domain.Loans;
+using HomeCoffer.Domain.Monetary;
 using HomeCoffer.Domain.Periods;
 using HomeCoffer.Domain.Tracking;
 
@@ -23,6 +24,9 @@ public sealed class CellViewModel
     }
 
     public string Text { get; }
+
+    /// <summary>The figure behind <see cref="Text"/>, for the exports; null for an empty cell.</summary>
+    public Money? Value { get; private init; }
 
     public CellStatus Status { get; }
 
@@ -81,6 +85,7 @@ public sealed class CellViewModel
         var interactive = cell.Status != CellStatus.Empty || card.IsActiveIn(month);
         return new CellViewModel(text, cell.Status, cell.AdverseDeviation, name, cell.BelowMinimum)
         {
+            Value = shown,
             OpenCommand = interactive ? new RelayCommand(() => screen.OpenCardDetails(card.Id, month)) : null,
             QuickRealizeCommand = interactive ? new RelayCommand(() => screen.QuickRealizeCard(card.Id, month)) : null,
         };
@@ -102,6 +107,7 @@ public sealed class CellViewModel
 
         return new CellViewModel(text, cell.Status, cell.AdverseDeviation, name)
         {
+            Value = shown,
             OpenCommand = new RelayCommand(() => screen.OpenLoanDetails(loan.Id, month)),
             QuickRealizeCommand = new RelayCommand(() => screen.QuickRealizeLoan(loan.Id, month)),
         };
@@ -117,6 +123,7 @@ public sealed class CellViewModel
             realized ? DisplayText.AmountWithCurrency(cell.Total) : "");
         return new CellViewModel(realized ? DisplayText.Amount(cell.Total) : "", cell.Status, adverse: false, name)
         {
+            Value = realized ? cell.Total : null,
             OpenCommand = realized ? new RelayCommand(() => screen.OpenLoanMovementDetails(loan.Id, month)) : null,
         };
     }
@@ -137,6 +144,7 @@ public sealed class CellViewModel
 
         return new CellViewModel(realized ? DisplayText.Amount(cell.Net) : "", cell.Status, adverse: false, name)
         {
+            Value = realized ? cell.Net : null,
             Tip = trades.Length > 0 ? string.Join("\n", trades) : null,
         };
     }
@@ -155,6 +163,7 @@ public sealed class CellViewModel
 
         return new CellViewModel(text, cell.Status, cell.AdverseDeviation, name)
         {
+            Value = shown,
             OpenCommand = new RelayCommand(() => screen.OpenDebtDetails(debt.Id, month)),
             QuickRealizeCommand = new RelayCommand(() => screen.QuickRealizeDebt(debt.Id, month)),
         };
@@ -173,6 +182,7 @@ public sealed class CellViewModel
 
         return new CellViewModel(text, cell.Status, cell.AdverseDeviation, name)
         {
+            Value = shown,
             OpenCommand = new RelayCommand(() => screen.OpenDetails(item.Id, month)),
             QuickRealizeCommand = new RelayCommand(() => screen.QuickRealize(item.Id, month)),
         };
@@ -183,6 +193,6 @@ public sealed class CellViewModel
         var text = cell.Status == CellStatus.Empty ? "" : DisplayText.Amount(cell.Total);
         var name = DisplayText.Format(Strings.Cell_Automation, groupName, DisplayText.MonthLong(month), DisplayText.Status(cell.Status),
             cell.Status == CellStatus.Empty ? "" : DisplayText.AmountWithCurrency(cell.Total));
-        return new CellViewModel(text, cell.Status, adverse: false, name) { IsGroup = true };
+        return new CellViewModel(text, cell.Status, adverse: false, name) { IsGroup = true, Value = cell.Status == CellStatus.Empty ? null : cell.Total };
     }
 }

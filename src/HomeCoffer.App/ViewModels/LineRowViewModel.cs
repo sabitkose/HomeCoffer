@@ -5,6 +5,7 @@ using HomeCoffer.Domain.Assets;
 using HomeCoffer.Domain.Cards;
 using HomeCoffer.Domain.Debts;
 using HomeCoffer.Domain.Loans;
+using HomeCoffer.Domain.Monetary;
 using HomeCoffer.Domain.Periods;
 using HomeCoffer.Domain.Tracking;
 
@@ -13,13 +14,13 @@ namespace HomeCoffer.App.ViewModels;
 /// <summary>An item or group line of the grid.</summary>
 public sealed class LineRowViewModel
 {
-    private LineRowViewModel(string label, string subtitle, int depth, IReadOnlyList<CellViewModel> cells, string annual)
+    private LineRowViewModel(string label, string subtitle, int depth, IReadOnlyList<CellViewModel> cells, Money annual)
     {
         Label = label;
         Subtitle = subtitle;
         Depth = depth;
         Cells = cells;
-        AnnualText = annual;
+        Annual = annual;
     }
 
     public string Label { get; }
@@ -53,7 +54,9 @@ public sealed class LineRowViewModel
 
     public IReadOnlyList<CellViewModel> Cells { get; }
 
-    public string AnnualText { get; }
+    public Money Annual { get; }
+
+    public string AnnualText => DisplayText.Amount(Annual);
 
     /// <summary>The automatic "Loans" heading of one currency: a group line without a toggle.</summary>
     public static LineRowViewModel ForLoanHeading(LoanHeading heading, bool showCurrency, IReadOnlyList<BudgetMonth> months)
@@ -61,7 +64,7 @@ public sealed class LineRowViewModel
         ArgumentNullException.ThrowIfNull(heading);
         var label = showCurrency ? DisplayText.Format(Strings.Section_LoansIn, heading.Currency.Code) : Strings.Section_Loans;
         var cells = heading.Cells.Select((cell, i) => CellViewModel.ForGroup(label, months[i], cell)).ToArray();
-        return new LineRowViewModel(label, heading.Currency.Code, 0, cells, DisplayText.Amount(heading.AnnualTotal))
+        return new LineRowViewModel(label, heading.Currency.Code, 0, cells, heading.AnnualTotal)
         {
             IsGroup = true,
             IsExpanded = true,
@@ -73,7 +76,7 @@ public sealed class LineRowViewModel
         ArgumentNullException.ThrowIfNull(row);
         var loan = row.Loan;
         var cells = row.Cells.Select((cell, i) => CellViewModel.ForLoan(loan, months[i], cell, screen)).ToArray();
-        return new LineRowViewModel(loan.Name, PrincipalSubtitle(row.State), 1, cells, DisplayText.Amount(row.AnnualTotal))
+        return new LineRowViewModel(loan.Name, PrincipalSubtitle(row.State), 1, cells, row.AnnualTotal)
         {
             EditCommand = new RelayCommand(screen.ShowDebts),
             EditLabel = DisplayText.Format(Strings.Row_OpenLoan, loan.Name),
@@ -85,7 +88,7 @@ public sealed class LineRowViewModel
         ArgumentNullException.ThrowIfNull(row);
         var loan = row.Loan;
         var cells = row.Cells.Select((cell, i) => CellViewModel.ForLoanMovement(loan, months[i], cell, screen)).ToArray();
-        return new LineRowViewModel(loan.Name, PrincipalSubtitle(row.State), 1, cells, DisplayText.Amount(row.AnnualTotal))
+        return new LineRowViewModel(loan.Name, PrincipalSubtitle(row.State), 1, cells, row.AnnualTotal)
         {
             EditCommand = new RelayCommand(screen.ShowDebts),
             EditLabel = DisplayText.Format(Strings.Row_OpenLoan, loan.Name),
@@ -99,7 +102,7 @@ public sealed class LineRowViewModel
         var asset = row.Asset;
         var cells = row.Cells.Select((cell, i) => CellViewModel.ForAssetMovement(asset, months[i], cell)).ToArray();
         return new LineRowViewModel(asset.Name, $"{AssetText.Kind(asset.Kind)} · {asset.CostCurrency.Code}", 1, cells,
-            DisplayText.Amount(row.AnnualTotal))
+            row.AnnualTotal)
         {
             EditCommand = new RelayCommand(screen.ShowAssets),
             EditLabel = DisplayText.Format(Strings.Row_OpenAsset, asset.Name),
@@ -119,7 +122,7 @@ public sealed class LineRowViewModel
         }
 
         var cells = row.Cells.Select((cell, i) => CellViewModel.ForItem(item, months[i], cell, screen)).ToArray();
-        return new LineRowViewModel(item.Name, $"{schedule} · {item.Currency.Code}", row.Depth, cells, DisplayText.Amount(row.AnnualTotal))
+        return new LineRowViewModel(item.Name, $"{schedule} · {item.Currency.Code}", row.Depth, cells, row.AnnualTotal)
         {
             EditCommand = new RelayCommand(() => screen.EditItem(item.Id)),
             EditLabel = DisplayText.Format(Strings.Row_Edit, item.Name),
@@ -131,7 +134,7 @@ public sealed class LineRowViewModel
         var card = row.Card;
         var cells = row.Cells.Select((cell, i) => CellViewModel.ForCard(card, months[i], cell, screen)).ToArray();
         return new LineRowViewModel(card.Name, DisplayText.Format(Strings.Card_Subtitle, card.DueDay, card.Currency.Code), 0, cells,
-            DisplayText.Amount(row.AnnualTotal))
+            row.AnnualTotal)
         {
             EditCommand = new RelayCommand(screen.ShowDebts),
             EditLabel = DisplayText.Format(Strings.Row_OpenDebts, card.Name),
@@ -143,7 +146,7 @@ public sealed class LineRowViewModel
         var debt = row.Debt;
         var cells = row.Cells.Select((cell, i) => CellViewModel.ForDebt(debt, months[i], cell, screen)).ToArray();
         var subtitle = DisplayText.Format(Strings.Debt_RowSubtitle, DisplayText.AmountWithCurrency(row.State.Left));
-        return new LineRowViewModel(debt.Counterparty, subtitle, 1, cells, DisplayText.Amount(row.AnnualTotal))
+        return new LineRowViewModel(debt.Counterparty, subtitle, 1, cells, row.AnnualTotal)
         {
             EditCommand = new RelayCommand(screen.ShowDebts),
             EditLabel = DisplayText.Format(Strings.Row_OpenDebtRecord, debt.Counterparty),
@@ -154,7 +157,7 @@ public sealed class LineRowViewModel
     {
         var group = row.Group;
         var cells = row.Cells.Select((cell, i) => CellViewModel.ForGroup(group.Name, months[i], cell)).ToArray();
-        return new LineRowViewModel(group.Name, DisplayText.Format(Strings.Group_Subtitle, group.Currency.Code), row.Depth, cells, DisplayText.Amount(row.AnnualTotal))
+        return new LineRowViewModel(group.Name, DisplayText.Format(Strings.Group_Subtitle, group.Currency.Code), row.Depth, cells, row.AnnualTotal)
         {
             IsGroup = true,
             IsExpanded = expanded,

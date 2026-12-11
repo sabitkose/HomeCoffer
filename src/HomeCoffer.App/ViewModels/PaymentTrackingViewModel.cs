@@ -94,37 +94,55 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
 
     internal void Rebuild()
     {
+        var table = BuildTable(_collapsed);
+        _grid = table.Grid;
+        MonthHeaders.Clear();
+        foreach (var header in table.MonthHeaders)
+        {
+            MonthHeaders.Add(header);
+        }
+
+        Rows.Clear();
+        foreach (var row in table.Rows)
+        {
+            Rows.Add(row);
+        }
+
+        Totals.Clear();
+        foreach (var total in table.Totals)
+        {
+            Totals.Add(total);
+        }
+    }
+
+    /// <summary>The selected year's rows and totals; the screen passes its collapsed groups, the exports none.</summary>
+    private TrackingTable BuildTable(IReadOnlySet<GroupId> collapsed)
+    {
         // The month before the year is loaded too: January's card plan includes December's unpaid part.
         var records = _store.LoadRecords(SelectedYear.First.Previous(), SelectedYear.Last);
         var loanSections = LoanRows.Build(SelectedYear, _store.LoadLoanStates(), Today, Calendar, ShowAll);
-        _grid = PaymentGrid.Build(SelectedYear, _store.LoadItems(), _store.LoadGroups(), records, Today, Calendar, ShowAll,
+        var grid = PaymentGrid.Build(SelectedYear, _store.LoadItems(), _store.LoadGroups(), records, Today, Calendar, ShowAll,
             loanSections.InstalmentLines);
         var cardRows = CardRows.Build(SelectedYear, _store.LoadCards(), _store.LoadStatements(), records, Today, Calendar, ShowAll);
         var months = SelectedYear.Months;
 
-        MonthHeaders.Clear();
-        foreach (var month in months)
-        {
-            MonthHeaders.Add(DisplayText.MonthShort(month));
-        }
-
-        Rows.Clear();
-        AddSection(Strings.Section_Income, ItemKind.Income, _grid.IncomeRows, months);
-        AddSection(Strings.Section_Expense, ItemKind.Expense, _grid.ExpenseRows, months);
+        var rows = new List<object>();
+        AddSection(Strings.Section_Income, ItemKind.Income, grid.IncomeRows, months, rows, collapsed);
+        AddSection(Strings.Section_Expense, ItemKind.Expense, grid.ExpenseRows, months, rows, collapsed);
         foreach (var heading in loanSections.Headings)
         {
-            Rows.Add(LineRowViewModel.ForLoanHeading(heading, loanSections.Headings.Count > 1, months));
+            rows.Add(LineRowViewModel.ForLoanHeading(heading, loanSections.Headings.Count > 1, months));
             foreach (var row in heading.Rows)
             {
-                Rows.Add(LineRowViewModel.ForLoan(row, months, this));
+                rows.Add(LineRowViewModel.ForLoan(row, months, this));
             }
         }
         if (cardRows.Count > 0)
         {
-            Rows.Add(new NoteSectionRowViewModel(Strings.Section_CardPayments, Strings.Section_NotInTotals));
+            rows.Add(new NoteSectionRowViewModel(Strings.Section_CardPayments, Strings.Section_NotInTotals));
             foreach (var row in cardRows)
             {
-                Rows.Add(LineRowViewModel.ForCard(row, months, this));
+                rows.Add(LineRowViewModel.ForCard(row, months, this));
             }
         }
 
@@ -132,73 +150,71 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
         var assetRows = AssetRows.Build(SelectedYear, _store.LoadAssetStates(), Calendar);
         if (!debtSections.IsEmpty || loanSections.Movements.Count > 0 || assetRows.Count > 0)
         {
-            Rows.Add(new NoteSectionRowViewModel(Strings.Section_Movements, Strings.Section_NotInTotals));
-            AddDebtGroup(Strings.Section_PersonalDebtPayments, debtSections.Debts, months);
-            AddDebtGroup(Strings.Section_ReceivableCollections, debtSections.Receivables, months);
+            rows.Add(new NoteSectionRowViewModel(Strings.Section_Movements, Strings.Section_NotInTotals));
+            AddDebtGroup(Strings.Section_PersonalDebtPayments, debtSections.Debts, months, rows);
+            AddDebtGroup(Strings.Section_ReceivableCollections, debtSections.Receivables, months, rows);
             if (loanSections.Movements.Count > 0)
             {
-                Rows.Add(new SubheadingRowViewModel(Strings.Section_LoanMovements));
+                rows.Add(new SubheadingRowViewModel(Strings.Section_LoanMovements));
                 foreach (var row in loanSections.Movements)
                 {
-                    Rows.Add(LineRowViewModel.ForLoanMovement(row, months, this));
+                    rows.Add(LineRowViewModel.ForLoanMovement(row, months, this));
                 }
             }
 
             if (assetRows.Count > 0)
             {
-                Rows.Add(new SubheadingRowViewModel(Strings.Section_AssetMovements));
+                rows.Add(new SubheadingRowViewModel(Strings.Section_AssetMovements));
                 foreach (var row in assetRows)
                 {
-                    Rows.Add(LineRowViewModel.ForAssetMovement(row, months, this));
+                    rows.Add(LineRowViewModel.ForAssetMovement(row, months, this));
                 }
             }
         }
 
-        Totals.Clear();
-        foreach (var currency in _grid.AnnualTotals.Currencies)
-        {
-            AddTotals(currency);
-        }
+        var totals = grid.AnnualTotals.Currencies.SelectMany(currency => TotalsOf(grid, currency)).ToList();
+        return new TrackingTable(grid, months.Select(DisplayText.MonthShort).ToList(), rows, totals);
     }
 
-    private void AddDebtGroup(string title, IReadOnlyList<DebtRow> rows, IReadOnlyList<BudgetMonth> months)
+    private void AddDebtGroup(string title, IReadOnlyList<DebtRow> debts, IReadOnlyList<BudgetMonth> months, List<object> rows)
     {
-        if (rows.Count == 0)
+        if (debts.Count == 0)
         {
             return;
         }
 
-        Rows.Add(new SubheadingRowViewModel(title));
-        foreach (var row in rows)
+        rows.Add(new SubheadingRowViewModel(title));
+        foreach (var row in debts)
         {
-            Rows.Add(LineRowViewModel.ForDebt(row, months, this));
+            rows.Add(LineRowViewModel.ForDebt(row, months, this));
         }
     }
 
-    private void AddSection(string title, ItemKind kind, IReadOnlyList<GridRow> rows, IReadOnlyList<BudgetMonth> months)
+    private void AddSection(string title, ItemKind kind, IReadOnlyList<GridRow> lines, IReadOnlyList<BudgetMonth> months,
+        List<object> rows, IReadOnlySet<GroupId> collapsed)
     {
-        Rows.Add(new SectionRowViewModel(title, DisplayText.Format(Strings.Section_AddItemTo, title), new RelayCommand(() => AddItem(kind))));
-        foreach (var row in rows)
+        rows.Add(new SectionRowViewModel(title, DisplayText.Format(Strings.Section_AddItemTo, title), new RelayCommand(() => AddItem(kind))));
+        foreach (var row in lines)
         {
-            AddRow(row, months);
+            AddRow(row, months, rows, collapsed);
         }
     }
 
-    private void AddRow(GridRow row, IReadOnlyList<BudgetMonth> months)
+    private void AddRow(GridRow row, IReadOnlyList<BudgetMonth> months, List<object> rows, IReadOnlySet<GroupId> collapsed)
     {
         switch (row)
         {
             case ItemRow item:
-                Rows.Add(LineRowViewModel.ForItem(item, months, this));
+                rows.Add(LineRowViewModel.ForItem(item, months, this));
                 break;
             case GroupRow group:
-                var expanded = !_collapsed.Contains(group.Group.Id);
-                Rows.Add(LineRowViewModel.ForGroup(group, expanded, months, ToggleGroup));
+                var expanded = !collapsed.Contains(group.Group.Id);
+                rows.Add(LineRowViewModel.ForGroup(group, expanded, months, ToggleGroup));
                 if (expanded)
                 {
                     foreach (var child in group.Children)
                     {
-                        AddRow(child, months);
+                        AddRow(child, months, rows, collapsed);
                     }
                 }
 
@@ -206,13 +222,16 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
         }
     }
 
-    private void AddTotals(Currency currency)
+    private static IEnumerable<TotalRowViewModel> TotalsOf(PaymentGrid grid, Currency currency)
     {
-        var months = _grid!.MonthTotals.Select(t => t.For(currency)).ToArray();
-        var year = _grid.AnnualTotals.For(currency);
-        Totals.Add(TotalRowViewModel.Create(Strings.Total_Income, currency, months, year, t => t.Income, t => t.IncomeWithoutPotential, t => !t.PotentialIncome.IsZero));
-        Totals.Add(TotalRowViewModel.Create(Strings.Total_Expense, currency, months, year, t => t.Expense, t => t.ExpenseWithoutPotential, t => !t.PotentialExpense.IsZero));
-        Totals.Add(TotalRowViewModel.Create(Strings.Total_Difference, currency, months, year, t => t.Difference, t => t.DifferenceWithoutPotential, t => t.IncludesPotential, isDifference: true));
+        var months = grid.MonthTotals.Select(t => t.For(currency)).ToArray();
+        var year = grid.AnnualTotals.For(currency);
+        return
+        [
+            TotalRowViewModel.Create(Strings.Total_Income, currency, months, year, t => t.Income, t => t.IncomeWithoutPotential, t => !t.PotentialIncome.IsZero),
+            TotalRowViewModel.Create(Strings.Total_Expense, currency, months, year, t => t.Expense, t => t.ExpenseWithoutPotential, t => !t.PotentialExpense.IsZero),
+            TotalRowViewModel.Create(Strings.Total_Difference, currency, months, year, t => t.Difference, t => t.DifferenceWithoutPotential, t => t.IncludesPotential, isDifference: true),
+        ];
     }
 
     private void ToggleGroup(GroupId id)
@@ -367,6 +386,10 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
     [RelayCommand]
     private void Close() => CloseDetails();
 }
+
+/// <summary>One budget year as the grid shows it.</summary>
+internal sealed record TrackingTable(PaymentGrid Grid, IReadOnlyList<string> MonthHeaders, IReadOnlyList<object> Rows,
+    IReadOnlyList<TotalRowViewModel> Totals);
 
 /// <summary>A section heading such as INCOME, with its "+ Add item" command.</summary>
 public sealed record SectionRowViewModel(string Title, string AddLabel, IRelayCommand AddCommand);
