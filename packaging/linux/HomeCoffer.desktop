@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=HomeCoffer
+Comment=Family budget and asset tracker
+Exec=HomeCoffer.Desktop
+Icon=homecoffer
+Categories=Office;Finance;
+Terminal=false

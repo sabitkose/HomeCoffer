@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#2E7D32"/>
+  <!-- house from the first logo, moved down to make room for the coin -->
+  <g transform="translate(0 38)">
+    <path d="M256 92 L430 236 H388 V392 a20 20 0 0 1 -20 20 H144 a20 20 0 0 1 -20 -20 V236 H82 Z" fill="#FFFFFF"/>
+    <circle cx="256" cy="276" r="40" fill="#2E7D32"/>
+    <path d="M236 300 H276 L286 366 H226 Z" fill="#2E7D32"/>
+  </g>
+  <!-- coin just above the roof peak (peak at y=130, coin bottom at y=126) -->
+  <g transform="translate(256 74)">
+    <circle r="52" fill="#F9A825"/>
+    <circle r="41" fill="none" stroke="#FFE082" stroke-width="5"/>
+    <g fill="none" stroke="#2E7D32" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17 -17 C17 -33 -19 -33 -19 -14 C-19 3 19 -3 19 16 C19 34 -17 34 -17 17"/>
+      <path d="M0 -38 V38" stroke-width="6"/>
+    </g>
+  </g>
+</svg>
