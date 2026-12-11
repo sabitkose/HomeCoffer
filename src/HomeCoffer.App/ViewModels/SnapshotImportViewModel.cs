@@ -222,7 +222,7 @@ public sealed partial class SnapshotImportViewModel : ObservableObject
 
     private async Task SaveSample(string name, Func<Currency, string> sample)
     {
-        await _screen.ExportAsync(name, "csv", stream => AssetsViewModel.WriteCsv(stream, sample(UnitSettings.Main(_store))));
+        await _screen.ExportAsync(name, "csv", stream => Export.FileExport.WriteCsv(stream, sample(UnitSettings.Main(_store))));
         SampleMessage = _screen.ExportMessage;
     }
 

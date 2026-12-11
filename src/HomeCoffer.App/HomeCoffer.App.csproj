@@ -10,6 +10,7 @@
     <PackageReference Include="Avalonia.Controls.DataGrid" />
     <PackageReference Include="ScottPlot.Avalonia" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="SkiaSharp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\HomeCoffer.Domain\HomeCoffer.Domain.csproj" />

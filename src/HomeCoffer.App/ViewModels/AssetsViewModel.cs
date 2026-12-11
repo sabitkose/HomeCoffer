@@ -127,11 +127,11 @@ public sealed partial class AssetsViewModel : ObservableObject
 
     [RelayCommand]
     private Task ExportBalances() => ExportAsync("homecoffer-balances.csv", "csv",
-        stream => WriteCsv(stream, SnapshotExport.BalancesCsv(Snapshots, AllAssets(), _store.LoadFamilyMembers())));
+        stream => FileExport.WriteCsv(stream, SnapshotExport.BalancesCsv(Snapshots, AllAssets(), _store.LoadFamilyMembers())));
 
     [RelayCommand]
     private Task ExportRatesAndDebts() => ExportAsync("homecoffer-rates-debts.csv", "csv",
-        stream => WriteCsv(stream, SnapshotExport.RatesAndDebtsCsv(Snapshots)));
+        stream => FileExport.WriteCsv(stream, SnapshotExport.RatesAndDebtsCsv(Snapshots)));
 
     [RelayCommand]
     private Task ExportExcel() => ExportAsync("homecoffer-net-worth.xlsx", "xlsx", stream =>
@@ -144,34 +144,10 @@ public sealed partial class AssetsViewModel : ObservableObject
         XlsxWriter.Write(stream, sheet, Strings.Export_SheetName);
     });
 
-    /// <summary>UTF-8 with a byte order mark, so Excel reads accents right.</summary>
-    internal static void WriteCsv(Stream stream, string text) => stream.Write([.. System.Text.Encoding.UTF8.GetPreamble(), .. System.Text.Encoding.UTF8.GetBytes(text)]);
-
     private Dictionary<AssetId, Asset> AllAssets() => _store.LoadAssetStates().ToDictionary(s => s.Asset.Id, s => s.Asset);
 
-    internal async Task ExportAsync(string suggestedName, string extension, Action<Stream> write)
-    {
-        if (FileSaver is not { } saver)
-        {
-            return;
-        }
-
-        try
-        {
-            using var stream = await saver.OpenWriteAsync(suggestedName, extension);
-            if (stream is null)
-            {
-                return;
-            }
-
-            write(stream);
-            ExportMessage = DisplayText.Format(Strings.Export_Done, saver.LastName ?? suggestedName);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            ExportMessage = DisplayText.Format(Strings.Export_Failed, e.Message);
-        }
-    }
+    internal async Task ExportAsync(string suggestedName, string extension, Action<Stream> write) =>
+        ExportMessage = await FileExport.SaveAsync(FileSaver, suggestedName, extension, write) ?? ExportMessage;
 
     [RelayCommand]
     private void ClearFilter() => OwnerFilter = OwnerFilters.FirstOrDefault();

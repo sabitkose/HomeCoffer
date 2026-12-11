@@ -17,7 +17,7 @@ This project uses the following open source components. Versions are those refer
 | [DesktopNotifications.Windows](https://github.com/pr8x/DesktopNotifications) 1.3 *(spike candidate)* | Windows toast notifications | MIT |
 | [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) 8.4 | MVVM helpers | MIT |
 | [xUnit.net](https://github.com/xunit/xunit) v3 *(tests only)* | Testing | Apache-2.0 |
-| [SkiaSharp](https://github.com/mono/SkiaSharp) / [HarfBuzzSharp](https://github.com/mono/SkiaSharp) | Rendering (via Avalonia) | MIT |
+| [SkiaSharp](https://github.com/mono/SkiaSharp) / [HarfBuzzSharp](https://github.com/mono/SkiaSharp) | Rendering (via Avalonia), PDF export | MIT |
 
 ## Evaluated and rejected
 

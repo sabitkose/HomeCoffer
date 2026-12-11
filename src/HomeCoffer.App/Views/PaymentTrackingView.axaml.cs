@@ -45,6 +45,7 @@ public partial class PaymentTrackingView : UserControl
         if (_screen is not null)
         {
             _screen.PropertyChanged += OnScreenChanged;
+            _screen.FileSaver = new WindowFileSaver(this);
         }
     }
 
