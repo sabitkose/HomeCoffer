@@ -20,6 +20,9 @@
     <ProjectReference Include="..\HomeCoffer.ExchangeRates\HomeCoffer.ExchangeRates.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <AvaloniaResource Include="Assets\logo.png" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- UI strings: English is the neutral resource; translations sit next to it (Strings.tr.resx, ...). -->
     <EmbeddedResource Update="Resources\Strings.resx">
       <StronglyTypedFileName>$(IntermediateOutputPath)Strings.Designer.cs</StronglyTypedFileName>
