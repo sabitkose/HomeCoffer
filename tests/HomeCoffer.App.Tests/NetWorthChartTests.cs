@@ -72,6 +72,29 @@ public sealed class NetWorthChartTests : EditorFixture
         Assert.Contains("125", dashboard.Chart.SummaryText);
     }
 
+    [Theory]
+    [InlineData(ChartMode.Breakdown)]
+    [InlineData(ChartMode.Compare)]
+    public void The_chart_is_drawable_when_the_view_hears_of_new_marks(ChartMode mode)
+    {
+        var wallet = AddWallet(Store);
+        Count(Store, D(2026, 1, 1), new SnapshotAccountLine(wallet.Id, 4000m));
+        Count(Store, D(2026, 6, 1), new SnapshotAccountLine(wallet.Id, 5000m));
+        var chart = Open().Chart;
+        var drawable = false;
+        chart.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(chart.Marks))
+            {
+                drawable = chart.HasChart;
+            }
+        };
+
+        chart.SelectedMode = chart.Modes.Single(m => m.Mode == mode);
+
+        Assert.True(drawable);
+    }
+
     [Fact]
     public void A_tenfold_rise_suggests_the_log_scale_until_it_is_chosen()
     {
