@@ -16,7 +16,7 @@ Available now:
 - Payment tracking: a 12-month grid of planned and actual income and expenses, with recurring entries.
 - Debts: personal debts, loans and credit cards (statements, minimum and partial payments).
 - Asset history: periodic counts of cash, bank, metals, crypto and receivables in multiple currencies,
-  with online exchange rates, change history and CSV / Excel export.
+  with online exchange rates, change history, CSV / Excel export and CSV import.
 - Dashboard with net worth, "My assets" and debt summaries.
 - Setup wizard (or `--demo` sample data); localized UI (English and Turkish), regional formats follow the OS.
 

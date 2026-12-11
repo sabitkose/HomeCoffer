@@ -890,4 +890,50 @@ Hata: {1}</value></data>
   <data name="Setup_RestoreHint" xml:space="preserve">
     <value>Yedek dosyasını seçin ve kurtarma anahtarınızı girin.</value>
   </data>
+  <data name="Import_Button" xml:space="preserve"><value>İçe aktar</value></data>
+  <data name="Import_Title" xml:space="preserve"><value>Sayımları içe aktar</value></data>
+  <data name="Import_Hint" xml:space="preserve"><value>Başlık satırlı, UTF-8 CSV dosyaları. Tarih 2026-01-31 biçiminde, ondalık ayırıcı nokta. Bakiye dosyasında date, account, unit ve amount sütunları olmalı.</value></data>
+  <data name="Import_BalancesFile" xml:space="preserve"><value>Bakiye dosyası</value></data>
+  <data name="Import_RatesFile" xml:space="preserve"><value>Kur ve borç dosyası (isteğe bağlı)</value></data>
+  <data name="Import_Choose" xml:space="preserve"><value>Dosya seç…</value></data>
+  <data name="Import_NoFile" xml:space="preserve"><value>Dosya seçilmedi</value></data>
+  <data name="Import_Continue" xml:space="preserve"><value>Devam</value></data>
+  <data name="Import_Back" xml:space="preserve"><value>Geri</value></data>
+  <data name="Import_Summary" xml:space="preserve"><value>Eklenecek sayım: {0}. Yeni hesap: {1}.</value></data>
+  <data name="Import_Skipped" xml:space="preserve"><value>Zaten sayımı var, atlanacak: {0}</value></data>
+  <data name="Import_NewAccounts" xml:space="preserve"><value>Yeni hesaplar</value></data>
+  <data name="Import_Cost" xml:space="preserve"><value>Alış tutarı ({0}), {1}</value></data>
+  <data name="Import_MissingRates" xml:space="preserve"><value>Bulunamayan kurlar</value></data>
+  <data name="Import_Rate" xml:space="preserve"><value>{0}: 1 {1} = ? {2}</value></data>
+  <data name="Import_RatesNeeded" xml:space="preserve"><value>Eksik kurları girin.</value></data>
+  <data name="Import_CostMissing" xml:space="preserve"><value>{0} için alış tutarını girin.</value></data>
+  <data name="Import_NegativeKind" xml:space="preserve"><value>{0} hesabında eksi tutar var; yalnızca banka hesabında olabilir.</value></data>
+  <data name="Import_NothingHeld" xml:space="preserve"><value>{0} dosyada hiç dolu görünmüyor; Nakit ya da Banka hesabı seçin.</value></data>
+  <data name="Import_DateRefused" xml:space="preserve"><value>{0} sayımı bu hesaplarla kaydedilemiyor.</value></data>
+  <data name="Import_Done" xml:space="preserve"><value>İçe aktarılan sayım: {0}.</value></data>
+  <data name="Import_ErrorLine" xml:space="preserve"><value>{0}, {1}. satır: {2}</value></data>
+  <data name="Import_MoreErrors" xml:space="preserve"><value>…ve {0} hata daha.</value></data>
+  <data name="Import_Error_NotUtf8" xml:space="preserve"><value>Dosya UTF-8 değil. "CSV UTF-8" olarak kaydedin.</value></data>
+  <data name="Import_Error_MissingColumn" xml:space="preserve"><value>Eksik sütun: {0}. Hücreler virgülle ayrılmalı.</value></data>
+  <data name="Import_Error_NoRows" xml:space="preserve"><value>Dosyada satır yok.</value></data>
+  <data name="Import_Error_BadDate" xml:space="preserve"><value>"{0}" tarihi okunamadı; 2026-01-31 biçimini kullanın.</value></data>
+  <data name="Import_Error_FutureDate" xml:space="preserve"><value>Tarih gelecekte.</value></data>
+  <data name="Import_Error_MissingName" xml:space="preserve"><value>Ad boş.</value></data>
+  <data name="Import_Error_BadUnit" xml:space="preserve"><value>"{0}" geçerli bir birim değil; para kodu ya da XAU-g kullanın.</value></data>
+  <data name="Import_Error_BadAmount" xml:space="preserve"><value>"{0}" tutarı okunamadı.</value></data>
+  <data name="Import_Error_BadKind" xml:space="preserve"><value>"{0}" bir hesap türü değil.</value></data>
+  <data name="Import_Error_BadLiquid" xml:space="preserve"><value>liquid sütunu true ya da false olmalı, "{0}" değil.</value></data>
+  <data name="Import_Error_BadType" xml:space="preserve"><value>type sütunu rate, debt ya da receivable olmalı, "{0}" değil.</value></data>
+  <data name="Import_Error_Duplicate" xml:space="preserve"><value>{0} aynı tarihte iki kez geçiyor.</value></data>
+  <data name="Import_Error_UnitMismatch" xml:space="preserve"><value>Birim {0} hesabına uymuyor.</value></data>
+  <data name="Import_Error_TwoUnits" xml:space="preserve"><value>{0} iki farklı birimle geçiyor; hesaplara farklı ad verin.</value></data>
+  <data name="Import_Error_SameName" xml:space="preserve"><value>{0} adında birden çok hesap var; owner sütununu doldurun.</value></data>
+  <data name="Import_Error_NotHeld" xml:space="preserve"><value>{0} bu tarihte henüz yoktu ya da kapanmıştı.</value></data>
+  <data name="Import_Error_Negative" xml:space="preserve"><value>{0} eksi tutar alamaz.</value></data>
+  <data name="Import_SaveSample" xml:space="preserve"><value>Örnek kaydet…</value></data>
+  <data name="Import_SampleBank" xml:space="preserve"><value>Banka hesabı</value></data>
+  <data name="Import_SampleCash" xml:space="preserve"><value>Nakit</value></data>
+  <data name="Import_SampleGold" xml:space="preserve"><value>Altın</value></data>
+  <data name="Import_SampleDebt" xml:space="preserve"><value>Araba taksiti</value></data>
+  <data name="Import_SampleReceivable" xml:space="preserve"><value>Arkadaşa verilen borç</value></data>
 </root>

@@ -113,6 +113,18 @@ public sealed partial class AssetsViewModel : ObservableObject
     [ObservableProperty]
     public partial string? ExportMessage { get; private set; }
 
+    /// <summary>Asks the person for a file to read; set by the view.</summary>
+    public Func<Task<PickedFile?>>? PickFile { get; set; }
+
+    [RelayCommand]
+    private void ImportSnapshots()
+    {
+        ExportMessage = null;
+        Dialog = new SnapshotImportViewModel(_store, this, _rates);
+    }
+
+    internal void ReportImport(int count) => ExportMessage = DisplayText.Format(Strings.Import_Done, count);
+
     [RelayCommand]
     private Task ExportBalances() => ExportAsync("homecoffer-balances.csv", "csv",
         stream => WriteCsv(stream, SnapshotExport.BalancesCsv(Snapshots, AllAssets(), _store.LoadFamilyMembers())));
@@ -133,11 +145,11 @@ public sealed partial class AssetsViewModel : ObservableObject
     });
 
     /// <summary>UTF-8 with a byte order mark, so Excel reads accents right.</summary>
-    private static void WriteCsv(Stream stream, string text) => stream.Write([.. System.Text.Encoding.UTF8.GetPreamble(), .. System.Text.Encoding.UTF8.GetBytes(text)]);
+    internal static void WriteCsv(Stream stream, string text) => stream.Write([.. System.Text.Encoding.UTF8.GetPreamble(), .. System.Text.Encoding.UTF8.GetBytes(text)]);
 
     private Dictionary<AssetId, Asset> AllAssets() => _store.LoadAssetStates().ToDictionary(s => s.Asset.Id, s => s.Asset);
 
-    private async Task ExportAsync(string suggestedName, string extension, Action<Stream> write)
+    internal async Task ExportAsync(string suggestedName, string extension, Action<Stream> write)
     {
         if (FileSaver is not { } saver)
         {
