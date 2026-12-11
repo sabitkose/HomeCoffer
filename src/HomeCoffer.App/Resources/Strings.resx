@@ -890,4 +890,50 @@ Error: {1}</value></data>
   <data name="Setup_RestoreHint" xml:space="preserve">
     <value>Choose the backup file and enter your recovery key.</value>
   </data>
+  <data name="Import_Button" xml:space="preserve"><value>Import</value></data>
+  <data name="Import_Title" xml:space="preserve"><value>Import snapshots</value></data>
+  <data name="Import_Hint" xml:space="preserve"><value>CSV files with a header row, in UTF-8. Dates as 2026-01-31, a dot as the decimal separator. The balances file needs the columns date, account, unit and amount.</value></data>
+  <data name="Import_BalancesFile" xml:space="preserve"><value>Balances file</value></data>
+  <data name="Import_RatesFile" xml:space="preserve"><value>Rates and debts file (optional)</value></data>
+  <data name="Import_Choose" xml:space="preserve"><value>Choose file…</value></data>
+  <data name="Import_NoFile" xml:space="preserve"><value>No file chosen</value></data>
+  <data name="Import_Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Import_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Import_Summary" xml:space="preserve"><value>Snapshots to add: {0}. New accounts: {1}.</value></data>
+  <data name="Import_Skipped" xml:space="preserve"><value>Already counted, skipped: {0}</value></data>
+  <data name="Import_NewAccounts" xml:space="preserve"><value>New accounts</value></data>
+  <data name="Import_Cost" xml:space="preserve"><value>Bought for ({0}), on {1}</value></data>
+  <data name="Import_MissingRates" xml:space="preserve"><value>Rates that could not be found</value></data>
+  <data name="Import_Rate" xml:space="preserve"><value>{0}: 1 {1} = ? {2}</value></data>
+  <data name="Import_RatesNeeded" xml:space="preserve"><value>Enter the missing rates.</value></data>
+  <data name="Import_CostMissing" xml:space="preserve"><value>Enter what {0} was bought for.</value></data>
+  <data name="Import_NegativeKind" xml:space="preserve"><value>{0} has a negative amount; only a bank account can.</value></data>
+  <data name="Import_NothingHeld" xml:space="preserve"><value>{0} never holds anything in the file; choose Cash or Bank account.</value></data>
+  <data name="Import_DateRefused" xml:space="preserve"><value>The snapshot of {0} cannot be saved with these accounts.</value></data>
+  <data name="Import_Done" xml:space="preserve"><value>Snapshots imported: {0}.</value></data>
+  <data name="Import_ErrorLine" xml:space="preserve"><value>{0}, line {1}: {2}</value></data>
+  <data name="Import_MoreErrors" xml:space="preserve"><value>…and {0} more.</value></data>
+  <data name="Import_Error_NotUtf8" xml:space="preserve"><value>The file is not UTF-8 text. Save it as "CSV UTF-8".</value></data>
+  <data name="Import_Error_MissingColumn" xml:space="preserve"><value>Missing columns: {0}. Cells are separated by commas.</value></data>
+  <data name="Import_Error_NoRows" xml:space="preserve"><value>The file has no rows.</value></data>
+  <data name="Import_Error_BadDate" xml:space="preserve"><value>The date "{0}" cannot be read; use 2026-01-31.</value></data>
+  <data name="Import_Error_FutureDate" xml:space="preserve"><value>The date is in the future.</value></data>
+  <data name="Import_Error_MissingName" xml:space="preserve"><value>The name is empty.</value></data>
+  <data name="Import_Error_BadUnit" xml:space="preserve"><value>"{0}" is not a unit; use a currency code or XAU-g.</value></data>
+  <data name="Import_Error_BadAmount" xml:space="preserve"><value>The amount "{0}" cannot be read.</value></data>
+  <data name="Import_Error_BadKind" xml:space="preserve"><value>"{0}" is not an account kind.</value></data>
+  <data name="Import_Error_BadLiquid" xml:space="preserve"><value>liquid must be true or false, not "{0}".</value></data>
+  <data name="Import_Error_BadType" xml:space="preserve"><value>type must be rate, debt or receivable, not "{0}".</value></data>
+  <data name="Import_Error_Duplicate" xml:space="preserve"><value>{0} appears twice on the same date.</value></data>
+  <data name="Import_Error_UnitMismatch" xml:space="preserve"><value>The unit does not fit the account {0}.</value></data>
+  <data name="Import_Error_TwoUnits" xml:space="preserve"><value>{0} has two units; give the accounts different names.</value></data>
+  <data name="Import_Error_SameName" xml:space="preserve"><value>More than one account is called {0}; fill the owner column.</value></data>
+  <data name="Import_Error_NotHeld" xml:space="preserve"><value>{0} was not held on this date.</value></data>
+  <data name="Import_Error_Negative" xml:space="preserve"><value>{0} cannot have a negative amount.</value></data>
+  <data name="Import_SaveSample" xml:space="preserve"><value>Save sample…</value></data>
+  <data name="Import_SampleBank" xml:space="preserve"><value>Bank account</value></data>
+  <data name="Import_SampleCash" xml:space="preserve"><value>Cash</value></data>
+  <data name="Import_SampleGold" xml:space="preserve"><value>Gold</value></data>
+  <data name="Import_SampleDebt" xml:space="preserve"><value>Car instalment</value></data>
+  <data name="Import_SampleReceivable" xml:space="preserve"><value>Lent to a friend</value></data>
 </root>

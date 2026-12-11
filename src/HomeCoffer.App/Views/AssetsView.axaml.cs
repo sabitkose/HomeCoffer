@@ -1,7 +1,10 @@
+using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
 
 namespace HomeCoffer.App.Views;
@@ -16,8 +19,32 @@ public partial class AssetsView : UserControl
             if (DataContext is ViewModels.AssetsViewModel screen)
             {
                 screen.FileSaver = new WindowFileSaver(this);
+                screen.PickFile = PickFileAsync;
             }
         };
+    }
+
+    private async Task<ViewModels.PickedFile?> PickFileAsync()
+    {
+        if (TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } storage)
+        {
+            return null;
+        }
+
+        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            AllowMultiple = false,
+            FileTypeFilter = [new FilePickerFileType("CSV") { Patterns = ["*.csv"] }, FilePickerFileTypes.All],
+        });
+        if (files.Count != 1)
+        {
+            return null;
+        }
+
+        await using var stream = await files[0].OpenReadAsync();
+        using var copy = new MemoryStream();
+        await stream.CopyToAsync(copy);
+        return new ViewModels.PickedFile(files[0].Name, copy.ToArray());
     }
 
     // A dialog is created when Dialog is set: put the keyboard focus in its first field.

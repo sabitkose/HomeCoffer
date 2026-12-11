@@ -120,6 +120,7 @@
                        VerticalAlignment="Center" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
               <Button Content="{x:Static res:Strings.Snapshots_Units}" Command="{Binding EditUnitsCommand}" />
+              <Button Content="{x:Static res:Strings.Import_Button}" Command="{Binding ImportSnapshotsCommand}" />
               <Button Content="{x:Static res:Strings.Snapshots_New}" Command="{Binding NewSnapshotCommand}"
                       Background="{DynamicResource AccentFillBrush}" Foreground="{DynamicResource OnFillBrush}" FontWeight="SemiBold" />
             </StackPanel>
@@ -129,8 +130,8 @@
             <Button Content="{x:Static res:Strings.Export_Balances}" Command="{Binding ExportBalancesCommand}" />
             <Button Content="{x:Static res:Strings.Export_RatesDebts}" Command="{Binding ExportRatesAndDebtsCommand}" />
             <Button Content="{x:Static res:Strings.Export_Excel}" Command="{Binding ExportExcelCommand}" />
-            <TextBlock Text="{Binding ExportMessage}" VerticalAlignment="Center" Classes="caption" />
           </StackPanel>
+          <TextBlock Text="{Binding ExportMessage}" Classes="caption" IsVisible="{Binding ExportMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
           <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding HasNoSnapshots}">
             <TextBlock Text="{x:Static res:Strings.Snapshots_None}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
             <Button Content="{x:Static res:Strings.Snapshots_First}" Command="{Binding NewSnapshotCommand}" />
@@ -253,6 +254,100 @@
     <!-- Asset dialogs (modal): one slot, one template per dialog -->
     <ContentControl Content="{Binding Dialog}">
       <ContentControl.DataTemplates>
+        <DataTemplate DataType="vm:SnapshotImportViewModel">
+          <Border Background="{DynamicResource OverlayBrush}">
+            <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="14" MaxWidth="720" Margin="16" Padding="20" VerticalAlignment="Center"
+                    BorderBrush="{DynamicResource DialogBorderBrush}" BorderThickness="1" BoxShadow="0 20 50 0 #40000000">
+              <DockPanel MaxHeight="840">
+                <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+                  <TextBlock Text="{x:Static res:Strings.Import_Title}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+                  <Button Grid.Column="1" Content="✕" Width="44" Height="44" Background="Transparent" Command="{Binding CancelCommand}"
+                          AutomationProperties.Name="{x:Static res:Strings.Modal_Close}" HotKey="Escape" />
+                </Grid>
+                <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
+                  <TextBlock Classes="fieldError" Text="{Binding Problem}" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                    <Button Content="{x:Static res:Strings.Editor_Cancel}" Command="{Binding CancelCommand}" />
+                    <Button Content="{x:Static res:Strings.Import_Continue}" Command="{Binding ContinueCommand}" IsVisible="{Binding IsChoosing}"
+                            IsEnabled="{Binding CanContinue}" Background="{DynamicResource AccentFillBrush}" Foreground="{DynamicResource OnFillBrush}" FontWeight="SemiBold" />
+                    <Button Content="{x:Static res:Strings.Import_Back}" Command="{Binding BackCommand}" IsVisible="{Binding IsReviewing}" />
+                    <Button Content="{x:Static res:Strings.Import_Button}" Command="{Binding ImportCommand}" IsVisible="{Binding IsReviewing}"
+                            IsEnabled="{Binding CanImport}" Background="{DynamicResource AccentFillBrush}" Foreground="{DynamicResource OnFillBrush}" FontWeight="SemiBold" />
+                  </StackPanel>
+                </StackPanel>
+                <ScrollViewer>
+                  <StackPanel Margin="0,0,12,0">
+                    <StackPanel Spacing="12" IsVisible="{Binding IsChoosing}">
+                      <TextBlock Classes="fieldHint" Text="{x:Static res:Strings.Import_Hint}" />
+                      <StackPanel Spacing="4">
+                        <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Import_BalancesFile}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <Button Content="{x:Static res:Strings.Import_Choose}" Command="{Binding ChooseBalancesCommand}" />
+                          <Button Content="{x:Static res:Strings.Import_SaveSample}" Command="{Binding SaveBalancesSampleCommand}" />
+                          <TextBlock Text="{Binding BalancesName}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </StackPanel>
+                      <StackPanel Spacing="4">
+                        <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Import_RatesFile}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <Button Content="{x:Static res:Strings.Import_Choose}" Command="{Binding ChooseRatesCommand}" />
+                          <Button Content="{x:Static res:Strings.Import_SaveSample}" Command="{Binding SaveRatesSampleCommand}" />
+                          <TextBlock Text="{Binding RatesName}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </StackPanel>
+                      <TextBlock Classes="caption" Text="{Binding SampleMessage}" IsVisible="{Binding SampleMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                      <ItemsControl ItemsSource="{Binding Errors}" IsVisible="{Binding HasErrors}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="x:String">
+                            <TextBlock Classes="fieldError" Text="{Binding}" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+
+                    <StackPanel Spacing="12" IsVisible="{Binding IsReviewing}">
+                      <TextBlock Text="{Binding SummaryText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                      <TextBlock Classes="fieldHint" Text="{Binding SkippedText}" IsVisible="{Binding SkippedText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                      <TextBlock Classes="fieldHint" Text="{x:Static res:Strings.SnapshotEditor_FetchingRates}" IsVisible="{Binding IsFetchingRates}" />
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Import_NewAccounts}" IsVisible="{Binding HasAccounts}" />
+                      <ItemsControl ItemsSource="{Binding Accounts}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:ImportAccountViewModel">
+                            <StackPanel Spacing="4" Margin="0,0,0,12">
+                              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                              <WrapPanel>
+                                <ComboBox ItemsSource="{Binding KindOptions}" SelectedItem="{Binding SelectedKind}" MinWidth="160" Margin="0,0,8,0"
+                                          AutomationProperties.Name="{x:Static res:Strings.AssetEditor_Kind}" />
+                                <ComboBox ItemsSource="{Binding OwnerOptions}" SelectedItem="{Binding SelectedOwner}" MinWidth="140" Margin="0,0,8,0"
+                                          IsVisible="{Binding HasOwners}" AutomationProperties.Name="{x:Static res:Strings.AssetEditor_Owner}" />
+                                <CheckBox Content="{x:Static res:Strings.AssetEditor_Liquid}" IsChecked="{Binding IsLiquid}" />
+                              </WrapPanel>
+                              <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasCost}">
+                                <TextBlock Classes="caption" Text="{Binding CostLabel}" VerticalAlignment="Center" />
+                                <TextBox Text="{Binding CostText}" Width="160" AutomationProperties.Name="{Binding CostLabel}" />
+                              </StackPanel>
+                            </StackPanel>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <TextBlock Classes="fieldLabel" Text="{x:Static res:Strings.Import_MissingRates}" IsVisible="{Binding HasMissingRates}" />
+                      <ItemsControl ItemsSource="{Binding MissingRates}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:ImportRateViewModel">
+                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,6">
+                              <TextBlock Text="{Binding Label}" Width="320" VerticalAlignment="Center" TextWrapping="Wrap" />
+                              <TextBox Text="{Binding Text}" Width="160" AutomationProperties.Name="{Binding Label}" />
+                            </StackPanel>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </StackPanel>
+                </ScrollViewer>
+              </DockPanel>
+            </Border>
+          </Border>
+        </DataTemplate>
         <DataTemplate DataType="vm:SnapshotEditorViewModel">
           <Border Background="{DynamicResource OverlayBrush}">
             <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="14" MaxWidth="820" Margin="16" Padding="20" VerticalAlignment="Center"
