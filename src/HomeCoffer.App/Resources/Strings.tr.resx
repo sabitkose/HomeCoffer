@@ -77,6 +77,7 @@
   <data name="Section_AddItem" xml:space="preserve"><value>+ Kalem ekle</value></data>
   <data name="Section_AddItemTo" xml:space="preserve"><value>{0} bölümüne kalem ekle</value></data>
   <data name="Row_Edit" xml:space="preserve"><value>{0} kalemini düzenle</value></data>
+  <data name="Row_ReorderHint" xml:space="preserve"><value>Sıralamak için sürükleyin ya da Alt+↑ / Alt+↓.</value></data>
   <data name="Notice_HiddenAfterSave" xml:space="preserve"><value>Kaydedildi. Bu yılda kaydı olmadığı için gizli; görmek için Tümünü göster'i açın.</value></data>
   <data name="Kind_Income" xml:space="preserve"><value>Gelir</value></data>
   <data name="Kind_Expense" xml:space="preserve"><value>Gider</value></data>

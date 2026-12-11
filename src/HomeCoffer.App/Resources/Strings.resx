@@ -77,6 +77,7 @@
   <data name="Section_AddItem" xml:space="preserve"><value>+ Add item</value></data>
   <data name="Section_AddItemTo" xml:space="preserve"><value>Add an item to {0}</value></data>
   <data name="Row_Edit" xml:space="preserve"><value>Edit {0}</value></data>
+  <data name="Row_ReorderHint" xml:space="preserve"><value>Drag, or press Alt+Up / Alt+Down, to reorder.</value></data>
   <data name="Notice_HiddenAfterSave" xml:space="preserve"><value>Saved. It has nothing in this year, so it is hidden; turn on Show all to see it.</value></data>
   <data name="Kind_Income" xml:space="preserve"><value>Income</value></data>
   <data name="Kind_Expense" xml:space="preserve"><value>Expense</value></data>

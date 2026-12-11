@@ -40,6 +40,20 @@
       <Setter Property="StrokeJoin" Value="Round" />
     </Style>
 
+    <!-- Grid lines, with the mark showing where a dragged line would land. -->
+    <Style Selector="Border.line">
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+    <Style Selector="Border.line.dropAbove">
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="BorderThickness" Value="0,3,0,1" />
+    </Style>
+    <Style Selector="Border.line.dropBelow">
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="BorderThickness" Value="0,0,0,3" />
+    </Style>
+
     <!-- Grid cells: colour and icon by status. -->
     <Style Selector="Button.cell">
       <Setter Property="Width" Value="{StaticResource CellWidth}" />
@@ -249,15 +263,16 @@
                 </DataTemplate>
 
                 <DataTemplate DataType="vm:LineRowViewModel">
-                  <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1">
+                  <Border Classes="line">
                     <StackPanel Orientation="Horizontal">
-                      <!-- Row label -->
-                      <Border Width="{StaticResource LabelWidth}" Padding="{Binding LabelPadding}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0"
+                      <!-- Row label: stored items and groups are dragged by it. -->
+                      <Border Classes="rowLabel" Width="{StaticResource LabelWidth}" Padding="{Binding LabelPadding}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,1,0"
                               Background="{DynamicResource SurfaceBrush}" ZIndex="1" RenderTransform="{StaticResource StickyShift}">
                         <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                           <Button IsVisible="{Binding HasToggle}" Command="{Binding ToggleCommand}" Width="28" Height="28" Padding="0"
                                   Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="6"
-                                  AutomationProperties.Name="{Binding ToggleLabel}">
+                                  AutomationProperties.Name="{Binding ToggleLabel}"
+                                  AutomationProperties.HelpText="{Binding ReorderHint}">
                             <Panel>
                               <Path Classes="icon" Data="{StaticResource IconChevron}" Stroke="{DynamicResource TextLabelBrush}" Width="12" Height="12"
                                     IsVisible="{Binding IsExpanded}" />
@@ -270,7 +285,8 @@
                             <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
                           </StackPanel>
                           <Button IsVisible="{Binding IsItem}" Command="{Binding EditCommand}"
-                                  AutomationProperties.Name="{Binding EditLabel}" ToolTip.Tip="{Binding EditLabel}"
+                                  AutomationProperties.Name="{Binding EditLabel}" ToolTip.Tip="{Binding EditTip}"
+                                  AutomationProperties.HelpText="{Binding ReorderHint}"
                                   Background="Transparent" Padding="4,2" MaxWidth="230" HorizontalContentAlignment="Left">
                             <StackPanel Spacing="2">
                               <TextBlock Text="{Binding Label}" FontWeight="Medium" Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" />
