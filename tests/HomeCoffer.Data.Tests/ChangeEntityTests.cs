@@ -82,7 +82,7 @@ public sealed class ChangeEntityTests : IDisposable
             using (var db = BudgetDatabase.OpenFile(path))
             {
                 NewStore(db).SaveFamilyMembers([new FamilyMember(FamilyMemberId.New(), "Mum")]);
-                db.Execute("DROP TABLE goals; DROP TABLE entity_versions; DROP TABLE conflicts; DROP TABLE sync_positions; ALTER TABLE change_log DROP COLUMN seen; PRAGMA user_version = 8;");
+                db.Execute("DROP TABLE budget_years; DROP TABLE goals; DROP TABLE entity_versions; DROP TABLE conflicts; DROP TABLE sync_positions; ALTER TABLE change_log DROP COLUMN seen; PRAGMA user_version = 8;");
             }
 
             using var reopened = BudgetDatabase.OpenFile(path);

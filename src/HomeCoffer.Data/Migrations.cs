@@ -303,5 +303,8 @@ internal static class Migrations
             date TEXT NOT NULL,
             sort_order INTEGER NOT NULL);
         """,
+        """
+        CREATE TABLE budget_years (start_year INTEGER PRIMARY KEY NOT NULL);
+        """,
     ];
 }

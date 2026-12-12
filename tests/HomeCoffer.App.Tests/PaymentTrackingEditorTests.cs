@@ -105,7 +105,7 @@ public sealed class PaymentTrackingEditorTests : EditorFixture
         editor.SaveCommand.Execute(null);
         Assert.NotNull(Screen.Notice);
 
-        Screen.SelectedYear = Screen.Years[0];
+        Screen.SelectedYear = new BudgetYear(2027, 1);
 
         Assert.Null(Screen.Notice);
     }

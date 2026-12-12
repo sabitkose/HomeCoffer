@@ -134,6 +134,12 @@ internal static class ChangeApplier
                 run.Exec("UPDATE asset_accounts SET owner_id = NULL WHERE owner_id = $id;", ("$id", At(root, "id")));
                 run.Exec("DELETE FROM family_members WHERE id = $id;", ("$id", At(root, "id")));
                 break;
+            case "YearAdded":
+                run.Exec("INSERT INTO budget_years (start_year) VALUES ($year) ON CONFLICT DO NOTHING;", ("$year", At(root, "year")));
+                break;
+            case "YearRemoved":
+                run.Exec("DELETE FROM budget_years WHERE start_year = $year;", ("$year", At(root, "year")));
+                break;
             case "GoalAdded":
             case "GoalChanged":
                 run.Upsert("goals", ["id"], [C("id", "id"), C("metric", "metric"), C("target", "target"), C("unit", "unit"), C("date", "date")], root,

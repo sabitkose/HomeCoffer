@@ -42,6 +42,8 @@ internal static class ChangeEntity
         ["SnapshotAdded"] = ("snapshots", "id"),
         ["SnapshotChanged"] = ("snapshots", "id"),
         ["SnapshotDeleted"] = ("snapshots", "id"),
+        ["YearAdded"] = ("budget_years", "year"),
+        ["YearRemoved"] = ("budget_years", "year"),
         ["GoalAdded"] = ("goals", "id"),
         ["GoalChanged"] = ("goals", "id"),
         ["GoalDeleted"] = ("goals", "id"),

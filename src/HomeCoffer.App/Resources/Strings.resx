@@ -9,6 +9,12 @@
   <data name="PaymentTracking_Title" xml:space="preserve"><value>Payment Tracking</value></data>
   <data name="PaymentTracking_Today" xml:space="preserve"><value>Today: {0}</value></data>
   <data name="Year" xml:space="preserve"><value>Year</value></data>
+  <data name="Year_Add" xml:space="preserve"><value>Add year</value></data>
+  <data name="Year_Remove" xml:space="preserve"><value>Remove year</value></data>
+  <data name="Year_Create" xml:space="preserve"><value>Create</value></data>
+  <data name="Year_EmptyTitle" xml:space="preserve"><value>No year yet</value></data>
+  <data name="Year_EmptyHint" xml:space="preserve"><value>Create the year you want to track; it can be a past or a future year.</value></data>
+  <data name="Year_StartYear" xml:space="preserve"><value>Year</value></data>
   <data name="ShowAll" xml:space="preserve"><value>Show all</value></data>
   <data name="Column_Item" xml:space="preserve"><value>Item</value></data>
   <data name="Column_Annual" xml:space="preserve"><value>Annual</value></data>
@@ -473,6 +479,7 @@
   <data name="Setup_MonthStartHint" xml:space="preserve"><value>For example 15 if you budget from payday to payday.</value></data>
   <data name="Setup_YearStartMonth" xml:space="preserve"><value>The budget year starts in</value></data>
   <data name="Setup_ItemsHint" xml:space="preserve"><value>Untick what you do not need. An amount is optional; items without one are added without a planned amount.</value></data>
+  <data name="Setup_StartYear" xml:space="preserve"><value>Which year do you start with?</value></data>
   <data name="Setup_Name" xml:space="preserve"><value>Name</value></data>
   <data name="Setup_Amount" xml:space="preserve"><value>Amount</value></data>
   <data name="Setup_FirstMonth" xml:space="preserve"><value>First month</value></data>
