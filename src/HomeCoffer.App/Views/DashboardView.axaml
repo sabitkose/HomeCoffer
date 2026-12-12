@@ -39,6 +39,11 @@
       <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
+    <Style Selector="Border.ghost">
+      <Setter Property="Background" Value="{DynamicResource SurfaceSubtleBrush}" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
   </UserControl.Styles>
 
   <DockPanel Margin="24">
@@ -49,14 +54,52 @@
 
     <ScrollViewer>
       <StackPanel Spacing="12">
-        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" MaxWidth="560"
-                HorizontalAlignment="Left" IsVisible="{Binding HasNoSnapshots}">
-          <StackPanel Spacing="12">
-            <TextBlock Text="{x:Static res:Strings.Dashboard_NoSnapshots}" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
-            <Button Content="{x:Static res:Strings.Dashboard_FirstSnapshot}" Command="{Binding FirstSnapshotCommand}"
-                    Background="{DynamicResource AccentFillBrush}" Foreground="{DynamicResource OnFillBrush}" FontWeight="SemiBold" />
+        <StackPanel Spacing="12" IsVisible="{Binding HasNoSnapshots}">
+          <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" MaxWidth="560"
+                  HorizontalAlignment="Left">
+            <StackPanel Spacing="12">
+              <TextBlock Text="{x:Static res:Strings.Dashboard_NoSnapshots}" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
+              <Button Content="{x:Static res:Strings.Dashboard_FirstSnapshot}" Command="{Binding FirstSnapshotCommand}"
+                      Background="{DynamicResource AccentFillBrush}" Foreground="{DynamicResource OnFillBrush}" FontWeight="SemiBold" />
+            </StackPanel>
+          </Border>
+          <!-- Placeholder skeleton: shows the shape of the cards and chart before the first snapshot. -->
+          <StackPanel Spacing="12" IsHitTestVisible="False" Opacity="0.6" AutomationProperties.AccessibilityView="Raw">
+            <ctl:StretchWrapPanel>
+            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" MinWidth="280">
+              <StackPanel Spacing="10">
+                <Border Classes="ghost" Width="110" Height="16" />
+                <Border Classes="ghost" Width="170" Height="18" />
+                <Border Classes="ghost" Width="210" Height="26" />
+                <Border Classes="ghost" Width="150" Height="12" />
+              </StackPanel>
+            </Border>
+            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" MinWidth="280">
+              <StackPanel Spacing="10">
+                <Border Classes="ghost" Width="110" Height="16" />
+                <Border Classes="ghost" Width="170" Height="18" />
+                <Border Classes="ghost" Width="210" Height="26" />
+                <Border Classes="ghost" Width="150" Height="12" />
+              </StackPanel>
+            </Border>
+            </ctl:StretchWrapPanel>
+            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
+              <StackPanel Spacing="12">
+                <Border Classes="ghost" Width="140" Height="16" />
+                <StackPanel Orientation="Horizontal" Spacing="12" Height="120">
+                <Border Classes="ghost" Width="28" Height="40" VerticalAlignment="Bottom" />
+                <Border Classes="ghost" Width="28" Height="55" VerticalAlignment="Bottom" />
+                <Border Classes="ghost" Width="28" Height="48" VerticalAlignment="Bottom" />
+                <Border Classes="ghost" Width="28" Height="70" VerticalAlignment="Bottom" />
+                <Border Classes="ghost" Width="28" Height="64" VerticalAlignment="Bottom" />
+                <Border Classes="ghost" Width="28" Height="90" VerticalAlignment="Bottom" />
+                <Border Classes="ghost" Width="28" Height="84" VerticalAlignment="Bottom" />
+                <Border Classes="ghost" Width="28" Height="110" VerticalAlignment="Bottom" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
           </StackPanel>
-        </Border>
+        </StackPanel>
 
         <ItemsControl ItemsSource="{Binding Cards}">
           <ItemsControl.ItemsPanel>

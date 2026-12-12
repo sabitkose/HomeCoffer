@@ -41,6 +41,18 @@
       </Border>
       <TextBlock Text="{x:Static res:Strings.Chart_LogHint}" Foreground="{DynamicResource WarningBrush}" FontSize="13" IsVisible="{Binding SuggestLog}" />
       <TextBlock Text="{x:Static res:Strings.Chart_NeedTwo}" Foreground="{DynamicResource TextMutedBrush}" IsVisible="{Binding !HasChart}" />
+      <!-- Placeholder skeleton until there are two points to draw. -->
+      <StackPanel Orientation="Horizontal" Spacing="12" Height="120" Opacity="0.6" IsHitTestVisible="False"
+                  AutomationProperties.AccessibilityView="Raw" IsVisible="{Binding !HasChart}">
+          <Border Background="{DynamicResource SurfaceSubtleBrush}" CornerRadius="4" Width="28" Height="40" VerticalAlignment="Bottom" />
+          <Border Background="{DynamicResource SurfaceSubtleBrush}" CornerRadius="4" Width="28" Height="55" VerticalAlignment="Bottom" />
+          <Border Background="{DynamicResource SurfaceSubtleBrush}" CornerRadius="4" Width="28" Height="48" VerticalAlignment="Bottom" />
+          <Border Background="{DynamicResource SurfaceSubtleBrush}" CornerRadius="4" Width="28" Height="70" VerticalAlignment="Bottom" />
+          <Border Background="{DynamicResource SurfaceSubtleBrush}" CornerRadius="4" Width="28" Height="64" VerticalAlignment="Bottom" />
+          <Border Background="{DynamicResource SurfaceSubtleBrush}" CornerRadius="4" Width="28" Height="90" VerticalAlignment="Bottom" />
+          <Border Background="{DynamicResource SurfaceSubtleBrush}" CornerRadius="4" Width="28" Height="84" VerticalAlignment="Bottom" />
+          <Border Background="{DynamicResource SurfaceSubtleBrush}" CornerRadius="4" Width="28" Height="110" VerticalAlignment="Bottom" />
+      </StackPanel>
       <TextBlock Text="{Binding SummaryText}" Foreground="{DynamicResource TextMutedBrush}" FontSize="13" TextWrapping="Wrap" IsVisible="{Binding HasChart}" />
       <Grid IsVisible="{Binding HasChart}">
         <ContentControl x:Name="PlotHost" Height="300" IsVisible="{Binding !ShowTable}" />
