@@ -30,9 +30,9 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
         _time = time ?? throw new ArgumentNullException(nameof(time));
         _showDebts = showDebts;
         _showAssets = showAssets;
-        var currentYear = Calendar.YearOf(Today);
-        Years = [currentYear.Previous(), currentYear, currentYear.Next()];
-        SelectedYear = currentYear; // builds the grid
+        RefreshYears();
+        // With no year yet the screen shows the empty state; the current year only stands in for the selection.
+        SelectedYear = Years.Count > 0 ? Years.Contains(Calendar.YearOf(Today)) ? Calendar.YearOf(Today) : Years[^1] : Calendar.YearOf(Today);
     }
 
     private PeriodCalendar Calendar => _store.Calendar;
@@ -41,7 +41,18 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
 
     public string TodayText => DisplayText.Format(Strings.PaymentTracking_Today, DisplayText.LongDate(Today));
 
-    public IReadOnlyList<BudgetYear> Years { get; }
+    /// <summary>The years the household created plus every year that holds data, oldest first.</summary>
+    public ObservableCollection<BudgetYear> Years { get; } = [];
+
+    /// <summary>At least one year is listed; otherwise the screen offers only "Add year".</summary>
+    public bool HasYears => Years.Count > 0;
+
+    /// <summary>The year typed in the "Add year" box (its start year).</summary>
+    [ObservableProperty]
+    public partial decimal? NewYear { get; set; }
+
+    /// <summary>The selected year was created by the household and holds no record or plan, so it can be removed from the list.</summary>
+    public bool CanRemoveYear => HasYears && _store.LoadYears().Contains(SelectedYear.StartYear) && !YearHasData(SelectedYear);
 
     [ObservableProperty]
     public partial BudgetYear SelectedYear { get; set; }
@@ -84,6 +95,88 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
     {
         Notice = null;
         Rebuild();
+        OnPropertyChanged(nameof(CanRemoveYear));
+    }
+
+    /// <summary>Creates the year typed in the box (past or future) and selects it.</summary>
+    [RelayCommand]
+    private void AddYear()
+    {
+        if (NewYear is not { } typed || typed is < 1900 or > 2200)
+        {
+            return;
+        }
+
+        var year = new BudgetYear((int)typed, Calendar.Settings.YearStartMonth);
+        _store.AddYear(year.StartYear);
+        SelectYear(year);
+    }
+
+    /// <summary>Removes the selected year from the list; allowed only when it holds no record or plan.</summary>
+    [RelayCommand]
+    private void RemoveYear()
+    {
+        if (!CanRemoveYear)
+        {
+            return;
+        }
+
+        var removed = SelectedYear;
+        _store.RemoveYear(removed.StartYear);
+        RefreshYears();
+        SelectedYear = Years.LastOrDefault(y => y.StartYear < removed.StartYear, Years.Count > 0 ? Years[0] : Calendar.YearOf(Today));
+        Rebuild();
+        OnPropertyChanged(nameof(CanRemoveYear));
+    }
+
+    /// <summary>Selects a year, listing it first when it holds data. False when the year is not listed (nothing to show).</summary>
+    internal bool SelectYear(BudgetYear year)
+    {
+        RefreshYears();
+        if (!Years.Contains(year))
+        {
+            return false;
+        }
+
+        if (SelectedYear == year)
+        {
+            Rebuild();
+        }
+        else
+        {
+            SelectedYear = year;
+        }
+
+        OnPropertyChanged(nameof(CanRemoveYear));
+        return true;
+    }
+
+    private bool YearHasData(BudgetYear year) => DataMonths().Any(year.Contains);
+
+    /// <summary>Months that already hold something: records, card statements and plans that started by today.</summary>
+    private IEnumerable<BudgetMonth> DataMonths()
+    {
+        var thisMonth = Calendar.MonthOf(Today);
+        return _store.LoadAllRecords().Select(r => r.Month)
+            .Concat(_store.LoadStatements().Select(st => st.Month))
+            .Concat(_store.LoadItems().Select(i => i.Schedule.FirstMonth(Calendar)).Where(m => m <= thisMonth));
+    }
+
+    private void RefreshYears()
+    {
+        var wanted = YearList.Build(_store.LoadYears(), DataMonths(), Calendar);
+        if (wanted.SequenceEqual(Years))
+        {
+            return;
+        }
+
+        Years.Clear();
+        foreach (var year in wanted)
+        {
+            Years.Add(year);
+        }
+
+        OnPropertyChanged(nameof(HasYears));
     }
 
     partial void OnShowAllChanged(bool value)
@@ -94,6 +187,7 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
 
     internal void Rebuild()
     {
+        RefreshYears();
         var table = BuildTable(_collapsed);
         _grid = table.Grid;
         MonthHeaders.Clear();

@@ -582,6 +582,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         }
 
         _itemsBuiltFor = key;
+        StartYear ??= new PeriodCalendar(Period).YearOf(Today).StartYear;
         var current = new PeriodCalendar(Period).MonthOf(Today).Month;
         Items.Clear();
         foreach (var template in SetupTemplates.Items(Country.Code))
@@ -589,6 +590,10 @@ public sealed partial class SetupWizardViewModel : ObservableObject
             Items.Add(new SetupItemRowViewModel(template, Months, current));
         }
     }
+
+    /// <summary>The first tracking year to create (the current year is suggested); created when at least one item is ticked.</summary>
+    [ObservableProperty]
+    public partial decimal? StartYear { get; set; }
 
     private bool ValidateItems()
     {
@@ -861,6 +866,11 @@ public sealed partial class SetupWizardViewModel : ObservableObject
             SetupWriter.AddAssetsAndSnapshot(_staging, assets, main, rates.Where(r => r.Rate is not null).ToDictionary(r => r.Unit, r => r.Rate!.Value), Today,
                 Rates.Where(r => r.IsByHand).Select(r => r.Unit));
             SetupWriter.AddItems(_staging, items, main, Today);
+            if (items.Length > 0 && StartYear is { } startYear)
+            {
+                _staging.AddYear((int)startYear);
+            }
+
             if (Members.Count > 0)
             {
                 _staging.SaveFamilyMembers(Members.Select(m => new FamilyMember(m.Id, m.Name.Trim())).ToArray());

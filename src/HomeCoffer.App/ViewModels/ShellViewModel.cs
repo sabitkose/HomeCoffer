@@ -280,12 +280,11 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         {
             ShowPaymentTracking();
             var year = _store.Calendar.YearOf(payable.Month);
-            if (!PaymentTracking.Years.Contains(year))
+            if (!PaymentTracking.SelectYear(year))
             {
                 return;
             }
 
-            PaymentTracking.SelectedYear = year;
             switch (payable.Source)
             {
                 case PayableSource.Item:

@@ -10,6 +10,12 @@
   <data name="PaymentTracking_Today" xml:space="preserve"><value>Bugün: {0}</value></data>
   <data name="PaymentTracking_DemoBanner" xml:space="preserve"><value>Örnek veriler: kurgusal rakamlar. Değişiklikler bu cihazda kaydediliyor.</value></data>
   <data name="Year" xml:space="preserve"><value>Yıl</value></data>
+  <data name="Year_Add" xml:space="preserve"><value>Yıl ekle</value></data>
+  <data name="Year_Remove" xml:space="preserve"><value>Yılı kaldır</value></data>
+  <data name="Year_Create" xml:space="preserve"><value>Oluştur</value></data>
+  <data name="Year_EmptyTitle" xml:space="preserve"><value>Henüz yıl yok</value></data>
+  <data name="Year_EmptyHint" xml:space="preserve"><value>Takip etmek istediğiniz yılı oluşturun; geçmiş ya da gelecek bir yıl olabilir.</value></data>
+  <data name="Year_StartYear" xml:space="preserve"><value>Yıl</value></data>
   <data name="ShowAll" xml:space="preserve"><value>Tümünü göster</value></data>
   <data name="Column_Item" xml:space="preserve"><value>Kalem</value></data>
   <data name="Column_Annual" xml:space="preserve"><value>Yıllık</value></data>
@@ -474,6 +480,7 @@
   <data name="Setup_MonthStartHint" xml:space="preserve"><value>Örneğin maaş günden güne bütçe yapıyorsanız 15.</value></data>
   <data name="Setup_YearStartMonth" xml:space="preserve"><value>Bütçe yılı şu ayda başlar</value></data>
   <data name="Setup_ItemsHint" xml:space="preserve"><value>İstemediklerinizin işaretini kaldırın. Tutar isteğe bağlıdır; tutarsız kalemler planlı tutar olmadan eklenir.</value></data>
+  <data name="Setup_StartYear" xml:space="preserve"><value>Hangi yılla başlıyorsunuz?</value></data>
   <data name="Setup_Name" xml:space="preserve"><value>Ad</value></data>
   <data name="Setup_Amount" xml:space="preserve"><value>Tutar</value></data>
   <data name="Setup_FirstMonth" xml:space="preserve"><value>İlk ay</value></data>
