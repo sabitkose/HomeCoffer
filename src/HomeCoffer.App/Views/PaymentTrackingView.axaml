@@ -146,9 +146,6 @@
         </StackPanel>
       </Grid>
 
-      <Border DockPanel.Dock="Top" Background="{DynamicResource InfoBackgroundBrush}" BorderBrush="{DynamicResource InfoBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,10">
-        <TextBlock Text="{x:Static res:Strings.PaymentTracking_DemoBanner}" Foreground="{DynamicResource InfoTextBrush}" FontSize="13" />
-      </Border>
 
       <Border DockPanel.Dock="Top" Background="{DynamicResource OkBackgroundBrush}" BorderBrush="{DynamicResource OkBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,4,4,4"
               Margin="0,0,0,10" IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}">
