@@ -71,6 +71,28 @@ public sealed class ChangeLogTests : IDisposable
         return devices;
     }
 
+    [Fact]
+    public void Deleting_a_group_wins_over_a_rename_and_keeps_items_added_elsewhere()
+    {
+        var home = new Group(GroupId.New(), "Home", ItemKind.Expense, Try, null);
+        var bills = new Group(GroupId.New(), "Bills", ItemKind.Expense, Try, home.Id);
+        _storeA.AddGroup(home);
+        _storeA.AddGroup(bills);
+        Pump(_a, _b);
+
+        _storeA.DeleteGroup(bills.Id);
+        _storeB.RenameGroup(bills.Id, "Utilities");
+        _storeB.AddItem(Monthly("Water", ItemKind.Expense, TL(100), group: bills.Id));
+        Pump(_b, _a);
+        Pump(_a, _b);
+
+        foreach (var store in new[] { _storeA, _storeB })
+        {
+            Assert.Equal(home.Id, Assert.Single(store.LoadGroups()).Id);
+            Assert.Equal(home.Id, Assert.Single(store.LoadItems()).Group);
+        }
+    }
+
     private static Item Rent() => Monthly("Rent", ItemKind.Expense, TL(15000));
 
     [Fact]

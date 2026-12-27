@@ -303,7 +303,7 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
                 break;
             case GroupRow group:
                 var expanded = !collapsed.Contains(group.Group.Id);
-                rows.Add(LineRowViewModel.ForGroup(group, expanded, months, ToggleGroup));
+                rows.Add(LineRowViewModel.ForGroup(group, expanded, months, ToggleGroup, EditGroup));
                 if (expanded)
                 {
                     foreach (var child in group.Children)
@@ -483,6 +483,12 @@ public sealed partial class PaymentTrackingViewModel : ObservableObject
     {
         Notice = null;
         Editor = ItemEditorViewModel.ForExisting(_store, this, item);
+    }
+
+    internal void EditGroup(GroupId group)
+    {
+        Notice = null;
+        Details = new GroupEditorViewModel(_store, this, group);
     }
 
     internal void CloseEditor() => Editor = null;

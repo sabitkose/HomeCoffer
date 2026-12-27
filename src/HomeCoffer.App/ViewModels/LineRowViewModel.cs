@@ -52,6 +52,9 @@ public sealed class LineRowViewModel
 
     public bool IsItem => !IsGroup;
 
+    /// <summary>A group heading with nothing to open (the debt groups): text instead of a button.</summary>
+    public bool IsPlainHeading => IsGroup && EditCommand is null;
+
     /// <summary>Opens the item dialog; null on group lines.</summary>
     public IRelayCommand? EditCommand { get; private init; }
 
@@ -168,7 +171,7 @@ public sealed class LineRowViewModel
         };
     }
 
-    public static LineRowViewModel ForGroup(GroupRow row, bool expanded, IReadOnlyList<BudgetMonth> months, Action<GroupId> toggle)
+    public static LineRowViewModel ForGroup(GroupRow row, bool expanded, IReadOnlyList<BudgetMonth> months, Action<GroupId> toggle, Action<GroupId> edit)
     {
         var group = row.Group;
         var cells = row.Cells.Select((cell, i) => CellViewModel.ForGroup(group.Name, months[i], cell)).ToArray();
@@ -179,6 +182,8 @@ public sealed class LineRowViewModel
             Order = new RowOrder(group.Id.Value, IsGroup: true, group.Kind, group.Parent),
             ToggleLabel = DisplayText.Format(expanded ? Strings.Group_Collapse : Strings.Group_Expand, group.Name),
             ToggleCommand = new RelayCommand(() => toggle(group.Id)),
+            EditCommand = new RelayCommand(() => edit(group.Id)),
+            EditLabel = DisplayText.Format(Strings.Row_Edit, group.Name),
         };
     }
 }
