@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:res="using:HomeCoffer.App.Resources"
+             xmlns:controls="using:HomeCoffer.App.Views.Controls"
              xmlns:vm="using:HomeCoffer.App.ViewModels"
              xmlns:ctl="using:HomeCoffer.App.Views.Controls"
              x:Class="HomeCoffer.App.Views.DebtsView"
@@ -111,8 +112,7 @@
     <DataTemplate x:Key="LoanHistoryRow" x:DataType="vm:LoanHistoryRowViewModel">
       <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
         <TextBlock Text="{Binding Text}" FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap" />
-        <Button Grid.Column="1" Content="{x:Static res:Strings.LoanEditor_DeleteRow}" Command="{Binding DeleteCommand}"
-                IsVisible="{Binding CanDelete}" AutomationProperties.Name="{Binding DeleteLabel}" Foreground="{DynamicResource DangerBrush}" Background="Transparent" />
+        <controls:RowDeletionButtons Grid.Column="1" DataContext="{Binding Deletion}" IsVisible="{Binding $parent[Grid].((vm:LoanHistoryRowViewModel)DataContext).CanDelete}" />
       </Grid>
     </DataTemplate>
   </UserControl.Resources>
@@ -548,8 +548,7 @@
                         <DataTemplate x:DataType="vm:DebtIncreaseRowViewModel">
                           <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
                             <TextBlock Text="{Binding Text}" FontSize="13" VerticalAlignment="Center" />
-                            <Button Grid.Column="1" Content="{x:Static res:Strings.DebtEditor_DeleteIncrease}" Command="{Binding DeleteCommand}"
-                                    AutomationProperties.Name="{Binding DeleteLabel}" Foreground="{DynamicResource DangerBrush}" Background="Transparent" />
+                            <controls:RowDeletionButtons Grid.Column="1" DataContext="{Binding Deletion}" />
                           </Grid>
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>

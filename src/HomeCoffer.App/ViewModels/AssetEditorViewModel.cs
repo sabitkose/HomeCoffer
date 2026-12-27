@@ -13,7 +13,7 @@ using HomeCoffer.Domain.Monetary;
 namespace HomeCoffer.App.ViewModels;
 
 /// <summary>One trade or value record in the asset dialog; <see cref="EditCommand"/> opens its own dialog.</summary>
-public sealed record AssetHistoryRowViewModel(string Text, IRelayCommand? EditCommand, string EditLabel, IRelayCommand DeleteCommand, string DeleteLabel)
+public sealed record AssetHistoryRowViewModel(string Text, IRelayCommand? EditCommand, string EditLabel, RowDeletion Deletion)
 {
     public bool CanEdit => EditCommand is not null;
 }
@@ -459,7 +459,7 @@ public sealed partial class AssetEditorViewModel : ObservableObject
             var text = AssetText.Trade(state.Asset, trade);
             Trades.Add(new AssetHistoryRowViewModel(text, new RelayCommand(() => _screen.EditTrade(id, trade.Id)),
                 DisplayText.Format(Strings.AssetEditor_EditRowLabel, text),
-                new RelayCommand(() => DeleteRow(() => _store.DeleteTrade(trade.Id))), DisplayText.Format(Strings.LoanEditor_DeleteRowLabel, text)));
+                new RowDeletion(() => DeleteRow(() => _store.DeleteTrade(trade.Id)), DisplayText.Format(Strings.LoanEditor_DeleteRowLabel, text))));
         }
 
         foreach (var value in state.Values)
@@ -467,7 +467,7 @@ public sealed partial class AssetEditorViewModel : ObservableObject
             var text = AssetText.Value(value);
             Values.Add(new AssetHistoryRowViewModel(text, new RelayCommand(() => _screen.EditValue(id, value.Id)),
                 DisplayText.Format(Strings.AssetEditor_EditRowLabel, text),
-                new RelayCommand(() => DeleteRow(() => _store.DeleteAssetValue(value.Id))), DisplayText.Format(Strings.LoanEditor_DeleteRowLabel, text)));
+                new RowDeletion(() => DeleteRow(() => _store.DeleteAssetValue(value.Id)), DisplayText.Format(Strings.LoanEditor_DeleteRowLabel, text))));
         }
     }
 

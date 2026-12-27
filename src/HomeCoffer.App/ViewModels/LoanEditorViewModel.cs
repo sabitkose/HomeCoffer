@@ -11,10 +11,10 @@ using HomeCoffer.Domain.Loans;
 
 namespace HomeCoffer.App.ViewModels;
 
-/// <summary>One plan segment or principal record in the loan dialog; <see cref="DeleteCommand"/> is null when it cannot be deleted.</summary>
-public sealed record LoanHistoryRowViewModel(string Text, IRelayCommand? DeleteCommand, string DeleteLabel)
+/// <summary>One plan segment or principal record in the loan dialog; <see cref="Deletion"/> is null when it cannot be deleted.</summary>
+public sealed record LoanHistoryRowViewModel(string Text, RowDeletion? Deletion)
 {
-    public bool CanDelete => DeleteCommand is not null;
+    public bool CanDelete => Deletion is not null;
 }
 
 /// <summary>Messages and labels shared by the loan dialogs.</summary>
@@ -304,16 +304,14 @@ public sealed partial class LoanEditorViewModel : ObservableObject
                 + $"{DisplayText.AmountWithCurrency(segment.Amount)} · {DisplayText.LoanFrequency(segment.Frequency)} · {LoanMessages.Source(segment.Source)}";
             var deletable = segment.Source == SegmentSource.Change && segment == state.Segments[^1];
             Segments.Add(new LoanHistoryRowViewModel(text,
-                deletable ? new RelayCommand(() => DeleteRow(() => _store.DeletePlanChange(segment.Id))) : null,
-                DisplayText.Format(Strings.LoanEditor_DeleteRowLabel, text)));
+                deletable ? new RowDeletion(() => DeleteRow(() => _store.DeletePlanChange(segment.Id)), DisplayText.Format(Strings.LoanEditor_DeleteRowLabel, text)) : null));
         }
 
         foreach (var principal in state.Principals)
         {
             var text = $"{DisplayText.Date(principal.Date)} · {DisplayText.AmountWithCurrency(principal.Amount)} · {LoanMessages.Source(principal.Source)}";
             Principals.Add(new LoanHistoryRowViewModel(text,
-                principal.IsDeletable ? new RelayCommand(() => DeleteRow(() => _store.DeletePrincipal(principal.Id))) : null,
-                DisplayText.Format(Strings.LoanEditor_DeleteRowLabel, text)));
+                principal.IsDeletable ? new RowDeletion(() => DeleteRow(() => _store.DeletePrincipal(principal.Id)), DisplayText.Format(Strings.LoanEditor_DeleteRowLabel, text)) : null));
         }
     }
 

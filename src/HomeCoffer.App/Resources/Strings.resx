@@ -221,7 +221,6 @@
   <data name="DebtEditor_DueDate" xml:space="preserve"><value>Due date (optional)</value></data>
   <data name="DebtEditor_Note" xml:space="preserve"><value>Note (optional)</value></data>
   <data name="DebtEditor_Increases" xml:space="preserve"><value>Increases</value></data>
-  <data name="DebtEditor_DeleteIncrease" xml:space="preserve"><value>Delete</value></data>
   <data name="DebtEditor_DeleteIncreaseLabel" xml:space="preserve"><value>Delete the increase of {0}</value></data>
   <data name="DebtEditor_PersonRequired" xml:space="preserve"><value>Enter a name.</value></data>
   <data name="DebtEditor_AboveTotal" xml:space="preserve"><value>Cannot be more than the total.</value></data>

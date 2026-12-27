@@ -181,7 +181,8 @@ public sealed class LoansScreenTests : EditorFixture
 
         Assert.Equal([false, true], editor.Segments.Select(s => s.CanDelete));
         Assert.Equal([false], editor.Principals.Select(p => p.CanDelete));
-        editor.Segments[1].DeleteCommand!.Execute(null);
+        editor.Segments[1].Deletion!.AskCommand.Execute(null);
+        editor.Segments[1].Deletion!.ConfirmCommand.Execute(null);
 
         Assert.Single(Store.LoadLoanState(loan.Id).Segments);
         Assert.Single(editor.Segments);

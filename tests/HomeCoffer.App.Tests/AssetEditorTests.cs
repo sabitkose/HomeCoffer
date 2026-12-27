@@ -205,7 +205,8 @@ public sealed class AssetEditorTests : EditorFixture
         Store.AddTrade(new AssetTrade(Guid.NewGuid(), gold.Id, TradeKind.Buy, D(2026, 1, 5), 5, TL(17500)));
         var editor = Edit(gold);
 
-        editor.Trades[0].DeleteCommand.Execute(null);
+        editor.Trades[0].Deletion.AskCommand.Execute(null);
+        editor.Trades[0].Deletion.ConfirmCommand.Execute(null);
 
         Assert.Empty(editor.Trades);
         Assert.False(editor.IsLocked);
@@ -222,7 +223,8 @@ public sealed class AssetEditorTests : EditorFixture
         Store.AddTrade(new AssetTrade(Guid.NewGuid(), gold.Id, TradeKind.Sell, D(2026, 3, 1), 25, TL(90000)));
         var editor = Edit(gold);
 
-        editor.Trades[0].DeleteCommand.Execute(null);
+        editor.Trades[0].Deletion.AskCommand.Execute(null);
+        editor.Trades[0].Deletion.ConfirmCommand.Execute(null);
 
         Assert.Equal(Strings.Asset_Oversold, editor.SaveError);
         Assert.Equal(2, editor.Trades.Count);

@@ -221,7 +221,6 @@
   <data name="DebtEditor_DueDate" xml:space="preserve"><value>Vade tarihi (isteğe bağlı)</value></data>
   <data name="DebtEditor_Note" xml:space="preserve"><value>Not (isteğe bağlı)</value></data>
   <data name="DebtEditor_Increases" xml:space="preserve"><value>Artışlar</value></data>
-  <data name="DebtEditor_DeleteIncrease" xml:space="preserve"><value>Sil</value></data>
   <data name="DebtEditor_DeleteIncreaseLabel" xml:space="preserve"><value>{0} artışını sil</value></data>
   <data name="DebtEditor_PersonRequired" xml:space="preserve"><value>Bir isim girin.</value></data>
   <data name="DebtEditor_AboveTotal" xml:space="preserve"><value>Toplamdan fazla olamaz.</value></data>
