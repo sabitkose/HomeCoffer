@@ -92,6 +92,35 @@ public sealed class SetupSyncTests : IDisposable
     }
 
     [Fact]
+    public async Task A_finish_that_fails_on_the_folder_writes_nothing_twice()
+    {
+        var folder = NewFolder("gone");
+        GoTo(SetupStep.Members);
+        _wizard.AddMemberText = "Anne";
+        _wizard.AddMemberCommand.Execute(null);
+        GoTo(SetupStep.SyncFolder);
+        _picked = folder;
+        await _wizard.ChooseFolderCommand.ExecuteAsync(null);
+        GoTo(SetupStep.RecoveryKey);
+        _wizard.ConfirmText = _wizard.RecoveryKey![(_wizard.RecoveryKey!.LastIndexOf('-') + 1)..];
+        Directory.Delete(folder, recursive: true);
+        File.WriteAllText(folder, "not a folder");
+
+        _wizard.FinishCommand.Execute(null);
+
+        Assert.Equal(0, _finished);
+        Assert.NotNull(_wizard.Error);
+        Assert.Empty(new BudgetStore(_staging, _clock).LoadFamilyMembers());
+
+        File.Delete(folder);
+        Directory.CreateDirectory(folder);
+        _wizard.FinishCommand.Execute(null);
+
+        Assert.Equal(1, _finished);
+        Assert.Single(new BudgetStore(_staging, _clock).LoadFamilyMembers());
+    }
+
+    [Fact]
     public void Two_members_with_the_same_name_stop_the_members_step()
     {
         GoTo(SetupStep.Members);

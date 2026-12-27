@@ -72,6 +72,14 @@ public sealed class BudgetDatabase : IDisposable
         Connection.BackupDatabase(target.Connection);
     }
 
+    /// <summary>A private in-memory copy of this database, to <see cref="ReplaceWith"/> it back after a failed write.</summary>
+    public BudgetDatabase Copy()
+    {
+        var copy = OpenInMemory();
+        copy.ReplaceWith(this);
+        return copy;
+    }
+
     /// <summary>
     /// Replaces everything in this open database with a copy of <paramref name="source"/>, device id included, in one
     /// step. Stop syncing first.
