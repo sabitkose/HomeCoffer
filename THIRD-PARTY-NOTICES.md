@@ -4,6 +4,7 @@ This project uses the following open source components. Versions are those refer
 
 | Component | Used for | License |
 |---|---|---|
+| [Unicode CLDR](https://cldr.unicode.org/) | Turkish currency names | Unicode-3.0 |
 | [Avalonia](https://github.com/AvaloniaUI/Avalonia) 12.2 (incl. Themes.Fluent, Fonts.Inter, Desktop) | UI framework | MIT |
 | [Avalonia.Controls.DataGrid](https://github.com/AvaloniaUI/Avalonia.Controls.DataGrid) 12.1 | Grids | MIT |
 | [ScottPlot](https://github.com/ScottPlot/ScottPlot) 5.1 | Charts | MIT |
