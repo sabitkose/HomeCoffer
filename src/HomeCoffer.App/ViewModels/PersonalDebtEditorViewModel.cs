@@ -13,7 +13,7 @@ using HomeCoffer.Domain.Monetary;
 namespace HomeCoffer.App.ViewModels;
 
 /// <summary>One increase in the debt dialog, with its delete button.</summary>
-public sealed record DebtIncreaseRowViewModel(string Text, IRelayCommand DeleteCommand, string DeleteLabel);
+public sealed record DebtIncreaseRowViewModel(string Text, RowDeletion Deletion);
 
 /// <summary>Add or edit a personal debt or receivable. Delete and the increases list live here.</summary>
 public sealed partial class PersonalDebtEditorViewModel : ObservableObject
@@ -228,7 +228,7 @@ public sealed partial class PersonalDebtEditorViewModel : ObservableObject
             _increased += increase.Amount.Amount;
             var amount = DisplayText.AmountWithCurrency(increase.Amount);
             Increases.Add(new DebtIncreaseRowViewModel($"{DisplayText.Date(increase.Date)}   {amount}",
-                new RelayCommand(() => DeleteIncrease(increase.Id)), DisplayText.Format(Strings.DebtEditor_DeleteIncreaseLabel, amount)));
+                new RowDeletion(() => DeleteIncrease(increase.Id), DisplayText.Format(Strings.DebtEditor_DeleteIncreaseLabel, amount))));
         }
 
         HasIncreases = Increases.Count > 0;

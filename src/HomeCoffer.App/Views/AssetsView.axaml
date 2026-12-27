@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:res="using:HomeCoffer.App.Resources"
+             xmlns:controls="using:HomeCoffer.App.Views.Controls"
              xmlns:vm="using:HomeCoffer.App.ViewModels"
              x:Class="HomeCoffer.App.Views.AssetsView"
              x:DataType="vm:AssetsViewModel"
@@ -68,8 +69,7 @@
         <TextBlock Text="{Binding Text}" FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap" />
         <Button Grid.Column="1" Content="{x:Static res:Strings.Card_Edit}" Command="{Binding EditCommand}" IsVisible="{Binding CanEdit}"
                 AutomationProperties.Name="{Binding EditLabel}" Background="Transparent" Foreground="{DynamicResource AccentBrush}" />
-        <Button Grid.Column="2" Content="{x:Static res:Strings.LoanEditor_DeleteRow}" Command="{Binding DeleteCommand}"
-                AutomationProperties.Name="{Binding DeleteLabel}" Foreground="{DynamicResource DangerBrush}" Background="Transparent" />
+        <controls:RowDeletionButtons Grid.Column="2" DataContext="{Binding Deletion}" />
       </Grid>
     </DataTemplate>
     <DataTemplate x:Key="SnapshotLineField" x:DataType="vm:SnapshotLineFieldViewModel">

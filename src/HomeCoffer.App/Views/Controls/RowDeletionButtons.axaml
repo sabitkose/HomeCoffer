@@ -1,0 +1,16 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:HomeCoffer.App.ViewModels"
+             xmlns:res="using:HomeCoffer.App.Resources"
+             x:Class="HomeCoffer.App.Views.Controls.RowDeletionButtons"
+             x:DataType="vm:RowDeletion">
+  <Panel>
+    <Button Content="{x:Static res:Strings.LoanEditor_DeleteRow}" Command="{Binding AskCommand}" IsVisible="{Binding !IsConfirming}"
+            AutomationProperties.Name="{Binding Label}" Foreground="{DynamicResource DangerBrush}" Background="Transparent" />
+    <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsConfirming}">
+      <Button Content="{x:Static res:Strings.Editor_DeleteConfirmButton}" Command="{Binding ConfirmCommand}"
+              Background="{DynamicResource DangerFillBrush}" Foreground="{DynamicResource OnFillBrush}" />
+      <Button Content="{x:Static res:Strings.Editor_Keep}" Command="{Binding KeepCommand}" />
+    </StackPanel>
+  </Panel>
+</UserControl>

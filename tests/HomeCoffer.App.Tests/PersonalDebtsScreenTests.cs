@@ -209,9 +209,16 @@ public sealed class PersonalDebtsScreenTests : EditorFixture
         var editor = screen.DebtEditor!;
 
         Assert.Equal(2, editor.Increases.Count);
-        editor.Increases[0].DeleteCommand.Execute(null); // 1,000 ≤ 1,500 left
+        var count = editor.Increases.Count;
+        editor.Increases[0].Deletion.AskCommand.Execute(null);
+        editor.Increases[0].Deletion.KeepCommand.Execute(null);
+        editor.Increases[0].Deletion.ConfirmCommand.Execute(null); // kept: nothing is deleted
+        Assert.Equal(count, editor.Increases.Count);
+        editor.Increases[0].Deletion.AskCommand.Execute(null);
+        editor.Increases[0].Deletion.ConfirmCommand.Execute(null); // 1,000 ≤ 1,500 left
         Assert.Single(editor.Increases);
-        editor.Increases[0].DeleteCommand.Execute(null); // 2,000 > 500 left
+        editor.Increases[0].Deletion.AskCommand.Execute(null);
+        editor.Increases[0].Deletion.ConfirmCommand.Execute(null); // 2,000 > 500 left
 
         Assert.Single(editor.Increases);
         Assert.Equal(Strings.DebtEditor_IncreasePaid, editor.SaveError);
@@ -226,7 +233,8 @@ public sealed class PersonalDebtsScreenTests : EditorFixture
         Assert.Equal(DisplayText.Format(Strings.Debt_LeftOfTotal, Text(17000), Text(22000)), Assert.Single(screen.PersonalDebts).LeftText);
         screen.EditDebt(brother.Id);
 
-        screen.DebtEditor!.Increases[0].DeleteCommand.Execute(null);
+        screen.DebtEditor!.Increases[0].Deletion.AskCommand.Execute(null);
+        screen.DebtEditor!.Increases[0].Deletion.ConfirmCommand.Execute(null);
 
         Assert.NotNull(screen.DebtEditor);
         Assert.Equal(DisplayText.Format(Strings.Debt_LeftOfTotal, Text(15000), Text(20000)), Assert.Single(screen.PersonalDebts).LeftText);
@@ -242,7 +250,8 @@ public sealed class PersonalDebtsScreenTests : EditorFixture
         Assert.Single(screen.PersonalDebts);
         screen.EditDebt(brother.Id);
 
-        screen.DebtEditor!.Increases[0].DeleteCommand.Execute(null);
+        screen.DebtEditor!.Increases[0].Deletion.AskCommand.Execute(null);
+        screen.DebtEditor!.Increases[0].Deletion.ConfirmCommand.Execute(null);
 
         Assert.Empty(screen.PersonalDebts);
     }
