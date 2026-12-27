@@ -218,7 +218,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     private readonly IRateSource _rateSource;
     private readonly Action<string> _languageChanged;
     private readonly Action _finished;
-    private readonly IReadOnlyList<CurrencyOption> _currencies = CurrencyCatalog.Options([]);
+    private IReadOnlyList<CurrencyOption> _currencies = CurrencyCatalog.Options([]);
     private bool _debtsInOldLanguage;
     private string? _itemsBuiltFor;
     private string? _assetsBuiltFor;
@@ -481,7 +481,8 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     [ObservableProperty]
     public partial CountryOption? Country { get; set; }
 
-    public IReadOnlyList<string> CurrencyChoices { get; }
+    [ObservableProperty]
+    public partial IReadOnlyList<string> CurrencyChoices { get; private set; }
 
     [ObservableProperty]
     public partial string CurrencyText { get; set; } = "";
@@ -541,13 +542,17 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     private void Localize()
     {
         var code = Country?.Code;
+        var main = MainCurrency;
+        var typed = CurrencyText;
+        _currencies = CurrencyCatalog.Options([]);
+        CurrencyChoices = _currencies.Select(c => c.Display).ToArray();
         Countries = CountryCatalog.All();
         if (code is not null)
         {
-            var currency = CurrencyText;
             Country = Countries.FirstOrDefault(c => c.Code == code);
-            CurrencyText = currency;
         }
+
+        CurrencyText = _currencies.FirstOrDefault(c => c.Currency == main)?.Display ?? typed;
 
         var month = YearStartMonth?.Value ?? 1;
         Months = Enumerable.Range(1, 12)

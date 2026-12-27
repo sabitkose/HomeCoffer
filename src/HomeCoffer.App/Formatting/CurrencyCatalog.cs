@@ -14,10 +14,14 @@ public sealed record CurrencyOption(Currency Currency, string Name)
 /// <summary>ISO 4217 currencies from .NET's region data, ordered for the item dialog.</summary>
 public static class CurrencyCatalog
 {
-    private static readonly Lazy<IReadOnlyList<CurrencyOption>> Catalog = new(Load);
+    private static readonly Lazy<IReadOnlyList<CurrencyOption>> English = new(Load);
+    private static readonly Lazy<IReadOnlyList<CurrencyOption>> Turkish = new(() => English.Value
+        .Select(o => new CurrencyOption(o.Currency, TurkishCurrencyNames.ByCode.GetValueOrDefault(o.Currency.Code, o.Name)))
+        .ToArray());
 
-    /// <summary>Every currency of a known region, by code.</summary>
-    public static IReadOnlyList<CurrencyOption> All => Catalog.Value;
+    /// <summary>Every currency of a known region, by code, named in the interface language.</summary>
+    public static IReadOnlyList<CurrencyOption> All =>
+        CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "tr" ? Turkish.Value : English.Value;
 
     /// <summary>Currencies already used by items first (most used first), then the rest of the catalog by code.</summary>
     public static IReadOnlyList<CurrencyOption> Options(IEnumerable<Currency> used)
