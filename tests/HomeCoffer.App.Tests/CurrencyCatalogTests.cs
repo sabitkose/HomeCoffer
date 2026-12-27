@@ -1,3 +1,4 @@
+using System.Globalization;
 using HomeCoffer.App.Formatting;
 using HomeCoffer.Domain.Monetary;
 
@@ -53,5 +54,22 @@ public sealed class CurrencyCatalogTests
         Assert.Null(CurrencyCatalog.Find(options, "Turkish"));
         Assert.Null(CurrencyCatalog.Find(options, ""));
         Assert.Null(CurrencyCatalog.Find(options, null));
+    }
+
+    [Theory]
+    [InlineData("tr-TR", "ABD doları")]
+    [InlineData("en-US", "US Dollar")]
+    public void Names_follow_the_interface_language(string culture, string name)
+    {
+        var before = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+            Assert.Equal(name, CurrencyCatalog.Find(CurrencyCatalog.All, "USD")!.Name);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = before;
+        }
     }
 }
