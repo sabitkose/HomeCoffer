@@ -22,7 +22,7 @@
   <DockPanel>
     <WrapPanel DockPanel.Dock="Top" Margin="24,16,24,0">
     <Border Padding="4" Background="{DynamicResource SurfaceStrongBrush}" CornerRadius="10">
-      <StackPanel Orientation="Horizontal" Spacing="4" AutomationProperties.Name="{x:Static res:Strings.Nav_Screens}">
+      <StackPanel Orientation="Horizontal" Spacing="4" IsEnabled="{Binding CanSwitchScreens}" AutomationProperties.Name="{x:Static res:Strings.Nav_Screens}">
         <Button Classes="screen" Classes.selected="{Binding IsDashboardSelected}" Content="{x:Static res:Strings.Nav_Dashboard}"
                 Command="{Binding ShowDashboardCommand}" ToolTip.Tip="Ctrl+1" />
         <Button Classes="screen" Classes.selected="{Binding IsPaymentTrackingSelected}" Content="{x:Static res:Strings.Nav_PaymentTracking}"

@@ -100,6 +100,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     public bool IsSyncSelected => Sync is not null && Current == Sync;
 
+    /// <summary>False while a dialog is open: the screen buttons are disabled.</summary>
+    public bool CanSwitchScreens => !IsDialogOpen;
+
     private bool IsDialogOpen => PaymentTracking.IsDialogOpen || Debts.IsDialogOpen || Assets.IsDialogOpen;
 
     [RelayCommand]
@@ -202,6 +205,11 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     private void OnScreenChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(PaymentTrackingViewModel.IsDialogOpen))
+        {
+            OnPropertyChanged(nameof(CanSwitchScreens));
+        }
+
         if (e.PropertyName == nameof(PaymentTrackingViewModel.IsDialogOpen) && !IsDialogOpen)
         {
             RefreshMember(); // members are edited in a dialog

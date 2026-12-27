@@ -219,6 +219,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     private readonly Action<string> _languageChanged;
     private readonly Action _finished;
     private IReadOnlyList<CurrencyOption> _currencies = CurrencyCatalog.Options([]);
+    private bool _debtsInOldLanguage;
     private string? _itemsBuiltFor;
     private string? _assetsBuiltFor;
     private IReadOnlyDictionary<ValuationUnit, RateQuote>? _fetched;
@@ -429,8 +430,9 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         if (step == SetupStep.Debts)
         {
             SetupWriter.SaveSettings(_staging, Country!.Code, MainCurrency!.Value, Period, CheckedUnits());
-            if (Debts is null)
+            if (Debts is null || _debtsInOldLanguage)
             {
+                _debtsInOldLanguage = false;
                 Debts = new DebtsViewModel(_staging, _time);
                 Debts.PropertyChanged += (_, e) =>
                 {
@@ -505,6 +507,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         }
 
         _languageChanged(value.Value);
+        _debtsInOldLanguage = Debts is not null; // its texts were made in the old language
         Localize();
         OnPropertyChanged(nameof(StepText));
         OnPropertyChanged(nameof(StepTitle));
@@ -832,6 +835,12 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         return true;
     }
 
+    private void Undo(BudgetDatabase before)
+    {
+        _sync.Staging.ReplaceWith(before);
+        _staging.Reload();
+    }
+
     /// <summary>Writes the ticked items, the assets, the family and the first snapshot into the staging store, then hands it back.</summary>
     [RelayCommand]
     private void Finish()
@@ -865,6 +874,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         }
 
         var rates = Rates.Select(r => (r.Unit, Rate: r.Parse())).ToArray();
+        using var before = _sync.Staging.Copy(); // a failed finish leaves nothing behind, so retrying writes once
         try
         {
             SetupWriter.SaveSettings(_staging, Country!.Code, main, Period, CheckedUnits());
@@ -883,6 +893,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         }
         catch (Exception error) when (error is InvalidOperationException or ArgumentException)
         {
+            Undo(before);
             Error = Strings.Editor_SaveFailed;
             return;
         }
@@ -895,6 +906,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {
+                Undo(before);
                 Error = DisplayText.Format(Strings.Sync_FolderUnreadable, error.Message);
                 return;
             }
