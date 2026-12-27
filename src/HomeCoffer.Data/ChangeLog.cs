@@ -173,9 +173,14 @@ public sealed class ChangeLog(BudgetDatabase database)
     private static bool IsRemoval(string kind) =>
         kind.EndsWith("Deleted", StringComparison.Ordinal) || kind.EndsWith("Undone", StringComparison.Ordinal);
 
-    /// <summary>A change beats a removal; otherwise the later row wins, the larger device id breaking a tie.</summary>
+    /// <summary>A change beats a removal (except that a deleted group stays deleted: its items have already moved); otherwise the later row wins, the larger device id breaking a tie.</summary>
     private static bool RemoteWins(ChangeRecord remote, (Guid DeviceId, long Seq, string AtUtc, string ChangeId) local, string localKind)
     {
+        if (remote.Kind == "GroupDeleted" || localKind == "GroupDeleted")
+        {
+            return remote.Kind == "GroupDeleted";
+        }
+
         if (IsRemoval(remote.Kind) != IsRemoval(localKind))
         {
             return !IsRemoval(remote.Kind);

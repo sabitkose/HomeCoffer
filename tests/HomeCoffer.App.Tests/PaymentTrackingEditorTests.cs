@@ -20,15 +20,37 @@ public sealed class PaymentTrackingEditorTests : EditorFixture
     }
 
     [Fact]
-    public void An_item_row_opens_its_editor_and_a_group_row_does_not()
+    public void An_item_row_opens_its_editor()
     {
-        var lines = Screen.Rows.OfType<LineRowViewModel>().ToArray();
-        var rent = lines.Single(l => l.Label == "Rent");
+        var rent = Screen.Rows.OfType<LineRowViewModel>().Single(l => l.Label == "Rent");
 
         Assert.True(rent.IsItem);
         rent.EditCommand!.Execute(null);
         Assert.Equal("Rent", Screen.Editor!.Name);
-        Assert.Null(lines.Single(l => l.Label == "Bills").EditCommand);
+    }
+
+    [Fact]
+    public void A_group_row_renames_and_deletes_its_group()
+    {
+        LineRowViewModel Row(string label) => Screen.Rows.OfType<LineRowViewModel>().Single(l => l.Label == label);
+
+        Row("Bills").EditCommand!.Execute(null);
+        var dialog = Assert.IsType<GroupEditorViewModel>(Screen.Details);
+        dialog.Name = " ";
+        dialog.SaveCommand.Execute(null);
+        Assert.NotNull(dialog.NameError);
+        dialog.Name = "Utilities";
+        dialog.SaveCommand.Execute(null);
+        Assert.False(Screen.IsDialogOpen);
+
+        Row("Utilities").EditCommand!.Execute(null);
+        var delete = Assert.IsType<GroupEditorViewModel>(Screen.Details);
+        delete.ConfirmDeleteCommand.Execute(null); // not asked yet
+        Assert.Contains(Store.LoadGroups(), g => g.Name == "Utilities");
+        delete.DeleteCommand.Execute(null);
+        delete.ConfirmDeleteCommand.Execute(null);
+
+        Assert.DoesNotContain(Screen.Rows.OfType<LineRowViewModel>(), l => l.Label == "Utilities");
     }
 
     [Fact]

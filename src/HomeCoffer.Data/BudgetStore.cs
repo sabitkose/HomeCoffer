@@ -169,14 +169,7 @@ public sealed partial class BudgetStore
         }
 
         var parentText = group.Parent is { } p ? Codec.Id(p.Value) : null;
-        var payload = Payload.Write(w =>
-        {
-            w.WriteString("id", Codec.Id(group.Id.Value));
-            w.WriteString("name", group.Name);
-            w.WriteString("kind", group.Kind.ToString());
-            w.WriteString("currency", group.Currency.Code);
-            w.WriteString("parentId", parentText);
-        });
+        var payload = GroupPayload(group);
         Write("GroupAdded", payload, transaction =>
         {
             using var command = _database.Command(
@@ -192,6 +185,51 @@ public sealed partial class BudgetStore
             command.ExecuteNonQuery();
         });
     }
+
+    /// <exception cref="InvalidOperationException">The group is unknown, or the name is empty or taken on its level.</exception>
+    public void RenameGroup(GroupId id, string name)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        var groups = LoadGroups();
+        var group = groups.Single(g => g.Id == id);
+        var renamed = group with { Name = name.Trim() };
+        if (renamed == group)
+        {
+            return;
+        }
+
+        if (ItemRules.IsGroupNameTaken(renamed.Name, group.Kind, group.Parent, groups.Where(g => g.Id != id)))
+        {
+            throw new InvalidOperationException($"A group named '{renamed.Name}' already exists there.");
+        }
+
+        WriteAndApply("GroupChanged", GroupPayload(renamed));
+    }
+
+    /// <summary>Deletes a group; its items and groups move up to its parent (or to the top of their section).</summary>
+    /// <exception cref="InvalidOperationException">The group is unknown.</exception>
+    public void DeleteGroup(GroupId id)
+    {
+        var group = LoadGroups().Single(g => g.Id == id);
+        WriteAndApply("GroupDeleted", Payload.Write(w =>
+        {
+            w.WriteString("id", Codec.Id(id.Value));
+            w.WriteString("parentId", group.Parent is { } parent ? Codec.Id(parent.Value) : null);
+        }));
+    }
+
+    // The state change is the same one sync replays, so there is one copy of it.
+    private void WriteAndApply(string kind, string payload) =>
+        Write(kind, payload, transaction => ChangeApplier.Apply(_database, transaction, kind, payload));
+
+    private static string GroupPayload(Group group) => Payload.Write(w =>
+    {
+        w.WriteString("id", Codec.Id(group.Id.Value));
+        w.WriteString("name", group.Name);
+        w.WriteString("kind", group.Kind.ToString());
+        w.WriteString("currency", group.Currency.Code);
+        w.WriteString("parentId", group.Parent is { } parent ? Codec.Id(parent.Value) : null);
+    });
 
     public IReadOnlyList<Group> LoadGroups()
     {

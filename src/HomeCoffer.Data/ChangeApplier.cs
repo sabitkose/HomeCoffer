@@ -149,9 +149,18 @@ internal static class ChangeApplier
                 run.Exec("DELETE FROM goals WHERE id = $id;", ("$id", At(root, "id")));
                 break;
             case "GroupAdded":
+            case "GroupChanged":
+                // The parent may have been deleted here by a change the writer had not seen.
                 run.Upsert("item_groups", ["id"],
-                    [C("id", "id"), C("name", "name"), C("kind", "kind"), C("currency", "currency"), C("parent_id", "parentId")], root,
+                    [C("id", "id"), C("name", "name"), C("kind", "kind"), C("currency", "currency")], root,
+                    extra: [("parent_id", LiveGroup(run, At(root, "parentId")))],
                     order: ("sort_order", "(SELECT COALESCE(MAX(sort_order), 0) + 1 FROM item_groups)"));
+                break;
+            case "GroupDeleted":
+                var up = LiveGroup(run, At(root, "parentId"));
+                run.Exec("UPDATE items SET group_id = $up WHERE group_id = $id;", ("$up", up), ("$id", At(root, "id")));
+                run.Exec("UPDATE item_groups SET parent_id = $up WHERE parent_id = $id;", ("$up", up), ("$id", At(root, "id")));
+                run.Exec("DELETE FROM item_groups WHERE id = $id;", ("$id", At(root, "id")));
                 break;
             case "ItemsReordered":
                 SortSlots.Reorder(database, transaction, "items", root.GetProperty("ids").EnumerateArray().Select(e => e.GetString()!));
@@ -161,10 +170,11 @@ internal static class ChangeApplier
                 break;
             case "ItemAdded":
             case "ItemChanged":
+                var group = LiveGroup(run, At(root, "groupId"));
                 var previousGroup = run.Strings("SELECT COALESCE(group_id, '') FROM items WHERE id = $id;", ("$id", At(root, "id")));
-                run.Upsert("items", ["id"], ItemCols, root,
+                run.Upsert("items", ["id"], [.. ItemCols.Where(c => c.Column != "group_id")], root, extra: [("group_id", group)],
                     order: ("sort_order", "(SELECT COALESCE(MAX(sort_order), 0) + 1 FROM items)"));
-                if (previousGroup.Count == 1 && previousGroup[0] != (At(root, "groupId") as string ?? string.Empty))
+                if (previousGroup.Count == 1 && previousGroup[0] != (group as string ?? string.Empty))
                 {
                     run.Exec("UPDATE items SET sort_order = (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM items) WHERE id = $id;",
                         ("$id", At(root, "id")));
@@ -317,6 +327,19 @@ internal static class ChangeApplier
             """, ("$loan", At(root, "id")));
         UpsertSegment(run, segment);
         UpsertPrincipal(run, root.GetProperty("principal"));
+    }
+
+    /// <summary>The group itself, or where its contents went if it has been deleted: its nearest surviving parent, or null.</summary>
+    private static object? LiveGroup(Runner run, object? id)
+    {
+        while (id is not null && run.Strings("SELECT id FROM item_groups WHERE id = $id;", ("$id", id)).Count == 0)
+        {
+            id = run.Strings(
+                "SELECT COALESCE(json_extract(payload, '$.parentId'), '') FROM change_log WHERE kind = 'GroupDeleted' AND json_extract(payload, '$.id') = $id;",
+                ("$id", id)).FirstOrDefault() is { Length: > 0 } parent ? parent : null;
+        }
+
+        return id;
     }
 
     private static void UpsertSegment(Runner run, JsonElement element) =>
