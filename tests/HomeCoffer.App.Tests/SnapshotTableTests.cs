@@ -46,6 +46,31 @@ public sealed class SnapshotTableTests : EditorFixture
     }
 
     [Fact]
+    public void Closed_accounts_have_columns_only_when_asked_for()
+    {
+        var wallet = AddWallet(Store);
+        var bank = AddBank(Store, "Bank");
+        Count(Store, D(2026, 5, 1), new SnapshotAccountLine(wallet.Id, 2000), new SnapshotAccountLine(bank.Id, 36000));
+        var screen = new AssetsViewModel(Store, Time);
+        Assert.False(screen.HasClosedColumns);
+
+        Store.CloseAsset(bank.Id, D(2026, 6, 1));
+        screen.Refresh();
+
+        var total = DisplayText.Format(Strings.Snapshots_UnitTotal, "TRY");
+        var amount = (decimal a) => SnapshotText.Amount(a, TryUnit);
+        Assert.True(screen.HasClosedColumns);
+        Assert.Equal(["Wallet", total, .. TotalHeaders], screen.ColumnHeaders);
+        // The closed account is still counted in the totals.
+        Assert.Equal([amount(2000), amount(38000), amount(38000), amount(0), amount(38000)], screen.SnapshotRows[0].Cells);
+
+        screen.ShowClosedColumns = true;
+
+        Assert.Equal(["Bank", "Wallet", total, .. TotalHeaders], screen.ColumnHeaders);
+        Assert.Equal([amount(36000), amount(2000), amount(38000), amount(38000), amount(0), amount(38000)], screen.SnapshotRows[0].Cells);
+    }
+
+    [Fact]
     public void Lines_show_in_their_own_unit_with_a_mark_when_corrected()
     {
         var gold = new Asset(AssetId.New(), "Gold", AssetKind.Metal, null, Try, new StartPosition(20, 60000, D(2025, 6, 1)));

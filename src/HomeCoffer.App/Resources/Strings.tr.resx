@@ -401,6 +401,7 @@
   <data name="Snapshots_Date" xml:space="preserve"><value>Tarih</value></data>
   <data name="Snapshots_Missing" xml:space="preserve"><value>—</value></data>
   <data name="Snapshots_ShowTotalsIn" xml:space="preserve"><value>Toplamların birimi</value></data>
+  <data name="Snapshots_ShowClosed" xml:space="preserve"><value>Kapanan varlıkları göster</value></data>
   <data name="Snapshots_UnitTotal" xml:space="preserve"><value>{0} toplamı</value></data>
   <data name="Snapshots_OverdueColumn" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="Snapshot_UnitTotals" xml:space="preserve"><value>{0}: Toplam varlık {1} · Toplam borç {2} · Net varlık {3}</value></data>

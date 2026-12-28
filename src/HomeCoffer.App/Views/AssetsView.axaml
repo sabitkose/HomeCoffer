@@ -142,6 +142,8 @@
                 <TextBlock Text="{x:Static res:Strings.Snapshots_ShowTotalsIn}" VerticalAlignment="Center" Classes="fieldLabel" />
                 <ComboBox ItemsSource="{Binding UnitChoices}" SelectedItem="{Binding ShownUnit}" MinWidth="120"
                           AutomationProperties.Name="{x:Static res:Strings.Snapshots_ShowTotalsIn}" />
+                <CheckBox Content="{x:Static res:Strings.Snapshots_ShowClosed}" IsChecked="{Binding ShowClosedColumns}"
+                          IsVisible="{Binding HasClosedColumns}" Margin="12,0,0,0" />
               </StackPanel>
               <Grid ColumnDefinitions="140,*">
                 <TextBlock Text="{x:Static res:Strings.Snapshots_Date}" Classes="fieldLabel" VerticalAlignment="Top" />

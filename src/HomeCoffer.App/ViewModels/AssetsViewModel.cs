@@ -78,6 +78,16 @@ public sealed partial class AssetsViewModel : ObservableObject
         }
     }
 
+    /// <summary>Whether sold-off and closed accounts keep their columns in the table; not saved.</summary>
+    [ObservableProperty]
+    public partial bool ShowClosedColumns { get; set; }
+
+    partial void OnShowClosedColumnsChanged(bool value) => Refresh();
+
+    /// <summary>True when some counted account is closed, so there is something for the check box to show.</summary>
+    [ObservableProperty]
+    public partial bool HasClosedColumns { get; private set; }
+
     /// <summary>Newest first.</summary>
     public ObservableCollection<SnapshotRowViewModel> SnapshotRows { get; } = [];
 
@@ -323,6 +333,18 @@ public sealed partial class AssetsViewModel : ObservableObject
         var shownSnapshots = filter is null ? Snapshots
             : Snapshots.Select(s => SnapshotTable.AccountsOnly(s, assets, filter.Keeps)).OfType<Snapshot>().ToArray();
         var columns = SnapshotTable.Columns(shownSnapshots, assets, MainUnit);
+        var closed = positions.Zip(states.Where(s => filter is null || filter.Keeps(s.Asset)))
+            .Where(p => p.First.IsClosed)
+            .Select(p => p.Second.Asset.Id)
+            .ToHashSet();
+        bool IsClosedColumn(SnapshotColumn column) => column.Account is { } account && closed.Contains(account);
+        HasClosedColumns = columns.Any(IsClosedColumn);
+        if (!ShowClosedColumns)
+        {
+            // Only the columns go: the figures stay in the snapshots, so the totals do not change.
+            columns = [.. columns.Where(c => !IsClosedColumn(c))];
+        }
+
         ColumnHeaders.Clear();
         string[] totalHeaders = filter is null
             ? [Strings.Snapshot_TotalAssets, Strings.Snapshot_TotalDebt, Strings.Snapshot_NetWorth]
