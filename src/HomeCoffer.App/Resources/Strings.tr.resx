@@ -458,6 +458,9 @@
   <data name="Dashboard_LastSnapshot" xml:space="preserve"><value>Son sayım: {0}</value></data>
   <data name="Dashboard_Gross" xml:space="preserve"><value>Brüt</value></data>
   <data name="Dashboard_Net" xml:space="preserve"><value>Net</value></data>
+  <data name="Dashboard_Liquid" xml:space="preserve"><value>Nakde çevrilebilir</value></data>
+  <data name="Dashboard_LiquidHint" xml:space="preserve"><value>Likit hesaplar ve alacaklar. Net, kısa vadeli borçları düşer; kredilerin kalan anaparası düşülmez.</value></data>
+  <data name="Dashboard_MonthlyChange" xml:space="preserve"><value>Aylık fark (nakde çevrilebilir brüt)</value></data>
   <data name="Dashboard_NetToday" xml:space="preserve"><value>Bugünkü kurla net: {0}</value></data>
   <data name="Dashboard_SincePrevious" xml:space="preserve"><value>Önceki sayıma göre: {0}</value></data>
   <data name="Dashboard_SinceYearStart" xml:space="preserve"><value>Yıl başına göre: {0}</value></data>

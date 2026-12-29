@@ -15,6 +15,15 @@
     <Style Selector="TextBlock.change.down">
       <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
     </Style>
+    <Style Selector="TextBlock.delta">
+      <Setter Property="TextAlignment" Value="Right" />
+    </Style>
+    <Style Selector="TextBlock.delta.up">
+      <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+    </Style>
+    <Style Selector="TextBlock.delta.down">
+      <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+    </Style>
     <Style Selector="Button.box">
       <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
@@ -101,14 +110,14 @@
           </StackPanel>
         </StackPanel>
 
-        <ItemsControl ItemsSource="{Binding Cards}">
+        <ItemsControl ItemsSource="{Binding TopCards}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate><ctl:StretchWrapPanel /></ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
-          <ItemsControl.ItemTemplate>
+          <ItemsControl.DataTemplates>
             <DataTemplate x:DataType="vm:NetWorthCardViewModel">
               <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16"
-                      AutomationProperties.Name="{Binding Title}">
+                      VerticalAlignment="Top" AutomationProperties.Name="{Binding Title}">
                 <StackPanel Spacing="6">
                   <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
                   <Grid ColumnDefinitions="60,*" RowDefinitions="Auto,Auto">
@@ -117,6 +126,18 @@
                     <TextBlock Grid.Row="1" Text="{x:Static res:Strings.Dashboard_Net}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
                     <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding NetText}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
                   </Grid>
+                  <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="0,6,0,0"
+                          Background="Transparent" ToolTip.Tip="{x:Static res:Strings.Dashboard_LiquidHint}">
+                    <StackPanel Spacing="4">
+                      <TextBlock Text="{x:Static res:Strings.Dashboard_Liquid}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                      <Grid ColumnDefinitions="60,*" RowDefinitions="Auto,Auto">
+                        <TextBlock Text="{x:Static res:Strings.Dashboard_Gross}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{Binding LiquidGrossText}" FontSize="15" />
+                        <TextBlock Grid.Row="1" Text="{x:Static res:Strings.Dashboard_Net}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding LiquidNetText}" FontSize="17" FontWeight="SemiBold" />
+                      </Grid>
+                    </StackPanel>
+                  </Border>
                   <TextBlock Text="{Binding TodayText}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"
                              IsVisible="{Binding TodayText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   <TextBlock Classes="change" Classes.down="{Binding SincePreviousIsDown}" Text="{Binding SincePreviousText}" TextWrapping="Wrap"
@@ -126,7 +147,32 @@
                 </StackPanel>
               </Border>
             </DataTemplate>
-          </ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:MonthlyChangeCardViewModel">
+              <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16"
+                      VerticalAlignment="Top" AutomationProperties.Name="{x:Static res:Strings.Dashboard_MonthlyChange}">
+                <StackPanel Spacing="6">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="boxTitle" Text="{x:Static res:Strings.Dashboard_MonthlyChange}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" Margin="8,0,0,0" MinWidth="90" ItemsSource="{Binding Dashboard.MonthlyUnits}"
+                              SelectedItem="{Binding Dashboard.SelectedMonthlyUnit}" AutomationProperties.Name="{x:Static res:Strings.Chart_Unit}" />
+                  </Grid>
+                  <ItemsControl ItemsSource="{Binding Dashboard.MonthlyChanges}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:MonthlyChangeRowViewModel">
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                          <TextBlock Text="{Binding Label}" IsVisible="{Binding !IsStep}" FontWeight="SemiBold" />
+                          <TextBlock Classes="muted" Text="{Binding Label}" IsVisible="{Binding IsStep}" Margin="16,0,0,0" />
+                          <TextBlock Grid.Column="1" Classes="delta" Classes.up="{Binding Gross.IsUp}" Classes.down="{Binding Gross.IsDown}" Text="{Binding Gross.Text}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Button Content="{x:Static res:Strings.Snapshots_ShowMore}" Command="{Binding Dashboard.ShowMoreMonthsCommand}"
+                          IsVisible="{Binding Dashboard.HasMoreMonths}" />
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.DataTemplates>
         </ItemsControl>
 
         <StackPanel Spacing="8">

@@ -458,6 +458,9 @@
   <data name="Dashboard_LastSnapshot" xml:space="preserve"><value>Last snapshot: {0}</value></data>
   <data name="Dashboard_Gross" xml:space="preserve"><value>Gross</value></data>
   <data name="Dashboard_Net" xml:space="preserve"><value>Net</value></data>
+  <data name="Dashboard_Liquid" xml:space="preserve"><value>Convertible to cash</value></data>
+  <data name="Dashboard_LiquidHint" xml:space="preserve"><value>Liquid accounts and receivables. Net subtracts short-term debts; the loans' remaining principal is not subtracted.</value></data>
+  <data name="Dashboard_MonthlyChange" xml:space="preserve"><value>Monthly change (convertible to cash, gross)</value></data>
   <data name="Dashboard_NetToday" xml:space="preserve"><value>Net at today's rates: {0}</value></data>
   <data name="Dashboard_SincePrevious" xml:space="preserve"><value>Since previous snapshot: {0}</value></data>
   <data name="Dashboard_SinceYearStart" xml:space="preserve"><value>Since start of year: {0}</value></data>
