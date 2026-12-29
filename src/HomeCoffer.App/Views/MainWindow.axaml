@@ -15,5 +15,7 @@
     <KeyBinding Gesture="Ctrl+D4" Command="{Binding ShowAssetsCommand}" />
     <KeyBinding Gesture="Ctrl+D6" Command="{Binding ShowSettingsCommand}" />
     <KeyBinding Gesture="Ctrl+F" Command="{Binding SearchCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+H" Command="{Binding ToggleHideAmountsCommand}" />
+    <KeyBinding Gesture="Meta+Shift+H" Command="{Binding ToggleHideAmountsCommand}" />
   </Window.KeyBindings>
 </Window>

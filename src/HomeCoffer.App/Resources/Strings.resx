@@ -956,4 +956,10 @@ Error: {1}</value></data>
   <data name="GroupEditor_DeleteNote" xml:space="preserve">
     <value>Its items and groups stay and move up one level.</value>
   </data>
+  <data name="HideAmounts" xml:space="preserve">
+    <value>Hide amounts</value>
+  </data>
+  <data name="HideAmounts_Tip" xml:space="preserve">
+    <value>Hide amounts (Ctrl+Shift+H)</value>
+  </data>
 </root>

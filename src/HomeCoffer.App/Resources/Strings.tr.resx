@@ -956,4 +956,10 @@ Hata: {1}</value></data>
   <data name="GroupEditor_DeleteNote" xml:space="preserve">
     <value>İçindeki kalemler ve gruplar silinmez, bir üst düzeye çıkar.</value>
   </data>
+  <data name="HideAmounts" xml:space="preserve">
+    <value>Tutarları gizle</value>
+  </data>
+  <data name="HideAmounts_Tip" xml:space="preserve">
+    <value>Tutarları gizle (Ctrl+Shift+H)</value>
+  </data>
 </root>

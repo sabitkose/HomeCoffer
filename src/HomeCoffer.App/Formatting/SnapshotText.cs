@@ -16,9 +16,10 @@ public static class SnapshotText
 
     /// <summary>"40,000 TRY", "13.33 g gold" or "0.4286 oz gold": metal amounts are grams, shown in <paramref name="weight"/>.</summary>
     public static string Amount(decimal amount, ValuationUnit unit, WeightUnit weight = WeightUnit.Gram) => unit.Metal is { } metal
-        ? DisplayText.Format(Strings.Unit_MetalAmount, AssetText.Number(Math.Round(amount / weight.Grams(), weight == WeightUnit.Gram ? 2 : 4)),
+        ? DisplayText.Format(Strings.Unit_MetalAmount, DisplayText.Hideable(amount,
+            AssetText.Number(Math.Round(amount / weight.Grams(), weight == WeightUnit.Gram ? 2 : 4))),
             AssetText.Weight(weight), AssetText.MetalName(metal))
-        : unit.IsCrypto ? $"{CryptoNumber(amount)} {unit.Code}"
+        : unit.IsCrypto ? $"{DisplayText.Hideable(amount, CryptoNumber(amount))} {unit.Code}"
         : DisplayText.AmountWithCurrency(new Money(amount, unit.AsCurrency));
 
     /// <summary>A coin amount with enough decimals for small values: "1.8423", "0.00012345".</summary>

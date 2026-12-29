@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using System.Globalization;
+using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
 using HomeCoffer.App.Setup;
 using HomeCoffer.App.Theming;
@@ -38,6 +39,7 @@ public partial class App : Application
                 ?? DeviceSettings.DefaultLanguage(CultureInfo.CurrentUICulture);
             DeviceSettings.ApplyFormats(DeviceSettings.LoadRegion(DeviceSettings.DefaultPath), language);
             DeviceSettings.Apply(language);
+            DisplayText.HideAmounts = DeviceSettings.LoadHideAmounts(DeviceSettings.DefaultPath);
 
             // The app lives on in the tray after its window is closed; only "Quit" (or the OS) ends it.
             desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;

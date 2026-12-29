@@ -94,6 +94,11 @@ public static class DeviceSettings
 
     public static void SaveColorBlind(string path, bool colorBlind) => Set(path, "colorBlind", colorBlind ? "true" : null);
 
+    /// <summary>Whether money amounts are hidden on this device.</summary>
+    public static bool LoadHideAmounts(string path) => Read(path, "hideAmounts") == "true";
+
+    public static void SaveHideAmounts(string path, bool hide) => Set(path, "hideAmounts", hide ? "true" : null);
+
     /// <summary>The choices for how many days before its due date a payment is announced.</summary>
     public static IReadOnlyList<int> ReminderDayChoices { get; } = [1, 3, 7, 14];
 

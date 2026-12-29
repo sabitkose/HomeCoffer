@@ -21,7 +21,11 @@ public sealed partial class PaymentTrackingViewModel
         XlsxWriter.Write(stream, TrackingExport.Sheet(FullTable()), YearTitle));
 
     [RelayCommand]
-    private Task ExportPdf() => ExportAsync("pdf", stream => TrackingPdf.Write(stream, FullTable(), YearTitle));
+    private Task ExportPdf() => ExportAsync("pdf", stream =>
+    {
+        using var shown = DisplayText.ShowAmounts(); // hiding is for the screen, not for the file
+        TrackingPdf.Write(stream, FullTable(), YearTitle);
+    });
 
     [RelayCommand]
     private async Task ExportRecords() => Notice = await FileExport.SaveAsync(FileSaver, "homecoffer-records.csv", "csv",

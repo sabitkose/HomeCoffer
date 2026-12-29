@@ -230,7 +230,7 @@ public partial class MainWindow : Window
         }), _platform.Autostart, backup);
         _shell = new ShellViewModel(store, _time, OnlineRates.Create(RatesHttp), sync, DeviceSettings.LoadMember(path),
             settings, DeviceSettings.LoadStartScreen(path),
-            DeviceSettings.LoadReminderDays(path));
+            DeviceSettings.LoadReminderDays(path), hide => DeviceSettings.SaveHideAmounts(path, hide));
         if (onSettings)
         {
             _shell.ShowSettingsCommand.Execute(null);
