@@ -170,6 +170,53 @@ public sealed class SnapshotTableTests : EditorFixture
     }
 
     [Fact]
+    public void Five_snapshots_are_listed_and_each_ask_adds_five_more()
+    {
+        var wallet = AddWallet(Store);
+        for (var month = 1; month <= 12; month++)
+        {
+            Count(Store, D(2025, month, 1), new SnapshotAccountLine(wallet.Id, month));
+        }
+
+        var screen = new AssetsViewModel(Store, Time);
+        Assert.Equal(5, screen.SnapshotRows.Count);
+        Assert.Equal(DisplayText.Date(D(2025, 12, 1)), screen.SnapshotRows[0].DateText);
+        Assert.True(screen.HasMoreSnapshots);
+        var first = screen.SnapshotRows[0];
+        first.ToggleCommand.Execute(null);
+
+        screen.ShowMoreSnapshotsCommand.Execute(null);
+        Assert.Equal(10, screen.SnapshotRows.Count);
+        Assert.Same(first, screen.SnapshotRows[0]);
+        Assert.True(first.IsOpen);
+
+        screen.ShowMoreSnapshotsCommand.Execute(null);
+        Assert.Equal(12, screen.SnapshotRows.Count);
+        Assert.False(screen.HasMoreSnapshots);
+
+        screen.Refresh();
+        Assert.Equal(12, screen.SnapshotRows.Count);
+    }
+
+    [Fact]
+    public void Opening_an_older_snapshot_lists_the_rows_down_to_it()
+    {
+        var wallet = AddWallet(Store);
+        for (var month = 1; month <= 12; month++)
+        {
+            Count(Store, D(2025, month, 1), new SnapshotAccountLine(wallet.Id, month));
+        }
+
+        var screen = new AssetsViewModel(Store, Time);
+        var seventh = Store.LoadSnapshots().Single(s => s.Date == D(2025, 6, 1)).Id;
+
+        screen.OpenSnapshot(seventh);
+
+        Assert.Equal(10, screen.SnapshotRows.Count);
+        Assert.True(screen.SnapshotRows[6].IsOpen);
+    }
+
+    [Fact]
     public void Deleting_asks_first_then_removes_the_row()
     {
         var wallet = AddWallet(Store);

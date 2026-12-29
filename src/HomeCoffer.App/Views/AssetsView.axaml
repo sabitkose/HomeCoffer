@@ -209,6 +209,8 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
+              <Button Content="{x:Static res:Strings.Snapshots_ShowMore}" Command="{Binding ShowMoreSnapshotsCommand}"
+                      IsVisible="{Binding HasMoreSnapshots}" HorizontalAlignment="Center" Margin="0,6,0,0" />
             </StackPanel>
           </Border>
           <TextBlock Text="{Binding TotalText}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"

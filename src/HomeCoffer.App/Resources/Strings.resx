@@ -401,6 +401,7 @@
   <data name="Snapshots_Date" xml:space="preserve"><value>Date</value></data>
   <data name="Snapshots_Missing" xml:space="preserve"><value>—</value></data>
   <data name="Snapshots_ShowTotalsIn" xml:space="preserve"><value>Show totals in</value></data>
+  <data name="Snapshots_ShowMore" xml:space="preserve"><value>Show more</value></data>
   <data name="Snapshots_ShowClosed" xml:space="preserve"><value>Show closed assets</value></data>
   <data name="Snapshots_UnitTotal" xml:space="preserve"><value>{0} total</value></data>
   <data name="Snapshots_OverdueColumn" xml:space="preserve"><value>{0} ({1})</value></data>
