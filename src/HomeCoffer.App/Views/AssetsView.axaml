@@ -33,35 +33,35 @@
       <TextBlock Text="{Binding}" FontSize="13" TextWrapping="Wrap" />
     </DataTemplate>
     <DataTemplate x:Key="AssetBox" x:DataType="vm:AssetBoxViewModel">
-      <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
-        <StackPanel Spacing="8">
-          <Grid ColumnDefinitions="*,Auto">
+      <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14">
+        <DockPanel>
+          <WrapPanel DockPanel.Dock="Bottom" Margin="0,10,0,-6">
+            <Button Content="{x:Static res:Strings.Asset_AddPurchase}" Command="{Binding AddPurchaseCommand}" IsEnabled="{Binding CanBuy}" IsVisible="{Binding IsTraded}" Margin="0,0,8,6"
+                    AutomationProperties.Name="{Binding AddPurchaseLabel}" Background="{DynamicResource AccentFillBrush}" Foreground="{DynamicResource OnFillBrush}" />
+            <Button Content="{x:Static res:Strings.Asset_AddSale}" Command="{Binding AddSaleCommand}" IsEnabled="{Binding CanSell}" IsVisible="{Binding IsTraded}"
+                    Margin="0,0,8,6" AutomationProperties.Name="{Binding AddSaleLabel}" />
+            <Button Content="{x:Static res:Strings.Asset_UpdateValue}" Command="{Binding UpdateValueCommand}" IsEnabled="{Binding CanUpdateValue}" IsVisible="{Binding IsTraded}"
+                    Margin="0,0,8,6" AutomationProperties.Name="{Binding UpdateValueLabel}" />
+            <Button Content="{x:Static res:Strings.Asset_Close}" Command="{Binding CloseCommand}" IsVisible="{Binding IsBalance}"
+                    Margin="0,0,8,6" AutomationProperties.Name="{Binding CloseLabel}" />
+            <Button Content="{x:Static res:Strings.Card_Edit}" Command="{Binding EditCommand}" Margin="0,0,8,6"
+                    AutomationProperties.Name="{Binding EditLabel}" />
+          </WrapPanel>
+          <StackPanel Spacing="4">
             <StackPanel Spacing="2">
-              <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
-              <TextBlock Classes="caption" Text="{Binding QuantityText}"
+              <TextBlock Text="{Binding Name}" TextWrapping="Wrap" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+              <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding QuantityText}"
                          IsVisible="{Binding QuantityText, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>
-            <WrapPanel Grid.Column="1" HorizontalAlignment="Right" MaxWidth="560">
-              <Button Content="{x:Static res:Strings.Asset_AddPurchase}" Command="{Binding AddPurchaseCommand}" IsEnabled="{Binding CanBuy}" IsVisible="{Binding IsTraded}" Margin="8,0,0,6"
-                      AutomationProperties.Name="{Binding AddPurchaseLabel}" Background="{DynamicResource AccentFillBrush}" Foreground="{DynamicResource OnFillBrush}" />
-              <Button Content="{x:Static res:Strings.Asset_AddSale}" Command="{Binding AddSaleCommand}" IsEnabled="{Binding CanSell}" IsVisible="{Binding IsTraded}"
-                      Margin="8,0,0,6" AutomationProperties.Name="{Binding AddSaleLabel}" />
-              <Button Content="{x:Static res:Strings.Asset_UpdateValue}" Command="{Binding UpdateValueCommand}" IsEnabled="{Binding CanUpdateValue}" IsVisible="{Binding IsTraded}"
-                      Margin="8,0,0,6" AutomationProperties.Name="{Binding UpdateValueLabel}" />
-              <Button Content="{x:Static res:Strings.Asset_Close}" Command="{Binding CloseCommand}" IsVisible="{Binding IsBalance}"
-                      Margin="8,0,0,6" AutomationProperties.Name="{Binding CloseLabel}" />
-              <Button Content="{x:Static res:Strings.Card_Edit}" Command="{Binding EditCommand}" Margin="8,0,0,6"
-                      AutomationProperties.Name="{Binding EditLabel}" />
-            </WrapPanel>
-          </Grid>
-          <TextBlock Text="{Binding ValueText}" FontWeight="SemiBold" />
-          <TextBlock Classes="caption" Text="{Binding AverageCostText}"
-                     IsVisible="{Binding AverageCostText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-          <TextBlock Classes="caption" Text="{Binding CostText}" IsVisible="{Binding CostText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-          <TextBlock Classes="caption" Text="{Binding StartText}" IsVisible="{Binding StartText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-          <TextBlock Text="{Binding UnrealizedText}" FontSize="13" IsVisible="{Binding UnrealizedText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-          <TextBlock Text="{Binding RealizedText}" FontSize="13" IsVisible="{Binding RealizedText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        </StackPanel>
+            <TextBlock Text="{Binding ValueText}" TextWrapping="Wrap" FontWeight="SemiBold" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding AverageCostText}"
+                       IsVisible="{Binding AverageCostText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding CostText}" IsVisible="{Binding CostText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding StartText}" IsVisible="{Binding StartText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock Text="{Binding UnrealizedText}" TextWrapping="Wrap" FontSize="13" IsVisible="{Binding UnrealizedText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock Text="{Binding RealizedText}" TextWrapping="Wrap" FontSize="13" IsVisible="{Binding RealizedText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          </StackPanel>
+        </DockPanel>
       </Border>
     </DataTemplate>
     <DataTemplate x:Key="AssetHistoryRow" x:DataType="vm:AssetHistoryRowViewModel">
@@ -226,7 +226,7 @@
                   <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="Bold" LetterSpacing="1" Foreground="{DynamicResource AccentBrush}" />
                   <ItemsControl ItemsSource="{Binding Boxes}" ItemTemplate="{StaticResource AssetBox}">
                     <ItemsControl.ItemsPanel>
-                      <ItemsPanelTemplate><StackPanel Spacing="10" /></ItemsPanelTemplate>
+                      <ItemsPanelTemplate><controls:StretchWrapPanel MinItemWidth="360" /></ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                   </ItemsControl>
                 </StackPanel>
