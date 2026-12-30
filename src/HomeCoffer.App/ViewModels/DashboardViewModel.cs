@@ -56,6 +56,100 @@ public sealed partial class DashboardViewModel : ObservableObject
 
     public ObservableCollection<NetWorthCardViewModel> Cards { get; } = [];
 
+    private const int MonthsPage = 6;
+    private IReadOnlyList<MonthLiquidChange> _months = [];
+    private ValuationUnit? _chosenMonthsUnit;
+    private WeightUnit _monthsWeight;
+    private IReadOnlyList<Snapshot> _monthsSnapshots = [];
+    private IReadOnlyDictionary<AssetId, Asset> _monthsAssets = new Dictionary<AssetId, Asset>();
+    private int _monthsShown = MonthsPage;
+
+    /// <summary>The units the monthly change card can be counted in.</summary>
+    public ObservableCollection<ChartUnitChoice> MonthlyUnits { get; } = [];
+
+    /// <summary>The main unit until another one is picked; the pick lasts while the app is open.</summary>
+    [ObservableProperty]
+    public partial ChartUnitChoice? SelectedMonthlyUnit { get; set; }
+
+    partial void OnSelectedMonthlyUnitChanged(ChartUnitChoice? value)
+    {
+        // Refilling the list, or the card's view going away, clears the selection.
+        if (value is null)
+        {
+            return;
+        }
+
+        var main = ValuationUnit.Of(UnitSettings.Main(_store));
+        // The main unit is not held on to, so the card follows a change of it in the settings.
+        _chosenMonthsUnit = value.Unit == main ? null : value.Unit;
+        CountMonths();
+    }
+
+    /// <summary>The monthly change of the liquid figures in the selected unit, newest month first.</summary>
+    public ObservableCollection<MonthlyChangeRowViewModel> MonthlyChanges { get; } = [];
+
+    [ObservableProperty]
+    public partial bool HasMonthlyChanges { get; private set; }
+
+    [ObservableProperty]
+    public partial bool HasMoreMonths { get; private set; }
+
+    [RelayCommand]
+    private void ShowMoreMonths()
+    {
+        _monthsShown += MonthsPage;
+        ShowMonths();
+    }
+
+    private void SetMonthlyUnits(IReadOnlyList<ValuationUnit> units, ValuationUnit main)
+    {
+        var chosen = _chosenMonthsUnit is { } picked && units.Contains(picked) ? picked : main;
+        ChartUnitChoice[] choices = [.. units.Select(u => new ChartUnitChoice(u, SnapshotText.Unit(u, _monthsWeight)))];
+        if (!MonthlyUnits.SequenceEqual(choices))
+        {
+            MonthlyUnits.Clear();
+            foreach (var choice in choices)
+            {
+                MonthlyUnits.Add(choice);
+            }
+        }
+
+        SelectedMonthlyUnit = MonthlyUnits.FirstOrDefault(c => c.Unit == chosen);
+        // The selection may not have changed, the snapshots behind it may have.
+        CountMonths();
+    }
+
+    private void CountMonths()
+    {
+        if (SelectedMonthlyUnit is not { } selected)
+        {
+            return;
+        }
+
+        _months = MonthlyLiquidChanges.Of(selected.Unit, _monthsSnapshots, _monthsAssets, _store.Calendar);
+        ShowMonths();
+    }
+
+    private void ShowMonths()
+    {
+        if (SelectedMonthlyUnit is not { Unit: var unit })
+        {
+            return;
+        }
+
+        MonthlyChanges.Clear();
+        foreach (var row in _months.Take(_monthsShown).SelectMany(m => MonthlyChangeRowViewModel.Of(m, unit, _monthsWeight)))
+        {
+            MonthlyChanges.Add(row);
+        }
+
+        HasMonthlyChanges = _months.Count > 0;
+        HasMoreMonths = _months.Count > _monthsShown;
+    }
+
+    /// <summary>The first row: the net worth cards, then the monthly change card when there is one.</summary>
+    public ObservableCollection<object> TopCards { get; } = [];
+
     /// <summary>One card per goal, below the net worth cards.</summary>
     public ObservableCollection<GoalCardViewModel> Goals { get; } = [];
 
@@ -261,10 +355,25 @@ public sealed partial class DashboardViewModel : ObservableObject
         var yearStart = _store.Calendar.RangeOf(_store.Calendar.YearOf(Today)).Start;
         var today = _fetched is null ? null : NetWorthCards.TodaysRates(snapshots, _fetched);
         Chart.Load(snapshots, units, main, assets, UnitSettings.Weight(_store, main.AsCurrency), _store.LoadFamilyMembers());
+        _monthsSnapshots = snapshots;
+        _monthsAssets = assets;
+        _monthsWeight = UnitSettings.Weight(_store, main.AsCurrency);
+        SetMonthlyUnits(units, main);
         Cards.Clear();
         foreach (var card in NetWorthCards.Of([.. units.Where(u => u == main), .. units.Where(u => u != main)], snapshots, assets, yearStart, today))
         {
             Cards.Add(new NetWorthCardViewModel(card, UnitSettings.Weight(_store, main.AsCurrency)));
+        }
+
+        TopCards.Clear();
+        foreach (var card in Cards)
+        {
+            TopCards.Add(card);
+        }
+
+        if (HasMonthlyChanges)
+        {
+            TopCards.Add(new MonthlyChangeCardViewModel(this));
         }
     }
 }
@@ -279,6 +388,12 @@ public sealed class NetWorthCardViewModel(NetWorthCard card, WeightUnit weight =
     public string GrossText { get; } = card.Latest is { } t ? SnapshotText.Amount(t.TotalAssets, card.Unit, weight) : Missing;
 
     public string NetText { get; } = card.Latest is { } t ? SnapshotText.Amount(t.NetWorth, card.Unit, weight) : Missing;
+
+    /// <summary>Liquid accounts and receivables.</summary>
+    public string LiquidGrossText { get; } = card.Latest is { } l ? SnapshotText.Amount(l.LiquidAssets, card.Unit, weight) : Missing;
+
+    /// <summary>The liquid figure minus the short-term debts (loans' remaining principal is not subtracted).</summary>
+    public string LiquidNetText { get; } = card.Latest is { } l ? SnapshotText.Amount(l.LiquidNet, card.Unit, weight) : Missing;
 
     /// <summary>"Net at today's rates: 97,800 USD"; null until today's rates are fetched.</summary>
     public string? TodayText { get; } = card.NetAtTodaysRates is { } net

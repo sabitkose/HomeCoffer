@@ -84,6 +84,65 @@ public sealed class DashboardTests : EditorFixture
     private static string GoalForecastText(GoalCardViewModel card) => card.ForecastText;
 
     [Fact]
+    public void Monthly_changes_list_each_snapshot_of_a_month_with_several()
+    {
+        var wallet = AddWallet(Store);
+        Count(Store, D(2026, 3, 31), new SnapshotAccountLine(wallet.Id, 8000));
+        Count(Store, D(2026, 4, 1), new SnapshotAccountLine(wallet.Id, 16000));
+        Count(Store, D(2026, 5, 1), new SnapshotAccountLine(wallet.Id, 12000));
+        Count(Store, D(2026, 5, 20), new SnapshotAccountLine(wallet.Id, 13000));
+
+        var dashboard = Open();
+        var rows = dashboard.MonthlyChanges;
+
+        Assert.Equal([false, true, true, false], rows.Select(r => r.IsStep));
+        Assert.Equal(
+            ["▼ " + Amount(3000, Lira), "▼ " + Amount(4000, Lira), "▲ " + Amount(1000, Lira), "▲ " + Amount(8000, Lira)],
+            rows.Select(r => r.Gross.Text));
+        Assert.IsType<MonthlyChangeCardViewModel>(dashboard.TopCards[^1]);
+        Assert.Equal(dashboard.Cards.Count + 1, dashboard.TopCards.Count);
+    }
+
+    [Fact]
+    public void Monthly_changes_can_be_counted_in_another_unit()
+    {
+        var wallet = AddWallet(Store);
+        Count(Store, D(2026, 4, 1), new SnapshotAccountLine(wallet.Id, 16000));
+        Count(Store, D(2026, 5, 1), new SnapshotAccountLine(wallet.Id, 12000));
+
+        var dashboard = Open();
+        Assert.Equal(Lira, dashboard.SelectedMonthlyUnit?.Unit.AsCurrency);
+        var inMain = dashboard.MonthlyChanges.Select(r => r.Gross.Text).ToArray();
+
+        dashboard.SelectedMonthlyUnit = dashboard.MonthlyUnits.First(c => c.Unit == ValuationUnit.Usd);
+        var picked = dashboard.MonthlyChanges.Select(r => r.Gross.Text).ToArray();
+        Assert.NotEqual(inMain, picked);
+
+        dashboard.Refresh();
+        Assert.Equal(ValuationUnit.Usd, dashboard.SelectedMonthlyUnit?.Unit);
+        Assert.Equal(picked, dashboard.MonthlyChanges.Select(r => r.Gross.Text));
+    }
+
+    [Fact]
+    public void Monthly_changes_show_six_months_until_asked_for_more()
+    {
+        var wallet = AddWallet(Store);
+        for (var month = 1; month <= 9; month++)
+        {
+            Count(Store, D(2025, month, 10), new SnapshotAccountLine(wallet.Id, month * 100));
+        }
+
+        var dashboard = Open();
+        Assert.Equal(6, dashboard.MonthlyChanges.Count);
+        Assert.True(dashboard.HasMoreMonths);
+
+        dashboard.ShowMoreMonthsCommand.Execute(null);
+
+        Assert.Equal(8, dashboard.MonthlyChanges.Count);
+        Assert.False(dashboard.HasMoreMonths);
+    }
+
+    [Fact]
     public void A_card_per_unit_shows_the_newest_snapshot_and_its_changes()
     {
         var wallet = AddWallet(Store);
@@ -99,6 +158,8 @@ public sealed class DashboardTests : EditorFixture
         var lira = dashboard.Cards[0];
         Assert.Equal(Amount(12000, Lira), lira.GrossText);
         Assert.Equal(Amount(12000, Lira), lira.NetText);
+        Assert.Equal(Amount(12000, Lira), lira.LiquidGrossText);
+        Assert.Equal(Amount(12000, Lira), lira.LiquidNetText);
         Assert.Null(lira.TodayText);
         Assert.Equal(DisplayText.Format(Strings.Dashboard_SincePrevious, DisplayText.Format(Strings.Dashboard_ChangePercent, "▼ " + Amount(4000, Lira), "25")),
             lira.SincePreviousText);
