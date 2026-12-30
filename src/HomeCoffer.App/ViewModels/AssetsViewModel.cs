@@ -72,14 +72,52 @@ public sealed partial class AssetsViewModel : ObservableObject
             return;
         }
 
-        foreach (var row in SnapshotRows)
+        foreach (var row in _allRows)
         {
             row.ShowTotalsIn(value.Unit);
         }
     }
 
-    /// <summary>Newest first.</summary>
+    /// <summary>Whether sold-off and closed accounts keep their columns in the table; not saved.</summary>
+    [ObservableProperty]
+    public partial bool ShowClosedColumns { get; set; }
+
+    partial void OnShowClosedColumnsChanged(bool value) => Refresh();
+
+    /// <summary>True when some counted account is closed, so there is something for the check box to show.</summary>
+    [ObservableProperty]
+    public partial bool HasClosedColumns { get; private set; }
+
+    /// <summary>How many snapshot rows the table starts with, and how many each "show more" adds.</summary>
+    private const int SnapshotPageSize = 5;
+
+    private readonly List<SnapshotRowViewModel> _allRows = [];
+    private int _rowLimit = SnapshotPageSize;
+
+    /// <summary>The listed rows, newest first; older ones are added on request.</summary>
     public ObservableCollection<SnapshotRowViewModel> SnapshotRows { get; } = [];
+
+    /// <summary>True while older snapshots are not listed yet.</summary>
+    [ObservableProperty]
+    public partial bool HasMoreSnapshots { get; private set; }
+
+    [RelayCommand]
+    private void ShowMoreSnapshots()
+    {
+        _rowLimit += SnapshotPageSize;
+        ListRows();
+    }
+
+    /// <summary>Appends rows up to the limit, so the ones already listed stay open.</summary>
+    private void ListRows()
+    {
+        foreach (var row in _allRows.Take(_rowLimit).Skip(SnapshotRows.Count))
+        {
+            SnapshotRows.Add(row);
+        }
+
+        HasMoreSnapshots = SnapshotRows.Count < _allRows.Count;
+    }
 
     [ObservableProperty]
     public partial bool HasNoSnapshots { get; private set; }
@@ -323,6 +361,18 @@ public sealed partial class AssetsViewModel : ObservableObject
         var shownSnapshots = filter is null ? Snapshots
             : Snapshots.Select(s => SnapshotTable.AccountsOnly(s, assets, filter.Keeps)).OfType<Snapshot>().ToArray();
         var columns = SnapshotTable.Columns(shownSnapshots, assets, MainUnit);
+        var closed = positions.Zip(states.Where(s => filter is null || filter.Keeps(s.Asset)))
+            .Where(p => p.First.IsClosed)
+            .Select(p => p.Second.Asset.Id)
+            .ToHashSet();
+        bool IsClosedColumn(SnapshotColumn column) => column.Account is { } account && closed.Contains(account);
+        HasClosedColumns = columns.Any(IsClosedColumn);
+        if (!ShowClosedColumns)
+        {
+            // Only the columns go: the figures stay in the snapshots, so the totals do not change.
+            columns = [.. columns.Where(c => !IsClosedColumn(c))];
+        }
+
         ColumnHeaders.Clear();
         string[] totalHeaders = filter is null
             ? [Strings.Snapshot_TotalAssets, Strings.Snapshot_TotalDebt, Strings.Snapshot_NetWorth]
@@ -335,11 +385,13 @@ public sealed partial class AssetsViewModel : ObservableObject
         // Rows are rebuilt before the choice is reset, so OnShownUnitChanged only touches the new rows.
         var shown = Units.Contains(ShownUnit?.Unit ?? MainUnit) ? ShownUnit?.Unit ?? MainUnit : MainUnit;
         SnapshotRows.Clear();
+        _allRows.Clear();
         foreach (var snapshot in shownSnapshots.OrderByDescending(s => s.Date))
         {
-            SnapshotRows.Add(new SnapshotRowViewModel(snapshot, columns, Units, UnitSettings.Direction(_store, main).Base(MainUnit), shown, byId, this, weight, assetsOnly: filter is not null));
+            _allRows.Add(new SnapshotRowViewModel(snapshot, columns, Units, UnitSettings.Direction(_store, main).Base(MainUnit), shown, byId, this, weight, assetsOnly: filter is not null));
         }
 
+        ListRows();
         UnitChoices.Clear();
         foreach (var unit in Units)
         {
@@ -355,7 +407,14 @@ public sealed partial class AssetsViewModel : ObservableObject
     {
         Refresh();
         ClearFilter();
-        if (SnapshotRows.FirstOrDefault(r => r.Id == id) is { IsOpen: false } row)
+        var index = _allRows.FindIndex(r => r.Id == id);
+        if (index >= _rowLimit)
+        {
+            _rowLimit = (index / SnapshotPageSize + 1) * SnapshotPageSize;
+            ListRows();
+        }
+
+        if (index >= 0 && _allRows[index] is { IsOpen: false } row)
         {
             row.ToggleCommand.Execute(null);
         }

@@ -46,6 +46,31 @@ public sealed class SnapshotTableTests : EditorFixture
     }
 
     [Fact]
+    public void Closed_accounts_have_columns_only_when_asked_for()
+    {
+        var wallet = AddWallet(Store);
+        var bank = AddBank(Store, "Bank");
+        Count(Store, D(2026, 5, 1), new SnapshotAccountLine(wallet.Id, 2000), new SnapshotAccountLine(bank.Id, 36000));
+        var screen = new AssetsViewModel(Store, Time);
+        Assert.False(screen.HasClosedColumns);
+
+        Store.CloseAsset(bank.Id, D(2026, 6, 1));
+        screen.Refresh();
+
+        var total = DisplayText.Format(Strings.Snapshots_UnitTotal, "TRY");
+        var amount = (decimal a) => SnapshotText.Amount(a, TryUnit);
+        Assert.True(screen.HasClosedColumns);
+        Assert.Equal(["Wallet", total, .. TotalHeaders], screen.ColumnHeaders);
+        // The closed account is still counted in the totals.
+        Assert.Equal([amount(2000), amount(38000), amount(38000), amount(0), amount(38000)], screen.SnapshotRows[0].Cells);
+
+        screen.ShowClosedColumns = true;
+
+        Assert.Equal(["Bank", "Wallet", total, .. TotalHeaders], screen.ColumnHeaders);
+        Assert.Equal([amount(36000), amount(2000), amount(38000), amount(38000), amount(0), amount(38000)], screen.SnapshotRows[0].Cells);
+    }
+
+    [Fact]
     public void Lines_show_in_their_own_unit_with_a_mark_when_corrected()
     {
         var gold = new Asset(AssetId.New(), "Gold", AssetKind.Metal, null, Try, new StartPosition(20, 60000, D(2025, 6, 1)));
@@ -142,6 +167,53 @@ public sealed class SnapshotTableTests : EditorFixture
         Assert.True(row.HasWarnings);
         Assert.Equal(DisplayText.Format(Strings.Snapshot_Warning, "Gold", AssetText.Quantity(gold, 20), AssetText.Quantity(gold, 22)),
             Assert.Single(row.WarningLines));
+    }
+
+    [Fact]
+    public void Five_snapshots_are_listed_and_each_ask_adds_five_more()
+    {
+        var wallet = AddWallet(Store);
+        for (var month = 1; month <= 12; month++)
+        {
+            Count(Store, D(2025, month, 1), new SnapshotAccountLine(wallet.Id, month));
+        }
+
+        var screen = new AssetsViewModel(Store, Time);
+        Assert.Equal(5, screen.SnapshotRows.Count);
+        Assert.Equal(DisplayText.Date(D(2025, 12, 1)), screen.SnapshotRows[0].DateText);
+        Assert.True(screen.HasMoreSnapshots);
+        var first = screen.SnapshotRows[0];
+        first.ToggleCommand.Execute(null);
+
+        screen.ShowMoreSnapshotsCommand.Execute(null);
+        Assert.Equal(10, screen.SnapshotRows.Count);
+        Assert.Same(first, screen.SnapshotRows[0]);
+        Assert.True(first.IsOpen);
+
+        screen.ShowMoreSnapshotsCommand.Execute(null);
+        Assert.Equal(12, screen.SnapshotRows.Count);
+        Assert.False(screen.HasMoreSnapshots);
+
+        screen.Refresh();
+        Assert.Equal(12, screen.SnapshotRows.Count);
+    }
+
+    [Fact]
+    public void Opening_an_older_snapshot_lists_the_rows_down_to_it()
+    {
+        var wallet = AddWallet(Store);
+        for (var month = 1; month <= 12; month++)
+        {
+            Count(Store, D(2025, month, 1), new SnapshotAccountLine(wallet.Id, month));
+        }
+
+        var screen = new AssetsViewModel(Store, Time);
+        var seventh = Store.LoadSnapshots().Single(s => s.Date == D(2025, 6, 1)).Id;
+
+        screen.OpenSnapshot(seventh);
+
+        Assert.Equal(10, screen.SnapshotRows.Count);
+        Assert.True(screen.SnapshotRows[6].IsOpen);
     }
 
     [Fact]
