@@ -13,8 +13,29 @@ public static class DisplayText
 {
     private static CultureInfo Culture => CultureInfo.CurrentCulture;
 
+    /// <summary>What stands for a figure while amounts are hidden.</summary>
+    public const string Mask = "••••";
+
+    /// <summary>"Hide amounts": every money amount and quantity is shown as <see cref="Mask"/>. A device setting.</summary>
+    public static bool HideAmounts { get; set; }
+
+    /// <summary><paramref name="text"/>, or the mask while amounts are hidden; a minus sign stays.</summary>
+    public static string Hideable(decimal value, string text) => !HideAmounts ? text : value < 0 ? "-" + Mask : Mask;
+
+    /// <summary>Shows the figures until disposed, for files the person asked to export.</summary>
+    public static IDisposable ShowAmounts() => new Shown();
+
+    private sealed class Shown : IDisposable
+    {
+        private readonly bool _hidden = HideAmounts;
+
+        public Shown() => HideAmounts = false;
+
+        public void Dispose() => HideAmounts = _hidden;
+    }
+
     /// <summary>Amount without currency, grouped, up to two decimals (17.000 or 15,99).</summary>
-    public static string Amount(Money money) => money.Amount.ToString("#,0.##", Culture);
+    public static string Amount(Money money) => Hideable(money.Amount, money.Amount.ToString("#,0.##", Culture));
 
     public static string AmountWithCurrency(Money money) => $"{Amount(money)} {money.Currency.Code}";
 

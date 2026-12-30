@@ -24,13 +24,15 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly BudgetStore _store;
     private readonly TimeProvider _time;
     private readonly FamilyMemberId? _member;
+    private readonly Action<bool>? _saveHideAmounts;
     private ITimer? _noticeTimer;
     private int _received; // changes from other devices that the screen does not show yet
 
     public ShellViewModel(BudgetStore store, TimeProvider time, IRateSource? rates = null, SyncViewModel? sync = null,
         FamilyMemberId? member = null, SettingsViewModel? settings = null, StartScreen start = StartScreen.Dashboard,
-        int reminderDays = DeviceSettings.DefaultReminderDays)
+        int reminderDays = DeviceSettings.DefaultReminderDays, Action<bool>? saveHideAmounts = null)
     {
+        _saveHideAmounts = saveHideAmounts;
         Settings = settings;
         _store = store;
         _time = time;
@@ -103,7 +105,26 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// <summary>False while a dialog is open: the screen buttons are disabled.</summary>
     public bool CanSwitchScreens => !IsDialogOpen;
 
+    /// <summary>The eye button: amounts are shown as dots.</summary>
+#pragma warning disable CA1822 // bound from the view
+    public bool AmountsHidden => DisplayText.HideAmounts;
+#pragma warning restore CA1822
+
     private bool IsDialogOpen => PaymentTracking.IsDialogOpen || Debts.IsDialogOpen || Assets.IsDialogOpen;
+
+    /// <summary>Ctrl+Shift+H. Off while a dialog is open: its texts are not rebuilt.</summary>
+    [RelayCommand]
+    private void ToggleHideAmounts()
+    {
+        if (!IsDialogOpen)
+        {
+            DisplayText.HideAmounts = !DisplayText.HideAmounts;
+            _saveHideAmounts?.Invoke(DisplayText.HideAmounts);
+            RedrawCurrent();
+        }
+
+        OnPropertyChanged(nameof(AmountsHidden));
+    }
 
     [RelayCommand]
     private void ShowDashboard()

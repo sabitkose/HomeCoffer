@@ -35,6 +35,8 @@ public static class AssetText
     /// <summary>A quantity, grouped, with every significant decimal and no trailing zeros (30,5 or 1.200 or 0,00012).</summary>
     public static string Number(decimal value) => value.ToString("#,0.############################", CultureInfo.CurrentCulture);
 
+    private static string Count(decimal quantity) => DisplayText.Hideable(quantity, Number(quantity));
+
     /// <summary>"30 g", "10 oz silver", "5 × Quarter", "1,200 USD", "150 units"; home, car and other show the bare number.</summary>
     public static string Quantity(Asset asset, decimal quantity)
     {
@@ -42,9 +44,9 @@ public static class AssetText
         return asset.Kind switch
         {
             AssetKind.Metal => MetalQuantity(asset.Metal!, quantity),
-            AssetKind.Currency => $"{Number(quantity)} {asset.HeldCurrency!.Value.Code}",
-            AssetKind.Investment => DisplayText.Format(Strings.Asset_Units, Number(quantity)),
-            _ => Number(quantity),
+            AssetKind.Currency => $"{Count(quantity)} {asset.HeldCurrency!.Value.Code}",
+            AssetKind.Investment => DisplayText.Format(Strings.Asset_Units, Count(quantity)),
+            _ => Count(quantity),
         };
     }
 
@@ -63,9 +65,9 @@ public static class AssetText
 
     private static string MetalQuantity(MetalSpec metal, decimal quantity) => metal switch
     {
-        { Form: var form } when form.IsCoin() => DisplayText.Format(Strings.Asset_Coins, Number(quantity), Form(metal)),
-        { Metal: Metal.Gold } => DisplayText.Format(Strings.Asset_Weight, Number(quantity), Weight(metal.Weight!.Value)),
-        _ => DisplayText.Format(Strings.Asset_WeightOfMetal, Number(quantity), Weight(metal.Weight!.Value), MetalName(metal.Metal)),
+        { Form: var form } when form.IsCoin() => DisplayText.Format(Strings.Asset_Coins, Count(quantity), Form(metal)),
+        { Metal: Metal.Gold } => DisplayText.Format(Strings.Asset_Weight, Count(quantity), Weight(metal.Weight!.Value)),
+        _ => DisplayText.Format(Strings.Asset_WeightOfMetal, Count(quantity), Weight(metal.Weight!.Value), MetalName(metal.Metal)),
     };
 
     /// <summary>"gold", "silver": the metal inside a unit's name.</summary>

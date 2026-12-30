@@ -3,6 +3,7 @@ using System.Globalization;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
+using HomeCoffer.App.Formatting;
 using HomeCoffer.App.Resources;
 using HomeCoffer.App.Theming;
 using HomeCoffer.App.ViewModels;
@@ -201,9 +202,10 @@ public partial class NetWorthChartView : UserControl
         plot.Axes.DateTimeTicksBottom();
         // ScottPlot renders on its own thread: capture plain values, never touch controls in the formatter.
         var percent = model.IsCompare;
+        var hidden = DisplayText.HideAmounts;
         var ticks = new ScottPlot.TickGenerators.NumericAutomatic
         {
-            LabelFormatter = v => percent ? Compact(v) + "%" : Compact(log ? Math.Pow(10, v) : v),
+            LabelFormatter = v => percent ? Compact(v) + "%" : hidden ? "" : Compact(log ? Math.Pow(10, v) : v),
         };
         if (log)
         {
