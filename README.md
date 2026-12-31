@@ -5,10 +5,6 @@ and asset management. Family members install it on their own computers and share
 through their own cloud folder (Dropbox, Google Drive, OneDrive, ...), end-to-end encrypted.
 There is no server and no account.
 
-> **Status:** v1.0 is a local-only app: your data stays in a SQLite file on your computer.
-> Cloud-folder sync with end-to-end encryption is in development; the net worth chart and goals
-> are planned for v1.1.
-
 ## Screenshots
 
 All figures are fictional sample data.
@@ -23,31 +19,33 @@ All figures are fictional sample data.
 
 ## Features
 
-Available now:
-
-- Payment tracking: a 12-month grid of planned and actual income and expenses, with recurring entries.
-- Debts: personal debts, loans and credit cards (statements, minimum and partial payments).
-- Asset history: periodic counts of cash, bank, metals, crypto and receivables in multiple currencies,
-  with online exchange rates, change history, CSV / Excel export and CSV import.
-- Dashboard with net worth, "My assets" and debt summaries.
-- Setup wizard (or `--demo` sample data); localized UI (English and Turkish), regional formats follow the OS.
-
-In development:
-
-- Runs in the system tray after its window is closed and starts with the computer (can be switched off in Settings).
-- Native notifications for upcoming and overdue payments, asset snapshot reminders and reached goals.
-- Settings screen (Ctrl+6): UI language, region formats, opening screen, budget periods and family members.
-- Multi-device sync through a user-owned cloud folder (Sync screen, Ctrl+5), end-to-end encrypted with a
+- **Payment tracking:** a 12-month grid of planned and actual income and expenses with recurring entries,
+  groups, search (Ctrl+F), arrow-key navigation, drag-and-drop row ordering and Excel / PDF / CSV export.
+- **Debts:** personal debts, loans and credit cards (statements, minimum and partial payments),
+  with overdue and this month's lists.
+- **Net worth history:** periodic snapshots of cash, bank, metals, crypto and receivables in multiple
+  currencies, with online exchange rates, change history, CSV / Excel export and CSV import.
+- **Dashboard:** net worth and convertible-to-cash totals, monthly change, goals with a pace forecast,
+  a net worth history chart, "My assets" and debt summaries.
+- **Sync:** share the family's data through a cloud folder you own (Ctrl+5), end-to-end encrypted with a
   family key and a printable recovery key; conflicting edits are detected, never silently overwritten.
-
-Planned (v1.1+):
-
-- Net worth history chart and goals.
+- **Backup:** encrypted backup and restore.
+- **Reminders:** runs in the system tray after its window is closed, can start with the computer, and sends
+  native notifications for upcoming and overdue payments, snapshot reminders and reached goals.
+- **Privacy on screen:** hide all amounts with one click (Ctrl+Shift+H).
+- **Settings** (Ctrl+6): UI language (English and Turkish), region formats, light / dark / high contrast
+  themes, a colour-blind palette, opening screen, budget periods and family members.
+- A setup wizard for a new family or for joining one.
 
 ## Download
 
-Prebuilt self-contained builds for Windows, macOS and Linux are attached to each
-[GitHub release](https://github.com/sabitkose/HomeCoffer/releases). Unzip and run `HomeCoffer.Desktop`.
+Prebuilt self-contained builds are attached to each
+[GitHub release](https://github.com/sabitkose/HomeCoffer/releases):
+
+- **Windows and macOS:** download the zip for your system, unzip it and run `HomeCoffer.Desktop`.
+- **Linux:** download the AppImage, make it executable (`chmod +x HomeCoffer-x86_64.AppImage`) and run it,
+  or use the zip.
+
 The builds are not code-signed, so Windows SmartScreen and macOS Gatekeeper may ask for confirmation.
 
 ## Technology
